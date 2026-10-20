@@ -1,0 +1,19 @@
+# Operating System files
+.DS_Store
+Thumbs.db
+
+# Editor & IDE settings
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Temporary & Log files
+*.log
+*.tmp
+*.bak
+*.monolithic.bak
+
+# Node dependencies (if any added in future)
+node_modules/
+package-lock.json
