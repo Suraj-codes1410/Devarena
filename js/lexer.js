@@ -149,5 +149,57 @@
             }
 
             // Two-character operators
-        
-// [WIP: f-string formatting to be added]
+            const twoChar = line.slice(i, i + 2);
+            if (['==', '!=', '<=', '>=', '+=', '-=', '*=', '/=', '%=', '//', '**'].includes(twoChar)) {
+              if (['==', '!=', '<=', '>='].includes(twoChar)) {
+                tokens.push({ type: 'COMPARE', value: twoChar, line: lineNum });
+              } else if (['+=', '-=', '*=', '/=', '%='].includes(twoChar)) {
+                tokens.push({ type: 'AUGASSIGN', value: twoChar, line: lineNum });
+              } else {
+                tokens.push({ type: 'OP', value: twoChar, line: lineNum });
+              }
+              i += 2;
+              continue;
+            }
+
+            // Single char operators & punctuation
+            if (ch === '(') { parenDepth++; tokens.push({ type: '(', value: '(', line: lineNum }); i++; continue; }
+            if (ch === ')') { parenDepth = Math.max(0, parenDepth - 1); tokens.push({ type: ')', value: ')', line: lineNum }); i++; continue; }
+            if (ch === '[') { parenDepth++; tokens.push({ type: '[', value: '[', line: lineNum }); i++; continue; }
+            if (ch === ']') { parenDepth = Math.max(0, parenDepth - 1); tokens.push({ type: ']', value: ']', line: lineNum }); i++; continue; }
+            if (ch === '{') { parenDepth++; tokens.push({ type: '{', value: '{', line: lineNum }); i++; continue; }
+            if (ch === '}') { parenDepth = Math.max(0, parenDepth - 1); tokens.push({ type: '}', value: '}', line: lineNum }); i++; continue; }
+            if (ch === ':') { tokens.push({ type: ':', value: ':', line: lineNum }); i++; continue; }
+            if (ch === ',') { tokens.push({ type: ',', value: ',', line: lineNum }); i++; continue; }
+            if (ch === '.') { tokens.push({ type: '.', value: '.', line: lineNum }); i++; continue; }
+            if (ch === '=') { tokens.push({ type: 'ASSIGN', value: '=', line: lineNum }); i++; continue; }
+            if (ch === '<' || ch === '>') { tokens.push({ type: 'COMPARE', value: ch, line: lineNum }); i++; continue; }
+            if (['+', '-', '*', '/', '%'].includes(ch)) { tokens.push({ type: 'OP', value: ch, line: lineNum }); i++; continue; }
+
+            const err = new Error(`Line ${lineNum}: SyntaxError: unexpected character '${ch}'`);
+            err.line = lineNum;
+            throw err;
+          }
+
+          if (parenDepth === 0) {
+            tokens.push({ type: 'NEWLINE', line: lineNum });
+          }
+        }
+
+        while (indentStack.length > 1) {
+          indentStack.pop();
+          tokens.push({ type: 'DEDENT', line: lines.length });
+        }
+        tokens.push({ type: 'EOF', line: lines.length });
+        return tokens;
+      }
+
+      return { tokenize };
+    })();
+
+if (typeof window !== 'undefined') {
+  window.Lexer = Lexer;
+}
+if (typeof global !== 'undefined') {
+  global.Lexer = Lexer;
+}
