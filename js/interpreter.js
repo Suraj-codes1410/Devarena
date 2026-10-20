@@ -148,3 +148,153 @@
               start = args[0].value;
               stop = args[1].value;
               if (args.length >= 3) step = args[2].value;
+            }
+            if (step === 0) throw new Error(`Line ${line}: ValueError: range() arg 3 must not be zero`);
+            const arr = [];
+            if (step > 0) {
+              for (let i = start; i < stop; i += step) arr.push(createValue(i, heap));
+            } else {
+              for (let i = start; i > stop; i += step) arr.push(createValue(i, heap));
+            }
+            return { type: 'range', value: arr, display: `range(${start}, ${stop}${step !== 1 ? ', ' + step : ''})` };
+          }
+          if (name === 'int') {
+            const v = args[0] ? args[0].value : 0;
+            const res = parseInt(v, 10);
+            if (isNaN(res)) throw new Error(`Line ${line}: ValueError: invalid literal for int(): '${v}'`);
+            return createValue(res, heap);
+          }
+          if (name === 'float') {
+            const v = args[0] ? args[0].value : 0.0;
+            const res = parseFloat(v);
+            if (isNaN(res)) throw new Error(`Line ${line}: ValueError: could not convert string to float: '${v}'`);
+            return createValue(res, heap);
+          }
+          if (name === 'str') {
+            const v = args[0] ? (args[0].display || String(args[0].value)) : '';
+            return createValue(v, heap);
+          }
+          if (name === 'input') {
+            const promptText = args[0] ? String(args[0].value) : '';
+            const userVal = inputCallback ? inputCallback(promptText) : '0';
+            return createValue(userVal, heap);
+          }
+          if (name === 'abs') {
+            if (!args[0]) throw new Error(`Line ${line}: TypeError: abs() takes exactly one argument (0 given)`);
+            return createValue(Math.abs(Number(args[0].value)), heap);
+          }
+          if (name === 'min') {
+            if (args.length === 0) throw new Error(`Line ${line}: TypeError: min() expected at least 1 argument`);
+            let items = args;
+            if (args.length === 1 && args[0].type === 'list') {
+              items = heap.objects[args[0].id] || args[0].value;
+            }
+            if (items.length === 0) throw new Error(`Line ${line}: ValueError: min() arg is an empty sequence`);
+            const minItem = items.reduce((m, cur) => cur.value < m.value ? cur : m);
+            return createValue(minItem.value, heap);
+          }
+          if (name === 'max') {
+            if (args.length === 0) throw new Error(`Line ${line}: TypeError: max() expected at least 1 argument`);
+            let items = args;
+            if (args.length === 1 && args[0].type === 'list') {
+              items = heap.objects[args[0].id] || args[0].value;
+            }
+            if (items.length === 0) throw new Error(`Line ${line}: ValueError: max() arg is an empty sequence`);
+            const maxItem = items.reduce((m, cur) => cur.value > m.value ? cur : m);
+            return createValue(maxItem.value, heap);
+          }
+          if (name === 'sum') {
+            if (!args[0] || args[0].type !== 'list') throw new Error(`Line ${line}: TypeError: sum() expected a list of numbers`);
+            const items = heap.objects[args[0].id] || args[0].value;
+            const total = items.reduce((acc, cur) => acc + Number(cur.value), 0);
+            return createValue(total, heap);
+          }
+          if (name === 'round') {
+            if (!args[0]) throw new Error(`Line ${line}: TypeError: round() takes at least 1 argument`);
+            const val = Number(args[0].value);
+            const digits = args[1] ? Number(args[1].value) : 0;
+            const factor = Math.pow(10, digits);
+            return createValue(Math.round(val * factor) / factor, heap);
+          }
+          throw new Error(`Line ${line}: NameError: name '${name}' is not defined`);
+        }
+
+        function evalExpr(expr) {
+          if (!expr) return createValue(null, heap);
+
+          if (expr.type === 'LiteralExpr') {
+            return createValue(expr.value, heap);
+          }
+
+          if (expr.type === 'FStringExpr') {
+            const text = expr.rawText;
+            const evaluated = text.replace(/\{([^{}]+)\}/g, (match, exprStr) => {
+              const trimmed = exprStr.trim();
+              const locals = currentLocals();
+              if (locals[trimmed] !== undefined) {
+                const v = locals[trimmed];
+                return v.value !== undefined ? (typeof v.value === 'string' ? v.value : v.display) : String(v);
+              }
+              if (globals[trimmed] !== undefined) {
+                const v = globals[trimmed];
+                return v.value !== undefined ? (typeof v.value === 'string' ? v.value : v.display) : String(v);
+              }
+              return match;
+            });
+            return createValue(evaluated, heap);
+          }
+
+          if (expr.type === 'VariableExpr') {
+            const locals = currentLocals();
+            if (locals[expr.name] !== undefined) return locals[expr.name];
+            if (globals[expr.name] !== undefined) return globals[expr.name];
+            if (functions[expr.name] !== undefined) return functions[expr.name];
+            const err = new Error(`Line ${expr.line}: NameError: name '${expr.name}' is not defined`);
+            err.line = expr.line;
+            err.name = 'NameError';
+            throw err;
+          }
+
+          if (expr.type === 'ListExpr') {
+            const evaluated = expr.elements.map(e => evalExpr(e));
+            const id = heap.nextId++;
+            heap.objects[id] = evaluated;
+            return {
+              type: 'list',
+              value: evaluated,
+              id: id,
+              display: `[${evaluated.map(x => x.display).join(', ')}]`
+            };
+          }
+
+          if (expr.type === 'UnaryExpr') {
+            const v = evalExpr(expr.expr);
+            if (expr.op === '-') return createValue(-v.value, heap);
+            if (expr.op === '+') return createValue(+v.value, heap);
+            if (expr.op === 'not') return createValue(!v.value, heap);
+          }
+
+          if (expr.type === 'BinaryExpr') {
+            if (expr.op === 'and') {
+              const l = evalExpr(expr.left);
+              if (!l.value) return l;
+              return evalExpr(expr.right);
+            }
+            if (expr.op === 'or') {
+              const l = evalExpr(expr.left);
+              if (l.value) return l;
+              return evalExpr(expr.right);
+            }
+
+            const l = evalExpr(expr.left);
+            const r = evalExpr(expr.right);
+            const op = expr.op;
+
+            if (op === '+' && (l.type === 'str' || r.type === 'str')) {
+              if (l.type !== 'str' || r.type !== 'str') {
+                throw new Error(`Line ${expr.line}: TypeError: can only concatenate str (not "${r.type}") to str`);
+              }
+              return createValue(l.value + r.value, heap);
+            }
+
+            if (op === '+' && l.type === 'list' && r.type === 'list') {
