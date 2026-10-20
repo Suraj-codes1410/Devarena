@@ -68,3 +68,83 @@
           }
 
           const p = peek();
+          const line = p.line;
+          const rawText = lines[line - 1] ? lines[line - 1].trim() : '';
+
+          if (match('if')) {
+            const branches = [];
+            const ifCond = parseExpression();
+            const ifBody = parseBlock();
+            branches.push({ cond: ifCond, body: ifBody, line });
+
+            while (match('elif')) {
+              const elifLine = prev().line;
+              const elifCond = parseExpression();
+              const elifBody = parseBlock();
+              branches.push({ cond: elifCond, body: elifBody, line: elifLine });
+            }
+
+            let elseBody = null;
+            if (match('else')) {
+              elseBody = parseBlock();
+            }
+            return { type: 'IfStmt', branches, elseBody, line, raw: rawText };
+          }
+
+          if (match('while')) {
+            const cond = parseExpression();
+            const body = parseBlock();
+            return { type: 'WhileStmt', cond, body, line, raw: rawText };
+          }
+
+          if (match('for')) {
+            const target = consume('NAME', 'expected loop variable name').value;
+            consume('in', "expected 'in' keyword in for loop");
+            const iter = parseExpression();
+            const body = parseBlock();
+            return { type: 'ForStmt', target, iter, body, line, raw: rawText };
+          }
+
+          if (match('def')) {
+            const name = consume('NAME', 'expected function name').value;
+            consume('(', "expected '(' after function name");
+            const params = [];
+            if (!check(')')) {
+              do {
+                params.push(consume('NAME', 'expected parameter name').value);
+              } while (match(','));
+            }
+            consume(')', "expected ')' after parameters");
+            const body = parseBlock();
+            return { type: 'DefStmt', name, params, body, line, raw: rawText };
+          }
+
+          if (match('return')) {
+            let value = null;
+            if (!check('NEWLINE') && !check('EOF') && !check('DEDENT')) {
+              value = parseExpression();
+            }
+            match('NEWLINE');
+            return { type: 'ReturnStmt', value, line, raw: rawText };
+          }
+
+          if (match('break')) {
+            match('NEWLINE');
+            return { type: 'BreakStmt', line, raw: rawText };
+          }
+
+          if (match('continue')) {
+            match('NEWLINE');
+            return { type: 'ContinueStmt', line, raw: rawText };
+          }
+
+          if (match('pass')) {
+            match('NEWLINE');
+            return { type: 'PassStmt', line, raw: rawText };
+          }
+
+          const expr = parseExpression();
+
+          if (match('ASSIGN', 'AUGASSIGN')) {
+            const op = prev().value;
+            const value = parseExpression();
