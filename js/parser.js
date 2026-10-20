@@ -308,3 +308,83 @@
               }
             } else {
               break;
+            }
+          }
+          return expr;
+        }
+
+        function parsePrimary() {
+          if (match('NUMBER')) return { type: 'LiteralExpr', value: prev().value, raw: prev().raw, line: prev().line };
+          if (match('STRING')) return { type: 'LiteralExpr', value: prev().value, raw: prev().raw, line: prev().line };
+          if (match('FSTRING')) return { type: 'FStringExpr', rawText: prev().value, raw: prev().raw, line: prev().line };
+          if (match('True')) return { type: 'LiteralExpr', value: true, raw: 'True', line: prev().line };
+          if (match('False')) return { type: 'LiteralExpr', value: false, raw: 'False', line: prev().line };
+          if (match('None')) return { type: 'LiteralExpr', value: null, raw: 'None', line: prev().line };
+          if (match('NAME')) return { type: 'VariableExpr', name: prev().value, line: prev().line };
+
+          if (match('[')) {
+            const line = prev().line;
+            const elements = [];
+            if (!check(']')) {
+              do {
+                if (check(']')) break;
+                elements.push(parseExpression());
+              } while (match(','));
+            }
+            consume(']', "expected ']' to close list");
+            return { type: 'ListExpr', elements, line };
+          }
+
+          if (match('{')) {
+            const line = prev().line;
+            const entries = [];
+            if (!check('}')) {
+              do {
+                if (check('}')) break;
+                const key = parseExpression();
+                consume(':', "expected ':' between dictionary key and value");
+                const val = parseExpression();
+                entries.push({ key, val });
+              } while (match(','));
+            }
+            consume('}', "expected '}' to close dictionary");
+            return { type: 'DictExpr', entries, line };
+          }
+
+          if (match('(')) {
+            const expr = parseExpression();
+            consume(')', "expected ')' to close grouped expression");
+            return expr;
+          }
+
+          const p = peek();
+          if (p.type === 'INDENT') {
+            const err = new Error(`Line ${p.line || '?'}: IndentationError: unexpected indent (line starts with ${p.value} extra spaces). In Python, lines cannot have leading spaces unless they are inside an indented block.`);
+            err.line = p.line;
+            err.name = 'IndentationError';
+            throw err;
+          }
+          if (p.type === 'DEDENT') {
+            const err = new Error(`Line ${p.line || '?'}: IndentationError: unindent does not match any outer indentation level.`);
+            err.line = p.line;
+            err.name = 'IndentationError';
+            throw err;
+          }
+          if (p.type === 'EOF') {
+            const err = new Error(`Line ${p.line || '?'}: SyntaxError: unexpected end of program.`);
+            err.line = p.line;
+            err.name = 'SyntaxError';
+            throw err;
+          }
+          const tokenDisplay = (p.type === 'NUMBER' || p.type === 'STRING' || p.type === 'NAME') ? p.value : (p.value !== undefined && p.type !== 'INDENT' && p.type !== 'DEDENT' ? p.value : p.type);
+          const err = new Error(`Line ${p.line || '?'}: SyntaxError: unexpected token '${tokenDisplay}'`);
+          err.line = p.line;
+          err.name = 'SyntaxError';
+          throw err;
+        }
+
+        return parseProgram();
+      }
+
+      return { parse };
+    })();
