@@ -388,3 +388,10 @@
 
       return { parse };
     })();
+
+if (typeof window !== 'undefined') {
+  window.Parser = Parser;
+}
+if (typeof global !== 'undefined') {
+  global.Parser = Parser;
+}
