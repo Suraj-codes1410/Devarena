@@ -298,3 +298,153 @@
             }
 
             if (op === '+' && l.type === 'list' && r.type === 'list') {
+              const listA = heap.objects[l.id] || l.value;
+              const listB = heap.objects[r.id] || r.value;
+              const combined = [...listA, ...listB];
+              const newId = heap.nextId++;
+              heap.objects[newId] = combined;
+              return { type: 'list', value: combined, id: newId, display: `[${combined.map(x => x.display).join(', ')}]` };
+            }
+
+            if (op === '*' && l.type === 'str' && (r.type === 'int' || typeof r.value === 'number')) {
+              return createValue(l.value.repeat(Math.max(0, Math.floor(r.value))), heap);
+            }
+            if (op === '*' && (l.type === 'int' || typeof l.value === 'number') && r.type === 'str') {
+              return createValue(r.value.repeat(Math.max(0, Math.floor(l.value))), heap);
+            }
+
+            if (['+', '-', '*', '/', '//', '%', '**'].includes(op)) {
+              const a = Number(l.value);
+              const b = Number(r.value);
+              if (op === '/' || op === '//' || op === '%') {
+                if (b === 0) {
+                  const err = new Error(`Line ${expr.line}: ZeroDivisionError: division by zero`);
+                  err.line = expr.line;
+                  err.name = 'ZeroDivisionError';
+                  throw err;
+                }
+              }
+              if (op === '+') return createValue(a + b, heap);
+              if (op === '-') return createValue(a - b, heap);
+              if (op === '*') return createValue(a * b, heap);
+              if (op === '/') return createValue(a / b, heap);
+              if (op === '//') return createValue(Math.floor(a / b), heap);
+              if (op === '%') return createValue(a % b, heap);
+              if (op === '**') return createValue(Math.pow(a, b), heap);
+            }
+          }
+
+          if (expr.type === 'CompareExpr') {
+            const l = evalExpr(expr.left);
+            const r = evalExpr(expr.right);
+            const op = expr.op;
+
+            if (op === '==') return createValue(l.value === r.value, heap);
+            if (op === '!=') return createValue(l.value !== r.value, heap);
+            if (op === '<') return createValue(l.value < r.value, heap);
+            if (op === '<=') return createValue(l.value <= r.value, heap);
+            if (op === '>') return createValue(l.value > r.value, heap);
+            if (op === '>=') return createValue(l.value >= r.value, heap);
+            if (op === 'in') {
+              if (r.type === 'list') {
+                const list = heap.objects[r.id] || r.value;
+                return createValue(list.some(item => item.value === l.value), heap);
+              }
+              if (r.type === 'dict') {
+                const dictObj = heap.objects[r.id] || r.value;
+                return createValue(dictObj[String(l.value)] !== undefined, heap);
+              }
+              if (r.type === 'str') {
+                return createValue(r.value.includes(String(l.value)), heap);
+              }
+            }
+            if (op === 'not in') {
+              if (r.type === 'list') {
+                const list = heap.objects[r.id] || r.value;
+                return createValue(!list.some(item => item.value === l.value), heap);
+              }
+              if (r.type === 'dict') {
+                const dictObj = heap.objects[r.id] || r.value;
+                return createValue(dictObj[String(l.value)] === undefined, heap);
+              }
+              if (r.type === 'str') {
+                return createValue(!r.value.includes(String(l.value)), heap);
+              }
+            }
+          }
+
+          if (expr.type === 'CallExpr') {
+            const calleeName = expr.callee.name;
+            const evaluatedArgs = (expr.args || []).map(a => evalExpr(a));
+            const evaluatedKwargs = {};
+            if (expr.kwargs) {
+              for (const [k, v] of Object.entries(expr.kwargs)) {
+                evaluatedKwargs[k] = evalExpr(v);
+              }
+            }
+
+            if (['print', 'len', 'range', 'int', 'float', 'str', 'input', 'abs', 'min', 'max', 'sum', 'round'].includes(calleeName)) {
+              return executeBuiltin(calleeName, evaluatedArgs, evaluatedKwargs, expr.line);
+            }
+
+            const fn = functions[calleeName];
+            if (!fn) {
+              throw new Error(`Line ${expr.line}: NameError: name '${calleeName}' is not defined`);
+            }
+
+            if (callStack.length >= MAX_RECURSION) {
+              const err = new Error(`Line ${expr.line}: RecursionError: maximum recursion depth exceeded (${MAX_RECURSION})`);
+              err.line = expr.line;
+              err.name = 'RecursionError';
+              throw err;
+            }
+
+            const frameArgs = {};
+            const frameLocals = {};
+            fn.params.forEach((param, i) => {
+              let val;
+              if (evaluatedKwargs[param] !== undefined) {
+                val = evaluatedKwargs[param];
+              } else if (evaluatedArgs[i] !== undefined) {
+                val = evaluatedArgs[i];
+              } else {
+                val = createValue(null, heap);
+              }
+              frameArgs[param] = val;
+              frameLocals[param] = val;
+            });
+
+            const frame = { fn: calleeName, args: frameArgs, locals: frameLocals };
+            callStack.push(frame);
+
+            recordSnapshot(expr, 'call', {
+              story: `A helper function '${calleeName}' was called with ${Object.entries(frameArgs).map(([k, v]) => `${k}=${v.display}`).join(', ')}.`,
+              explanation: `Call Frame created for ${calleeName}(). Parameters pushed onto local frame stack.`,
+              changed: Object.keys(frameLocals),
+              bytecode: [{ offset: stepCount * 2, op: 'CALL_FUNCTION', arg: calleeName, desc: `Spawn call frame for ${calleeName}` }]
+            });
+
+            let returnVal = createValue(null, heap);
+            try {
+              for (const s of fn.body) {
+                const res = execStmt(s);
+                if (res && res._isReturn) {
+                  returnVal = res.val;
+                  break;
+                }
+              }
+            } finally {
+              callStack.pop();
+            }
+
+            recordSnapshot(expr, 'return', {
+              story: `The helper '${calleeName}' finished and returned ${returnVal.display}.`,
+              explanation: `Call Frame for ${calleeName} popped off call stack. Returned ${returnVal.display}.`,
+              bytecode: [{ offset: stepCount * 2, op: 'RETURN_VALUE', arg: returnVal.display, desc: `Pop frame and return ${returnVal.display}` }]
+            });
+
+            return returnVal;
+          }
+
+          if (expr.type === 'SubscriptExpr') {
+            const target = evalExpr(expr.target);
