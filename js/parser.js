@@ -228,3 +228,83 @@
         function parsePower() {
           let expr = parseUnary();
           if (check('OP') && peek().value === '**') {
+            advance();
+            const right = parsePower();
+            expr = { type: 'BinaryExpr', left: expr, op, right, line: expr.line };
+          }
+          return expr;
+        }
+
+        function parseUnary() {
+          if (check('OP') && ['+', '-'].includes(peek().value)) {
+            const op = advance().value;
+            const right = parseUnary();
+            return { type: 'UnaryExpr', op, expr: right, line: right.line };
+          }
+          return parsePostfix();
+        }
+
+        function parsePostfix() {
+          let expr = parsePrimary();
+          while (true) {
+            if (match('(')) {
+              const args = [];
+              const kwargs = {};
+              if (!check(')')) {
+                do {
+                  if (check('NAME') && tokens[cur + 1] && tokens[cur + 1].type === 'ASSIGN') {
+                    const kName = advance().value;
+                    consume('ASSIGN', "expected '=' in keyword argument");
+                    const kVal = parseExpression();
+                    kwargs[kName] = kVal;
+                  } else {
+                    args.push(parseExpression());
+                  }
+                } while (match(','));
+              }
+              consume(')', "expected ')' after arguments");
+              expr = { type: 'CallExpr', callee: expr, args, kwargs, line: expr.line };
+            } else if (match('[')) {
+              let isSlice = false;
+              let start = null;
+              let end = null;
+              if (match(':')) {
+                isSlice = true;
+                if (!check(']')) end = parseExpression();
+              } else {
+                start = parseExpression();
+                if (match(':')) {
+                  isSlice = true;
+                  if (!check(']')) end = parseExpression();
+                }
+              }
+              consume(']', "expected ']' after index/slice");
+              if (isSlice) {
+                expr = { type: 'SliceExpr', target: expr, start, end, line: expr.line };
+              } else {
+                expr = { type: 'SubscriptExpr', target: expr, index: start, line: expr.line };
+              }
+            } else if (match('.')) {
+              const method = consume('NAME', 'expected attribute/method name').value;
+              if (match('(')) {
+                const args = [];
+                const kwargs = {};
+                if (!check(')')) {
+                  do {
+                    if (check('NAME') && tokens[cur + 1] && tokens[cur + 1].type === 'ASSIGN') {
+                      const kName = advance().value;
+                      consume('ASSIGN', "expected '=' in keyword argument");
+                      const kVal = parseExpression();
+                      kwargs[kName] = kVal;
+                    } else {
+                      args.push(parseExpression());
+                    }
+                  } while (match(','));
+                }
+                consume(')', "expected ')' after method arguments");
+                expr = { type: 'MethodCallExpr', target: expr, method, args, kwargs, line: expr.line };
+              } else {
+                expr = { type: 'MemberExpr', target: expr, property: method, line: expr.line };
+              }
+            } else {
+              break;
