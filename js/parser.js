@@ -148,3 +148,83 @@
           if (match('ASSIGN', 'AUGASSIGN')) {
             const op = prev().value;
             const value = parseExpression();
+            match('NEWLINE');
+            return { type: 'AssignStmt', target: expr, op, value, line, raw: rawText };
+          }
+
+          match('NEWLINE');
+          return { type: 'ExprStmt', expr, line, raw: rawText };
+        }
+
+        function parseExpression() { return parseOr(); }
+
+        function parseOr() {
+          let expr = parseAnd();
+          while (match('or')) {
+            const op = prev().value;
+            const right = parseAnd();
+            expr = { type: 'BinaryExpr', left: expr, op, right, line: expr.line };
+          }
+          return expr;
+        }
+
+        function parseAnd() {
+          let expr = parseNot();
+          while (match('and')) {
+            const op = prev().value;
+            const right = parseNot();
+            expr = { type: 'BinaryExpr', left: expr, op, right, line: expr.line };
+          }
+          return expr;
+        }
+
+        function parseNot() {
+          if (match('not')) {
+            const opLine = prev().line;
+            const expr = parseNot();
+            return { type: 'UnaryExpr', op: 'not', expr, line: opLine };
+          }
+          return parseComparison();
+        }
+
+        function parseComparison() {
+          let expr = parseAddition();
+          while (check('COMPARE') || check('in') || (check('not') && tokens[cur + 1] && tokens[cur + 1].type === 'in')) {
+            let op;
+            if (match('in')) {
+              op = 'in';
+            } else if (match('not')) {
+              consume('in', "expected 'in' after 'not'");
+              op = 'not in';
+            } else {
+              op = advance().value;
+            }
+            const right = parseAddition();
+            expr = { type: 'CompareExpr', left: expr, op, right, line: expr.line };
+          }
+          return expr;
+        }
+
+        function parseAddition() {
+          let expr = parseMultiplication();
+          while (check('OP') && ['+', '-'].includes(peek().value)) {
+            const op = advance().value;
+            const right = parseMultiplication();
+            expr = { type: 'BinaryExpr', left: expr, op, right, line: expr.line };
+          }
+          return expr;
+        }
+
+        function parseMultiplication() {
+          let expr = parsePower();
+          while (check('OP') && ['*', '/', '//', '%'].includes(peek().value)) {
+            const op = advance().value;
+            const right = parsePower();
+            expr = { type: 'BinaryExpr', left: expr, op, right, line: expr.line };
+          }
+          return expr;
+        }
+
+        function parsePower() {
+          let expr = parseUnary();
+          if (check('OP') && peek().value === '**') {
