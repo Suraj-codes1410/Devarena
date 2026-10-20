@@ -448,3 +448,153 @@
 
           if (expr.type === 'SubscriptExpr') {
             const target = evalExpr(expr.target);
+            const idxVal = evalExpr(expr.index);
+            const idx = idxVal.value;
+
+            if (target.type === 'list') {
+              const list = heap.objects[target.id] || target.value;
+              const actualIdx = idx < 0 ? list.length + idx : idx;
+              if (actualIdx < 0 || actualIdx >= list.length) {
+                const err = new Error(`Line ${expr.line}: IndexError: list index out of range`);
+                err.line = expr.line;
+                err.name = 'IndexError';
+                throw err;
+              }
+              return list[actualIdx];
+            }
+            if (target.type === 'str') {
+              const s = target.value;
+              const actualIdx = idx < 0 ? s.length + idx : idx;
+              if (actualIdx < 0 || actualIdx >= s.length) {
+                const err = new Error(`Line ${expr.line}: IndexError: string index out of range`);
+                err.line = expr.line;
+                err.name = 'IndexError';
+                throw err;
+              }
+              return createValue(s[actualIdx], heap);
+            }
+            if (target.type === 'dict') {
+              const dictObj = heap.objects[target.id] || target.value;
+              const kStr = String(idxVal.value);
+              if (dictObj[kStr] === undefined) {
+                const err = new Error(`Line ${expr.line}: KeyError: ${JSON.stringify(kStr)}`);
+                err.line = expr.line;
+                err.name = 'KeyError';
+                throw err;
+              }
+              return dictObj[kStr];
+            }
+          }
+
+          if (expr.type === 'DictExpr') {
+            const dictObj = {};
+            expr.entries.forEach(e => {
+              const k = evalExpr(e.key);
+              const v = evalExpr(e.val);
+              dictObj[String(k.value)] = v;
+            });
+            const newId = heap.nextId++;
+            heap.objects[newId] = dictObj;
+            const pairs = Object.entries(dictObj).map(([k, v]) => `${JSON.stringify(k)}: ${v.display}`).join(', ');
+            return { type: 'dict', value: dictObj, id: newId, display: `{${pairs}}` };
+          }
+
+          if (expr.type === 'SliceExpr') {
+            const target = evalExpr(expr.target);
+            const startVal = expr.start ? evalExpr(expr.start).value : 0;
+            let endVal;
+            if (target.type === 'list') {
+              const list = heap.objects[target.id] || target.value;
+              endVal = expr.end ? evalExpr(expr.end).value : list.length;
+              const sliced = list.slice(startVal, endVal);
+              const newId = heap.nextId++;
+              heap.objects[newId] = sliced;
+              return { type: 'list', value: sliced, id: newId, display: `[${sliced.map(x => x.display).join(', ')}]` };
+            } else if (target.type === 'str') {
+              endVal = expr.end ? evalExpr(expr.end).value : target.value.length;
+              const sliced = target.value.slice(startVal, endVal);
+              return createValue(sliced, heap);
+            }
+          }
+
+          if (expr.type === 'MethodCallExpr') {
+            const target = evalExpr(expr.target);
+            if (target.type !== 'list') throw new Error(`Line ${expr.line}: AttributeError: '${target.type}' object has no attribute '${expr.method}'`);
+            const list = heap.objects[target.id] || target.value;
+
+            if (expr.method === 'append') {
+              const argVal = evalExpr(expr.args[0]);
+              list.push(argVal);
+              target.value = [...list];
+              target.display = `[${list.map(x => x.display).join(', ')}]`;
+              return createValue(null, heap);
+            }
+            if (expr.method === 'pop') {
+              let idx = list.length - 1;
+              if (expr.args && expr.args.length > 0) idx = Number(evalExpr(expr.args[0]).value);
+              if (idx < 0) idx = list.length + idx;
+              if (list.length === 0 || idx < 0 || idx >= list.length) throw new Error(`Line ${expr.line}: IndexError: pop from empty list or index out of range`);
+              const popped = list.splice(idx, 1)[0];
+              target.value = [...list];
+              target.display = `[${list.map(x => x.display).join(', ')}]`;
+              return popped;
+            }
+            if (expr.method === 'insert') {
+              const idxVal = Number(evalExpr(expr.args[0]).value);
+              const val = evalExpr(expr.args[1]);
+              list.splice(idxVal, 0, val);
+              target.value = [...list];
+              target.display = `[${list.map(x => x.display).join(', ')}]`;
+              return createValue(null, heap);
+            }
+            if (expr.method === 'remove') {
+              const val = evalExpr(expr.args[0]).value;
+              const idx = list.findIndex(item => item.value === val);
+              if (idx === -1) throw new Error(`Line ${expr.line}: ValueError: list.remove(x): x not in list`);
+              list.splice(idx, 1);
+              target.value = [...list];
+              target.display = `[${list.map(x => x.display).join(', ')}]`;
+              return createValue(null, heap);
+            }
+            if (expr.method === 'reverse') {
+              list.reverse();
+              target.value = [...list];
+              target.display = `[${list.map(x => x.display).join(', ')}]`;
+              return createValue(null, heap);
+            }
+            if (expr.method === 'sort') {
+              list.sort((a, b) => a.value < b.value ? -1 : (a.value > b.value ? 1 : 0));
+              target.value = [...list];
+              target.display = `[${list.map(x => x.display).join(', ')}]`;
+              return createValue(null, heap);
+            }
+            if (expr.method === 'count') {
+              const val = evalExpr(expr.args[0]).value;
+              const cnt = list.filter(item => item.value === val).length;
+              return createValue(cnt, heap);
+            }
+            if (expr.method === 'index') {
+              const val = evalExpr(expr.args[0]).value;
+              const idx = list.findIndex(item => item.value === val);
+              if (idx === -1) throw new Error(`Line ${expr.line}: ValueError: '${val}' is not in list`);
+              return createValue(idx, heap);
+            }
+            throw new Error(`Line ${expr.line}: AttributeError: unsupported method '${expr.method}'`);
+          }
+
+          return createValue(null, heap);
+        }
+
+        function execStmt(stmt) {
+          if (stmt.type === 'DefStmt') {
+            const fnObj = {
+              _isFunction: true,
+              name: stmt.name,
+              params: stmt.params,
+              body: stmt.body
+            };
+            functions[stmt.name] = fnObj;
+            globals[stmt.name] = createValue(fnObj, heap);
+            recordSnapshot(stmt, 'assign', {
+              story: `The computer defined a blueprint for function '${stmt.name}' with parameters (${stmt.params.join(', ')}).`,
+              explanation: `Function '${stmt.name}' registered in global symbol table.`,
