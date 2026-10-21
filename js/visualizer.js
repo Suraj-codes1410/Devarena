@@ -148,3 +148,253 @@ var DataStructuresVisualizer = (function() {
               [ Empty Array / List ]
             </div>`;
           return;
+        }
+
+        // BUBBLE SORT VISUALIZER
+        if (isBubbleSort) {
+          renderBubbleSortVisualizer(snap, items, iVal, jVal, nVal, container);
+          return;
+        }
+
+        // BINARY SEARCH & LINEAR SEARCH & GENERAL ARRAY VISUALIZER
+        renderStandardArrayVisualizer(items, isBinarySearch, isLinearSearch, low, mid, high, target, found, found_idx, iVal, container);
+      }
+
+      function renderBubbleSortVisualizer(snap, items, iVal, jVal, nVal, container) {
+        const viewTabs = `
+          <div class="ds-bubble-view-tabs">
+            <div style="font-size:0.84rem; font-weight:800; color:var(--text-main); display:flex; align-items:center; gap:8px;">
+              <span>🫧 Bubble Sort Visualizer</span>
+              <span style="font-size:0.72rem; color:var(--text-muted); font-weight:normal;">(Pass 1 Adjacent Comparison &amp; Swaps Matrix)</span>
+            </div>
+            <div class="ds-bubble-view-btn-group">
+              <button class="ds-bubble-view-btn ${bubbleDSViewMode === 'matrix' ? 'active' : ''}" onclick="window.__setBubbleView('matrix')">📜 Full Passes Matrix</button>
+              <button class="ds-bubble-view-btn ${bubbleDSViewMode === 'arena' ? 'active' : ''}" onclick="window.__setBubbleView('arena')">🎬 Live Swapping Arena</button>
+            </div>
+          </div>
+        `;
+
+        if (bubbleDSViewMode === 'arena') {
+          renderBubbleArenaView(items, iVal, jVal, nVal, container, viewTabs);
+          return;
+        }
+
+        container.innerHTML = `
+          <div class="ds-bubble-container">
+            ${viewTabs}
+            ${renderBubbleMatrixView(items, iVal, jVal)}
+          </div>
+        `;
+        return;
+      }
+
+      function renderBubbleArenaView(items, iVal, jVal, nVal, container, viewTabs) {
+        const hasValidPair = jVal !== null && jVal >= 0 && jVal < items.length - 1;
+        const valLeft = hasValidPair ? Number(items[jVal].value !== undefined ? items[jVal].value : items[jVal].display) : null;
+        const valRight = hasValidPair ? Number(items[jVal + 1].value !== undefined ? items[jVal + 1].value : items[jVal + 1].display) : null;
+        const willSwap = hasValidPair && (valLeft > valRight);
+
+        const cardsHtml = items.map((it, idx) => {
+          const isLeft = idx === jVal;
+          const isRight = idx === jVal + 1;
+          const isSorted = iVal !== null && idx >= (nVal - iVal);
+          let cls = 'ds-card ds-card-normal';
+          let check = '';
+          if (isLeft) cls = 'ds-card ds-card-left active-compare';
+          else if (isRight) cls = 'ds-card ds-card-right active-compare';
+          else if (isSorted) {
+            cls = 'ds-card ds-card-sorted';
+            check = '<span class="ds-card-check">✓</span>';
+          }
+          return `
+            <div id="arena-card-${idx}" class="${cls}" style="width: 58px; height: 58px; font-size: 1.22rem;">
+              <span>${escapeHtml(it.display)}</span>
+              ${check}
+            </div>
+          `;
+        }).join('');
+
+        const indicesHtml = items.map((_, idx) => `
+          <div style="width: 58px; text-align: center; font-size: 0.85rem; font-weight: 800; color: var(--text-muted); font-family: var(--font-mono);">
+            [${idx}]
+          </div>
+        `).join('');
+
+        const pointersHtml = items.map((_, idx) => {
+          let tag = '';
+          if (idx === jVal) tag = '<span style="color:var(--accent-rose); font-weight:900;">▲ j</span>';
+          else if (idx === jVal + 1) tag = '<span style="color:var(--accent-amber); font-weight:900;">▲ j+1</span>';
+          return `<div style="width: 58px; text-align: center; font-size: 0.8rem;">${tag}</div>`;
+        }).join('');
+
+        let statusMsg = '';
+        if (hasValidPair) {
+          if (willSwap) {
+            statusMsg = `<span style="color: #ef4444; font-weight: 900;">arr[${jVal}] (${valLeft}) &gt; arr[${jVal + 1}] (${valRight}) ➔ Out of order! Swap required ⇄</span>`;
+          } else {
+            statusMsg = `<span style="color: #10b981; font-weight: 900;">arr[${jVal}] (${valLeft}) &le; arr[${jVal + 1}] (${valRight}) ➔ Already in order! No swap needed ✖</span>`;
+          }
+        } else {
+          statusMsg = `<span>Iteration complete for this pass.</span>`;
+        }
+
+        container.innerHTML = `
+          <div class="ds-bubble-container">
+            ${viewTabs}
+            <div style="display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 24px; background: var(--bg-surface-raised); border-radius: var(--radius-md); border: 1px solid var(--border-color);">
+              <div style="font-size: 0.95rem; font-weight: 800; color: var(--text-main);">
+                Pass ${iVal !== null ? iVal + 1 : 1} • Comparison Step ${jVal !== null ? jVal + 1 : 1}
+              </div>
+
+              <div style="padding: 8px 16px; border-radius: 6px; background: var(--bg-surface); border: 1px solid var(--border-color); font-size: 0.88rem;">
+                ${statusMsg}
+              </div>
+
+              <div style="display: flex; gap: 12px; align-items: center; margin-top: 10px;">
+                ${indicesHtml}
+              </div>
+
+              <div style="display: flex; gap: 12px; align-items: center;">
+                ${cardsHtml}
+              </div>
+
+              <div style="display: flex; gap: 12px; align-items: center;">
+                ${pointersHtml}
+              </div>
+
+              <div style="display: flex; gap: 10px; margin-top: 12px;">
+                ${willSwap ? `
+                  <button class="btn" onclick="window.__triggerLiveSwap(${jVal}, ${jVal + 1})" style="background: var(--accent-amber); color: #000; font-weight: 800; padding: 6px 14px; font-size: 0.82rem; border-radius: 4px; cursor: pointer;">
+                    🔀 Animate Card Swap
+                  </button>
+                ` : ''}
+                <button class="btn" onclick="stepForward()" style="background: var(--accent-blue); color: #fff; font-weight: 800; padding: 6px 14px; font-size: 0.82rem; border-radius: 4px; cursor: pointer;">
+                  ▶ Step Next Microstep
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      window.__triggerLiveSwap = function(j, jNext) {
+        const card1 = document.getElementById('arena-card-' + j);
+        const card2 = document.getElementById('arena-card-' + jNext);
+        if (card1 && card2) {
+          card1.classList.add('swapping-right');
+          card2.classList.add('swapping-left');
+          setTimeout(() => {
+            const temp = card1.innerHTML;
+            card1.innerHTML = card2.innerHTML;
+            card2.innerHTML = temp;
+            card1.classList.remove('swapping-right');
+            card2.classList.remove('swapping-left');
+          }, 600);
+        }
+      };
+
+      let selectedBubblePass = null; // null = auto follow currentI, or 0..n-2, or 'all'
+
+      window.__setBubblePass = function(pass) {
+        selectedBubblePass = pass;
+        if (getSnapshots() && getSnapshots()[getCurrentIndex()]) {
+          renderDataStructures(getSnapshots()[getCurrentIndex()], getSnapshots()[getCurrentIndex()].line);
+        }
+      };
+
+      window.__jumpToBubbleIteration = function(passIdx, j) {
+        if (Array.isArray(getSnapshots())) {
+          let targetI = passIdx;
+          let targetJ = j;
+          if (targetJ === undefined) {
+            targetJ = targetI;
+            targetI = (selectedBubblePass !== null && selectedBubblePass !== 'all') ? Number(selectedBubblePass) : 0;
+          }
+          const matchIdx = getSnapshots().findIndex(s => {
+            if (!s.vars || s.vars.j === undefined) return false;
+            const matchesJ = Number(s.vars.j.value) === Number(targetJ);
+            const matchesI = s.vars.i !== undefined ? Number(s.vars.i.value) === Number(targetI) : (Number(targetI) === 0);
+            return matchesJ && matchesI;
+          });
+          if (matchIdx !== -1) {
+            jumpToSnapshot(matchIdx);
+          }
+        }
+      };
+
+      function getInitialBubbleArray(currentItems) {
+        if (Array.isArray(getSnapshots()) && getSnapshots().length > 0) {
+          for (const s of getSnapshots()) {
+            if (s.vars && s.vars.arr && Array.isArray(s.vars.arr.value) && s.vars.arr.value.length > 0) {
+              return s.vars.arr.value.map(it => typeof it.value === 'number' ? it.value : Number(it.display !== undefined ? it.display : it));
+            }
+          }
+        }
+        if (currentItems && currentItems.length > 0) {
+          return currentItems.map(it => typeof it.value === 'number' ? it.value : Number(it.display !== undefined ? it.display : it));
+        }
+        return [18, 32, -11, 6, 68, 2, -34];
+      }
+
+      function computeAllBubblePasses(origArr) {
+        const n = origArr.length;
+        let sim = [...origArr];
+        const passes = [];
+
+        for (let i = 0; i < n - 1; i++) {
+          const iterations = [];
+          for (let j = 0; j < n - 1 - i; j++) {
+            const arrBefore = [...sim];
+            const valLeft = arrBefore[j];
+            const valRight = arrBefore[j + 1];
+            const willSwap = valLeft > valRight;
+            if (willSwap) {
+              const temp = sim[j];
+              sim[j] = sim[j + 1];
+              sim[j + 1] = temp;
+            }
+            iterations.push({
+              j,
+              arrBefore,
+              arrAfter: [...sim],
+              valLeft,
+              valRight,
+              willSwap
+            });
+          }
+          passes.push({
+            passIdx: i,
+            iterations,
+            resultArr: [...sim],
+            sortedIndices: Array.from({ length: i + 1 }, (_, k) => n - 1 - k)
+          });
+        }
+        return passes;
+      }
+
+      function renderBubbleMatrixView(currentItems, currentI, currentJ) {
+        const initialArr = getInitialBubbleArray(currentItems);
+        const passes = computeAllBubblePasses(initialArr);
+        const n = initialArr.length;
+        const colWidth = 64;
+        const cardCenter = 26;
+        const arcBottom = 36;
+        const svgWidth = Math.max(n * colWidth, 480);
+
+        const currentPassIdx = (currentI !== null && currentI >= 0 && currentI < n - 1) ? currentI : 0;
+        const effectivePass = selectedBubblePass === 'all' ? 'all' : (selectedBubblePass !== null ? Number(selectedBubblePass) : currentPassIdx);
+
+        const indicesHtml = initialArr.map((_, idx) => `<div class="ds-bubble-idx-cell">${idx}</div>`).join('');
+
+        // Navigation pills for passes
+        const passPillsHtml = `
+          <div class="ds-bubble-pass-pills">
+            <span style="font-size: 0.74rem; font-weight: 800; color: var(--text-muted); margin-right: 4px;">Pass:</span>
+            ${passes.map((p, pIdx) => {
+              const isPillActive = (effectivePass !== 'all' && effectivePass === pIdx);
+              const isNow = (currentPassIdx === pIdx);
+              return `
+                <button class="ds-bubble-pass-pill ${isPillActive ? 'active' : ''}" onclick="window.__setBubblePass(${pIdx})">
+                  <span>Pass ${pIdx + 1}</span>
+                  ${isNow ? '<span style="font-size: 0.6rem; background: #f59e0b; color: #000; padding: 1px 4px; border-radius: 999px; font-weight: 900;">ACTIVE</span>' : ''}
+                </button>
