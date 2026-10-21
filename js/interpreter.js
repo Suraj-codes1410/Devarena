@@ -748,3 +748,153 @@
                 changed: [varName],
                 bytecode: [{ offset: stepCount * 2, op: 'CALL_METHOD', arg: 'append', desc: 'Append element to list' }]
               });
+              return;
+            }
+
+            if (stmt.expr.type === 'MethodCallExpr' && stmt.expr.method === 'pop') {
+              const varName = stmt.expr.target.name;
+              const targetObj = evalExpr(stmt.expr.target);
+              const list = heap.objects[targetObj.id] || targetObj.value;
+              let idx = list.length - 1;
+              if (stmt.expr.args && stmt.expr.args.length > 0) idx = Number(evalExpr(stmt.expr.args[0]).value);
+              if (idx < 0) idx = list.length + idx;
+              if (list.length === 0 || idx < 0 || idx >= list.length) throw new Error(`Line ${stmt.line}: IndexError: pop from empty list or index out of range`);
+              const popped = list.splice(idx, 1)[0];
+              targetObj.value = [...list];
+              targetObj.display = `[${list.map(x => x.display).join(', ')}]`;
+
+              recordSnapshot(stmt, 'assign', {
+                story: `Popped ${popped.display} (at index ${idx}) from '${varName}'. It now holds ${targetObj.display}.`,
+                explanation: `List mutation: .pop(${stmt.expr.args && stmt.expr.args.length > 0 ? idx : ''}) removed element in-place.`,
+                changed: [varName],
+                bytecode: [{ offset: stepCount * 2, op: 'CALL_METHOD', arg: 'pop', desc: 'Pop element from list' }]
+              });
+              return;
+            }
+
+            if (stmt.expr.type === 'CallExpr' && stmt.expr.callee.name === 'print') {
+              const evaluatedArgs = (stmt.expr.args || []).map(a => evalExpr(a));
+              const evaluatedKwargs = {};
+              if (stmt.expr.kwargs) {
+                for (const [k, v] of Object.entries(stmt.expr.kwargs)) {
+                  evaluatedKwargs[k] = evalExpr(v);
+                }
+              }
+              const sep = evaluatedKwargs.sep && evaluatedKwargs.sep.value !== undefined ? String(evaluatedKwargs.sep.value) : ' ';
+              const end = evaluatedKwargs.end && evaluatedKwargs.end.value !== undefined ? String(evaluatedKwargs.end.value) : '\n';
+              const textParts = evaluatedArgs.map(a => a && a.value !== undefined ? (typeof a.value === 'string' ? a.value : a.display) : String(a));
+              const text = textParts.join(sep);
+
+              stdoutBuffer += (text + end);
+              const rawLines = stdoutBuffer.endsWith('\n') 
+                ? stdoutBuffer.slice(0, -1).split('\n') 
+                : stdoutBuffer.split('\n');
+              output.length = 0;
+              output.push(...rawLines.slice(0, MAX_OUTPUT));
+
+              let storyText;
+              if (textParts.length === 0) {
+                storyText = `The computer printed a newline, moving to the next row on screen.`;
+              } else if (evaluatedKwargs.end && evaluatedKwargs.end.value !== '\n') {
+                storyText = `The computer printed: ${text} (staying on same line with end=${evaluatedKwargs.end.display}).`;
+              } else {
+                storyText = `The computer displayed: ${text.replace(/\n/g, '\\n')}`;
+              }
+
+              recordSnapshot(stmt, 'print', {
+                story: storyText,
+                explanation: textParts.length === 0 ? `print() with no arguments flushes a newline character.` : `print() displayed with sep=${JSON.stringify(sep)}, end=${JSON.stringify(end)}.`,
+                bytecode: [
+                  { offset: stepCount * 2, op: 'LOAD_GLOBAL', arg: 'print', desc: 'Load built-in print' },
+                  { offset: stepCount * 2 + 2, op: 'CALL_FUNCTION', arg: text || '\\n', desc: 'Invoke stdout' }
+                ]
+              });
+              return;
+            }
+
+            evalExpr(stmt.expr);
+            return;
+          }
+
+          if (stmt.type === 'IfStmt') {
+            let taken = false;
+            for (let i = 0; i < stmt.branches.length; i++) {
+              const branch = stmt.branches[i];
+              const condVal = evalExpr(branch.cond);
+              const isTrue = Boolean(condVal.value);
+
+              recordSnapshot({ line: branch.line, raw: branch.line === stmt.line ? stmt.raw.split(':')[0] : `elif ...:` }, 'branch', {
+                condition: { expr: 'branch condition', result: isTrue },
+                story: `The computer checked the condition: it is ${isTrue ? 'True' : 'False'}, so it ${isTrue ? 'runs' : 'skips'} this block.`,
+                explanation: `Branch condition evaluated to boolean ${isTrue}.`,
+                bytecode: [{ offset: stepCount * 2, op: 'POP_JUMP_IF_FALSE', arg: isTrue ? 'FALLTHROUGH' : 'NEXT_BRANCH', desc: 'Test conditional jump' }]
+              });
+
+              if (isTrue) {
+                taken = true;
+                for (const s of branch.body) {
+                  const res = execStmt(s);
+                  if (res && (res._isReturn || res._isBreak || res._isContinue)) return res;
+                }
+                break;
+              }
+            }
+
+            if (!taken && stmt.elseBody) {
+              recordSnapshot({ line: stmt.elseBody[0] ? stmt.elseBody[0].line - 1 : stmt.line, raw: 'else:' }, 'branch', {
+                story: `None of the conditions were True, so execution falls into the else block.`,
+                explanation: `Default else branch selected.`,
+                bytecode: [{ offset: stepCount * 2, op: 'JUMP_FORWARD', arg: 'ELSE_BLOCK', desc: 'Jump into else body' }]
+              });
+              for (const s of stmt.elseBody) {
+                const res = execStmt(s);
+                if (res && (res._isReturn || res._isBreak || res._isContinue)) return res;
+              }
+            }
+            return;
+          }
+
+          if (stmt.type === 'WhileStmt') {
+            let iter = 1;
+            while (true) {
+              const condVal = evalExpr(stmt.cond);
+              const isTrue = Boolean(condVal.value);
+
+              recordSnapshot(stmt, 'branch', {
+                condition: { expr: 'while condition', result: isTrue },
+                iteration: isTrue ? iter : null,
+                story: isTrue ? `Round ${iter}: While condition is True, running loop body.` : `The loop ended because the while condition became False.`,
+                explanation: `While loop condition evaluated to ${isTrue}.`,
+                bytecode: [{ offset: stepCount * 2, op: 'POP_JUMP_IF_FALSE', arg: isTrue ? 'LOOP_BODY' : 'EXIT_LOOP', desc: 'Evaluate loop condition' }]
+              });
+
+              if (!isTrue) break;
+
+              let shouldBreak = false;
+              for (const s of stmt.body) {
+                const res = execStmt(s);
+                if (res) {
+                  if (res._isReturn) return res;
+                  if (res._isBreak) { shouldBreak = true; break; }
+                  if (res._isContinue) { break; }
+                }
+              }
+              if (shouldBreak) break;
+              iter++;
+            }
+            return;
+          }
+
+          if (stmt.type === 'ForStmt') {
+            loopDepth++;
+            const currentLoopLevel = loopDepth;
+            const iterObj = evalExpr(stmt.iter);
+            let items = [];
+            if (iterObj.type === 'range') {
+              items = iterObj.value;
+            } else if (iterObj.type === 'list') {
+              items = heap.objects[iterObj.id] || iterObj.value;
+            } else if (iterObj.type === 'str') {
+              items = iterObj.value.split('').map(c => createValue(c, heap));
+            } else if (iterObj.type === 'dict') {
+              const dictObj = heap.objects[iterObj.id] || iterObj.value;
