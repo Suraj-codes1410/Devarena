@@ -648,3 +648,253 @@ var DataStructuresVisualizer = (function() {
                 <div class="ds-bubble-row-inner">
                   <div class="ds-bubble-iter-label">
                     <span>${isBinarySearch ? 'Window' : (isLinearSearch ? 'Scan' : 'Array')}</span>
+                    <span style="font-size: 0.95rem; font-weight: 900;">${isBinarySearch ? `mid=${mid !== null ? mid : '?'}` : (isLinearSearch ? `i=${iVal !== null ? iVal : '?'}` : '0..n-1')}</span>
+                    <span class="ds-active-step-tag">ACTIVE</span>
+                  </div>
+                  <div class="ds-bubble-cards-row">${cards}</div>
+                </div>
+                ${arcHtml}
+              </div>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; padding:6px 12px; font-size:0.74rem; color:var(--text-muted); font-style:italic;">
+              <span>💡 Horizontal Card Matrix Visualizer</span>
+              <span>Use ◀ / ▶ step controls or Space to advance through the search</span>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderStackDS(snap, vars, container, statusSummary, badge, complexity) {
+        const stackObj = vars.stack || Object.values(vars).find(v => v.type === 'list');
+        const items = (stackObj && stackObj.value) ? stackObj.value : [];
+        const tosVal = items.length > 0 ? items[items.length - 1].display : 'EMPTY';
+
+        if (badge) badge.textContent = '🥞 Stack (LIFO)';
+        if (statusSummary) {
+          statusSummary.innerHTML = `Top of Stack (TOS): <strong style="color:var(--accent-amber);">${tosVal}</strong> | Depth: <strong>${items.length}</strong> items | Underflow: <span style="color:${items.length === 0 ? 'var(--accent-rose)' : 'var(--accent-green)'}; font-weight:bold;">${items.length === 0 ? 'YES' : 'NO'}</span>`;
+        }
+        if (complexity) {
+          complexity.innerHTML = `💡 <strong>CBSE Stack (LIFO):</strong> Last-In, First-Out linear structure. Push operation: <code>stack.append(val)</code> [O(1)]. Pop operation: <code>stack.pop()</code> [O(1)]. Top peek: <code>stack[-1]</code>. Trying to pop an empty stack causes <strong>Underflow (IndexError)</strong>.`;
+        }
+
+        let html = `
+          <div class="ds-stack-stage">
+            <div style="font-size: 0.74rem; font-weight: 800; color: var(--accent-purple); letter-spacing: 0.5px;">
+              ▲ OPEN BUCKET TOP (Insertions &amp; Deletions happen here)
+            </div>
+            <div class="ds-stack-beaker">
+              <div class="ds-stack-beaker-base">
+                <span>SPRING BASE: stack[0] (Bottom of Stack)</span>
+              </div>`;
+
+        if (items.length === 0) {
+          html += `
+            <div style="color: var(--text-muted); font-size: 0.8rem; text-align: center; padding: 24px;">
+              (Stack is empty - Underflow condition)
+            </div>`;
+        } else {
+          items.forEach((it, idx) => {
+            const isTop = idx === items.length - 1;
+            html += `
+              <div class="ds-stack-item ${isTop ? 'is-top' : ''}">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                  <span style="font-size: 0.85rem;">🥞</span>
+                  <span>${escapeHtml(it.display)}</span>
+                </div>
+                <span style="font-size: 0.72rem; color: var(--text-muted); font-weight: normal;">
+                  Slot #${idx} ${isTop ? '(TOS)' : ''}
+                </span>
+                ${isTop ? '<div class="ds-tos-pointer">◄ TOP OF STACK (stack[-1])</div>' : ''}
+              </div>`;
+          });
+        }
+
+        html += `
+            </div>
+          </div>`;
+        container.innerHTML = html;
+      }
+
+      function renderQueueDS(snap, vars, container, statusSummary, badge, complexity) {
+        const queueObj = vars.queue || Object.values(vars).find(v => v.type === 'list');
+        const items = (queueObj && queueObj.value) ? queueObj.value : [];
+        const frontVal = items.length > 0 ? items[0].display : 'EMPTY';
+        const rearVal = items.length > 0 ? items[items.length - 1].display : 'EMPTY';
+
+        if (badge) badge.textContent = '🚊 Queue (FIFO)';
+        if (statusSummary) {
+          statusSummary.innerHTML = `FRONT (Dequeue): <strong style="color:var(--accent-green);">${frontVal}</strong> | REAR (Enqueue): <strong style="color:var(--accent-purple);">${rearVal}</strong> | Length: <strong>${items.length}</strong>`;
+        }
+        if (complexity) {
+          complexity.innerHTML = `💡 <strong>CBSE Queue (FIFO):</strong> First-In, First-Out linear structure. Enqueue (insert at REAR): <code>queue.append(val)</code>. Dequeue (remove from FRONT): <code>queue.pop(0)</code>. Deleting from an empty queue causes <strong>Underflow (IndexError)</strong>.`;
+        }
+
+        let html = `
+          <div class="ds-queue-stage">
+            <div style="display: flex; justify-content: space-between; width: 100%; max-width: 520px; font-size: 0.74rem; font-weight: 800; color: var(--text-muted);">
+              <span style="color: var(--accent-green);">⬅️ FRONT (Exit / Dequeue pop(0))</span>
+              <span style="color: var(--accent-purple);">REAR (Entry / Enqueue append) ⬅️</span>
+            </div>
+            <div class="ds-queue-belt">`;
+
+        if (items.length === 0) {
+          html += `
+            <div style="color: var(--text-muted); font-size: 0.8rem; text-align: center; padding: 20px; width: 100%;">
+              (Queue is empty - Underflow condition)
+            </div>`;
+        } else {
+          items.forEach((it, idx) => {
+            const isFront = idx === 0;
+            const isRear = idx === items.length - 1;
+            html += `
+              <div class="ds-queue-cell ${isFront ? 'is-front' : ''} ${isRear ? 'is-rear' : ''}">
+                <div style="font-size: 0.68rem; font-weight: 800; color: ${isFront ? 'var(--accent-green)' : (isRear ? 'var(--accent-purple)' : 'var(--text-muted)')};">
+                  ${isFront ? 'FRONT [0]' : (isRear ? `REAR [${idx}]` : `[${idx}]`)}
+                </div>
+                <span>${escapeHtml(it.display)}</span>
+              </div>`;
+          });
+        }
+
+        html += `
+            </div>
+          </div>`;
+        container.innerHTML = html;
+      }
+
+      function renderGraphDS(snap, vars, container, statusSummary, badge, complexity) {
+        const graphObj = vars.graph ? (vars.graph.value || {}) : (snap.globals && snap.globals.graph ? (snap.globals.graph.value || {}) : {});
+        const visitedList = vars.visited ? (vars.visited.value || []).map(v => v.value !== undefined ? String(v.value) : String(v)) : [];
+        const queueList = vars.queue ? (vars.queue.value || []).map(v => v.value !== undefined ? String(v.value) : String(v)) : [];
+        const activeNode = vars.node !== undefined ? String(vars.node.value !== undefined ? vars.node.value : vars.node) : (vars.start !== undefined ? String(vars.start.value !== undefined ? vars.start.value : vars.start) : null);
+
+        const nodeKeys = Object.keys(graphObj);
+        const codeText = (getCodeInput() && getCodeInput().value) ? getCodeInput().value : '';
+        const isDfsAlgo = codeText.includes('def dfs') || codeText.includes('dfs(') || (snap.stmt && snap.stmt.includes('dfs')) || (vars.queue === undefined && (vars.node !== undefined || codeText.includes('DFS')));
+
+        if (badge) badge.textContent = isDfsAlgo ? '🌲 Graph DFS (Depth-First Search)' : '🕸️ Graph BFS (Breadth-First Search)';
+        if (statusSummary) {
+          const frontierLabel = isDfsAlgo ? 'Call Stack Traversal' : `Queue Frontier: <strong>[${queueList.join(', ')}]</strong>`;
+          statusSummary.innerHTML = `Active Node: <strong style="color:var(--accent-amber);">${activeNode || (visitedList.length ? visitedList[visitedList.length - 1] : 'None')}</strong> | Visited: <strong>${visitedList.length}/${nodeKeys.length}</strong> | ${frontierLabel}`;
+        }
+        if (complexity) {
+          if (isDfsAlgo) {
+            complexity.innerHTML = `💡 <strong>CBSE Graph DFS (Depth-First Search):</strong> Traverses deep along each branch before backtracking using recursion / Stack (LIFO). Time: <strong>O(V + E)</strong>. Space: <strong>O(V)</strong>.`;
+          } else {
+            complexity.innerHTML = `💡 <strong>CBSE Graph BFS (Breadth-First Search):</strong> Traverses level-by-level layer-wise using a FIFO Queue to discover nearest neighbors first. Time: <strong>O(V + E)</strong>. Space: <strong>O(V)</strong>.`;
+          }
+        }
+
+        if (nodeKeys.length === 0) {
+          container.innerHTML = `
+            <div style="color: var(--text-muted); text-align: center; padding: 30px;">
+              [ No graph adjacency list found in memory ]
+            </div>`;
+          return;
+        }
+
+        const viewTabs = `
+          <div class="ds-graph-view-selector">
+            <div style="font-size:0.84rem; font-weight:800; color:var(--text-main); display:flex; align-items:center; gap:8px;">
+              <span>🌲 Graph Traversal Visualizer</span>
+              <span style="font-size:0.72rem; color:var(--text-muted); font-weight:normal;">(Level-Order &amp; Depth-First Tree Traversal)</span>
+            </div>
+            <div class="ds-bubble-view-btn-group">
+              <button class="ds-bubble-view-btn ${graphDSViewMode === 'live' ? 'active' : ''}" onclick="window.__setGraphView('live')">▶ Interactive Stepping</button>
+              <button class="ds-bubble-view-btn ${graphDSViewMode === 'compare' ? 'active' : ''}" onclick="window.__setGraphView('compare')">⚖️ BFS vs DFS Comparison</button>
+            </div>
+          </div>
+        `;
+
+        if (graphDSViewMode === 'compare') {
+          container.innerHTML = `
+            <div class="ds-graph-tree-container">
+              ${viewTabs}
+
+              <!-- Interactive Traversal Animation Controller -->
+              <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; padding:8px 12px; background:var(--bg-surface-raised); border-radius:var(--radius-sm); border:1px solid var(--border-color);">
+                <div style="display:flex; align-items:center; gap:6px;">
+                  <button id="btn-play-graph-sim" class="btn" onclick="window.__toggleGraphSim()" style="padding: 5px 12px; font-size: 0.8rem; background: var(--accent-blue); color: #fff; font-weight: 800; border-radius: 4px; cursor: pointer;">
+                    ▶ Play Animation
+                  </button>
+                  <button id="btn-step-prev-graph-sim" class="btn" onclick="window.__stepGraphSim(-1)" style="padding: 5px 8px; font-size: 0.8rem; background: var(--bg-surface); border: 1px solid var(--border-color); color: var(--text-main); font-weight: 700; border-radius: 4px; cursor: pointer;" title="Step backward">
+                    ⏮ Back
+                  </button>
+                  <button id="btn-step-next-graph-sim" class="btn" onclick="window.__stepGraphSim(1)" style="padding: 5px 8px; font-size: 0.8rem; background: var(--bg-surface); border: 1px solid var(--border-color); color: var(--text-main); font-weight: 700; border-radius: 4px; cursor: pointer;" title="Step forward">
+                    ⏭ Next
+                  </button>
+                  <button id="btn-reset-graph-sim" class="btn" onclick="window.__resetGraphSim()" style="padding: 5px 8px; font-size: 0.8rem; background: var(--bg-surface); border: 1px solid var(--border-color); color: var(--text-muted); font-weight: 700; border-radius: 4px; cursor: pointer;">
+                    ↺ Reset
+                  </button>
+                </div>
+                <span id="graph-sim-status" style="font-size: 0.76rem; color: var(--text-muted); font-weight: 600;">
+                  Click Play or Next to watch animated traversal with active backtracking!
+                </span>
+              </div>
+
+              <div class="ds-graph-split-wrapper">
+                <!-- BFS Side -->
+                <div class="ds-graph-single-wrapper">
+                  <div style="font-size: 1.35rem; font-weight: 900; color: #0284c7; margin-bottom: 4px; letter-spacing: 0.5px; display: flex; align-items: center; gap: 6px;">
+                    <span>BFS</span>
+                    <span style="font-size: 0.72rem; color: var(--text-muted); font-weight: normal;">(Layer Scan &amp; Animated Backtracking)</span>
+                  </div>
+                  <div id="bfs-tree-mount" style="width: 100%;">
+                    ${generateTreeSvg('bfs', ['0','1','2','3','4','5','6','7'], null, [])}
+                  </div>
+                  <div class="ds-tree-output-banner">
+                    <span>Output - </span>
+                    <span id="bfs-output-banner-val" style="color: var(--accent-green); font-family: var(--font-mono); font-size: 1.05rem;">0, 1, 2, 3, 4, 5, 6, 7</span>
+                  </div>
+                </div>
+
+                <!-- Center VS Divider -->
+                <div class="ds-graph-vs-divider">
+                  <div class="ds-graph-vs-line"></div>
+                  <div class="ds-graph-vs-badge">VS</div>
+                </div>
+
+                <!-- DFS Side -->
+                <div class="ds-graph-single-wrapper">
+                  <div style="font-size: 1.35rem; font-weight: 900; color: #a855f7; margin-bottom: 4px; letter-spacing: 0.5px; display: flex; align-items: center; gap: 6px;">
+                    <span class="ds-dfs-header-title" style="color: #a855f7;">DFS</span>
+                    <span style="font-size: 0.72rem; color: var(--text-muted); font-weight: normal;">(Depth Dive &amp; Backtrack)</span>
+                  </div>
+                  <div id="dfs-tree-mount" style="width: 100%;">
+                    ${generateTreeSvg('dfs', ['0','1','4','5','2','6','3','7'], null, [])}
+                  </div>
+                  <div class="ds-tree-output-banner">
+                    <span>Output - </span>
+                    <span id="dfs-output-banner-val" style="color: var(--accent-green); font-family: var(--font-mono); font-size: 1.05rem;">0, 1, 4, 5, 2, 6, 3, 7</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+          return;
+        }
+
+        // Live Interactive Stepping Mode:
+        const isTreeGraph = nodeKeys.length === 8 && nodeKeys.includes('0') && nodeKeys.includes('7');
+        
+        // Determine live active edges (both forward and backtracking):
+        const liveEdges = { forward: [], backtrack: [] };
+        if (isTreeGraph) {
+          if (isDfsAlgo) {
+            // DFS live edge detection:
+            if (activeNode === '1') {
+              if (visitedList.includes('5')) liveEdges.backtrack.push('dfs-back-5-1');
+              else if (visitedList.includes('4')) liveEdges.backtrack.push('dfs-back-4-1');
+              else liveEdges.forward.push('dfs-0-1');
+            } else if (activeNode === '4') {
+              liveEdges.forward.push('dfs-1-4');
+            } else if (activeNode === '5') {
+              liveEdges.forward.push('dfs-1-5');
+            } else if (activeNode === '2') {
+              if (visitedList.includes('6')) liveEdges.backtrack.push('dfs-back-6-2');
+              else liveEdges.forward.push('dfs-0-2');
+            } else if (activeNode === '6') {
+              liveEdges.forward.push('dfs-2-6');
+            } else if (activeNode === '3') {
+              if (visitedList.includes('7')) liveEdges.backtrack.push('dfs-back-7-3');
+              else liveEdges.forward.push('dfs-0-3');
