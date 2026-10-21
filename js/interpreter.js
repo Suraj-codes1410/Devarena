@@ -898,3 +898,75 @@
               items = iterObj.value.split('').map(c => createValue(c, heap));
             } else if (iterObj.type === 'dict') {
               const dictObj = heap.objects[iterObj.id] || iterObj.value;
+              items = Object.keys(dictObj).map(k => createValue(k, heap));
+            } else {
+              throw new Error(`Line ${stmt.line}: TypeError: '${iterObj.type}' object is not iterable`);
+            }
+
+            const locals = currentLocals();
+            let iterNum = 1;
+
+            for (const item of items) {
+              locals[stmt.target] = item;
+              const loopPrefix = currentLoopLevel > 1 ? `Inner Loop (Level ${currentLoopLevel})` : `Outer Loop`;
+              recordSnapshot(stmt, 'loopIter', {
+                iteration: iterNum,
+                changed: [stmt.target],
+                story: `Round ${iterNum} [${loopPrefix}]: '${stmt.target}' is now set to ${item.display}.`,
+                explanation: `${loopPrefix} iteration ${iterNum}. Variable '${stmt.target}' assigned next sequence value.`,
+                bytecode: [{ offset: stepCount * 2, op: 'FOR_ITER', arg: item.display, desc: `Advance loop variable ${stmt.target}` }]
+              });
+
+              let shouldBreak = false;
+              for (const s of stmt.body) {
+                const res = execStmt(s);
+                if (res) {
+                  if (res._isReturn) {
+                    loopDepth--;
+                    return res;
+                  }
+                  if (res._isBreak) { shouldBreak = true; break; }
+                  if (res._isContinue) { break; }
+                }
+              }
+              if (shouldBreak) break;
+              iterNum++;
+            }
+
+            const exitPrefix = currentLoopLevel > 1 ? `Inner loop (${stmt.target})` : `Loop (${stmt.target})`;
+            recordSnapshot(stmt, 'loopIter', {
+              story: `The ${exitPrefix} finished all ${items.length} rounds.`,
+              explanation: `Sequence exhausted. Loop exits and execution continues below.`,
+              bytecode: [{ offset: stepCount * 2, op: 'EXIT_LOOP', arg: '', desc: 'Loop completed' }]
+            });
+            loopDepth--;
+            return;
+          }
+        }
+
+        try {
+          for (const s of ast.body) {
+            execStmt(s);
+          }
+        } catch (e) {
+          if (!e.isSafetyHalt) {
+            recordSnapshot({ line: e.line || 1, raw: '' }, 'error', {
+              story: `⚠️ Runtime Error: ${e.message}`,
+              explanation: `Execution stopped at runtime: ${e.name || 'Error'}.`,
+              bytecode: [{ offset: stepCount * 2, op: 'RAISE_EXCEPTION', arg: e.name || 'Error', desc: e.message }]
+            });
+          }
+        }
+
+        return { snapshots, tokens, ast };
+      }
+
+      return { interpret };
+    })();
+
+if (typeof window !== 'undefined') {
+  window.Interpreter = Interpreter;
+}
+if (typeof global !== 'undefined') {
+  global.Interpreter = Interpreter;
+}
