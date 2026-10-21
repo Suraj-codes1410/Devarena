@@ -898,3 +898,253 @@ var DataStructuresVisualizer = (function() {
             } else if (activeNode === '3') {
               if (visitedList.includes('7')) liveEdges.backtrack.push('dfs-back-7-3');
               else liveEdges.forward.push('dfs-0-3');
+            } else if (activeNode === '7') {
+              liveEdges.forward.push('dfs-3-7');
+            } else if (activeNode === '0') {
+              if (visitedList.includes('3')) liveEdges.backtrack.push('dfs-back-3-0');
+              else if (visitedList.includes('2')) liveEdges.backtrack.push('dfs-back-2-0');
+              else if (visitedList.includes('1')) liveEdges.backtrack.push('dfs-back-1-0');
+            }
+          } else {
+            // BFS live edge detection:
+            if (activeNode === '1') liveEdges.forward.push('bfs-0-1');
+            else if (activeNode === '2') liveEdges.forward.push('bfs-1-2', 'bfs-0-2');
+            else if (activeNode === '3') liveEdges.forward.push('bfs-2-3', 'bfs-0-3');
+            else if (activeNode === '4') liveEdges.forward.push('bfs-1-4', 'bfs-3-4');
+            else if (activeNode === '5') liveEdges.forward.push('bfs-1-5', 'bfs-4-5');
+            else if (activeNode === '6') liveEdges.forward.push('bfs-2-6', 'bfs-5-6');
+            else if (activeNode === '7') liveEdges.forward.push('bfs-3-7', 'bfs-6-7');
+
+            // If BFS has finished visiting or queue is empty:
+            if (visitedList.length === 8 || (queueList.length === 0 && visitedList.length >= 4)) {
+              liveEdges.backtrack.push('bfs-back-4-1', 'bfs-back-5-1', 'bfs-back-6-2', 'bfs-back-7-3', 'bfs-back-1-0', 'bfs-back-2-0', 'bfs-back-3-0');
+            }
+          }
+        }
+
+        const isBacktrackLive = liveEdges.backtrack.length > 0;
+        const renderedSvg = isTreeGraph 
+          ? generateTreeSvg(isDfsAlgo ? 'dfs' : 'bfs', visitedList, activeNode, queueList, true, liveEdges)
+          : generateGenericGraphSvg(nodeKeys, graphObj, visitedList, activeNode, queueList);
+
+        const currentOutput = visitedList.length > 0 ? visitedList.join(', ') : '(Starting traversal...)';
+
+        container.innerHTML = `
+          <div class="ds-graph-tree-container">
+            ${viewTabs}
+            <div class="ds-graph-single-wrapper">
+              <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; margin-bottom: 6px;">
+                <div style="font-size: 1.25rem; font-weight: 900; color: ${isDfsAlgo ? '#a855f7' : '#0284c7'};">
+                  ${isDfsAlgo ? 'DFS Traversal Execution (Depth Dive &amp; Backtrack)' : 'BFS Traversal Execution (Layer Scan &amp; Return Flow)'}
+                </div>
+                ${isBacktrackLive ? `
+                  <div style="background: rgba(245, 158, 11, 0.18); border: 1px solid #f59e0b; color: #f59e0b; padding: 3px 10px; border-radius: 4px; font-size: 0.78rem; font-weight: 800; display: flex; align-items: center; gap: 5px;">
+                    <span>↩️</span><span>BACKTRACKING ACTIVE</span>
+                  </div>
+                ` : ''}
+              </div>
+              ${renderedSvg}
+              <div class="ds-tree-output-banner">
+                <span>Output - </span>
+                <span style="color: var(--accent-green); font-family: var(--font-mono); font-size: 1.05rem;">${escapeHtml(currentOutput)}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      let graphSimInterval = null;
+      let graphSimStep = 0;
+
+      const BFS_SIM_FRAMES = [
+        { step: 0, visited: [], active: null, forward: [], backtrack: [], label: 'Ready to start. Root Node 0 is in queue.' },
+        { step: 1, visited: ['0'], active: '0', forward: [], backtrack: [], label: 'Layer 0: Dequeued & visited Source Root 0.' },
+        { step: 2, visited: ['0', '1'], active: '1', forward: ['bfs-0-1'], backtrack: [], label: 'Layer 1: Visited Node 1 from Root 0.' },
+        { step: 3, visited: ['0', '1', '2'], active: '2', forward: ['bfs-1-2', 'bfs-0-2'], backtrack: [], label: 'Layer 1 Scan: Visited Node 2 (horizontal queue scan).' },
+        { step: 4, visited: ['0', '1', '2', '3'], active: '3', forward: ['bfs-2-3', 'bfs-0-3'], backtrack: [], label: 'Layer 1 Scan: Visited Node 3 (all Layer 1 nodes visited).' },
+        { step: 5, visited: ['0', '1', '2', '3', '4'], active: '4', forward: ['bfs-3-4', 'bfs-1-4'], backtrack: [], label: 'Transition to Layer 2: Dequeued Node 1 neighbor ➔ Visited Node 4.' },
+        { step: 6, visited: ['0', '1', '2', '3', '4', '5'], active: '5', forward: ['bfs-4-5', 'bfs-1-5'], backtrack: [], label: 'Layer 2 Scan: Visited Node 5 (from Node 1).' },
+        { step: 7, visited: ['0', '1', '2', '3', '4', '5', '6'], active: '6', forward: ['bfs-5-6', 'bfs-2-6'], backtrack: [], label: 'Layer 2 Scan: Dequeued Node 2 neighbor ➔ Visited Node 6.' },
+        { step: 8, visited: ['0', '1', '2', '3', '4', '5', '6', '7'], active: '7', forward: ['bfs-6-7', 'bfs-3-7'], backtrack: [], label: 'Layer 2 Scan: Dequeued Node 3 neighbor ➔ Visited Node 7. All 8 nodes discovered!' },
+        { step: 9, visited: ['0', '1', '2', '3', '4', '5', '6', '7'], active: '1', forward: [], backtrack: ['bfs-back-4-1', 'bfs-back-5-1'], isBacktracking: true, label: '↩️ Backtracking Return: Layer 2 leaves [4, 5] return flow to Parent Node 1.' },
+        { step: 10, visited: ['0', '1', '2', '3', '4', '5', '6', '7'], active: '2', forward: [], backtrack: ['bfs-back-6-2'], isBacktracking: true, label: '↩️ Backtracking Return: Layer 2 leaf [6] returns flow to Parent Node 2.' },
+        { step: 11, visited: ['0', '1', '2', '3', '4', '5', '6', '7'], active: '3', forward: [], backtrack: ['bfs-back-7-3'], isBacktracking: true, label: '↩️ Backtracking Return: Layer 2 leaf [7] returns flow to Parent Node 3.' },
+        { step: 12, visited: ['0', '1', '2', '3', '4', '5', '6', '7'], active: '0', forward: [], backtrack: ['bfs-back-1-0'], isBacktracking: true, label: '↩️ Backtracking Return: Layer 1 Parent [1] returns upward to Source Root 0.' },
+        { step: 13, visited: ['0', '1', '2', '3', '4', '5', '6', '7'], active: '0', forward: [], backtrack: ['bfs-back-2-0'], isBacktracking: true, label: '↩️ Backtracking Return: Layer 1 Parent [2] returns upward to Source Root 0.' },
+        { step: 14, visited: ['0', '1', '2', '3', '4', '5', '6', '7'], active: '0', forward: [], backtrack: ['bfs-back-3-0'], isBacktracking: true, label: '↩️ Backtracking Return: Layer 1 Parent [3] returns upward to Source Root 0.' },
+        { step: 15, visited: ['0', '1', '2', '3', '4', '5', '6', '7'], active: '0', forward: [], backtrack: ['bfs-back-1-0', 'bfs-back-2-0', 'bfs-back-3-0'], isBacktracking: true, label: '✅ BFS Level Traversal & Return Flow Complete! All nodes visited layer-by-layer.' }
+      ];
+
+      const DFS_SIM_FRAMES = [
+        { step: 0, visited: [], active: null, forward: [], backtrack: [], label: 'Ready to start. Root Node 0 is pushed to stack.' },
+        { step: 1, visited: ['0'], active: '0', forward: [], backtrack: [], label: 'Depth Dive: Visited Source Root 0.' },
+        { step: 2, visited: ['0', '1'], active: '1', forward: ['dfs-0-1'], backtrack: [], label: 'Depth Dive: Call dfs(1) from 0.' },
+        { step: 3, visited: ['0', '1', '4'], active: '4', forward: ['dfs-1-4'], backtrack: [], label: 'Depth Dive: Call dfs(4) from 1 (Leaf reached).' },
+        { step: 4, visited: ['0', '1', '4'], active: '1', forward: [], backtrack: ['dfs-back-4-1'], isBacktracking: true, label: '↩️ Backtrack: Node 4 has no unvisited neighbors ➔ Backtrack to Node 1.' },
+        { step: 5, visited: ['0', '1', '4', '5'], active: '5', forward: ['dfs-1-5'], backtrack: [], label: 'Depth Dive: Call dfs(5) from 1 (Leaf reached).' },
+        { step: 6, visited: ['0', '1', '4', '5'], active: '1', forward: [], backtrack: ['dfs-back-5-1'], isBacktracking: true, label: '↩️ Backtrack: Node 5 has no unvisited neighbors ➔ Backtrack to Node 1.' },
+        { step: 7, visited: ['0', '1', '4', '5'], active: '0', forward: [], backtrack: ['dfs-back-1-0'], isBacktracking: true, label: '↩️ Backtrack: Node 1 branches fully explored ➔ Backtrack to Root 0.' },
+        { step: 8, visited: ['0', '1', '4', '5', '2'], active: '2', forward: ['dfs-0-2'], backtrack: [], label: 'Depth Dive: Call dfs(2) from 0.' },
+        { step: 9, visited: ['0', '1', '4', '5', '2', '6'], active: '6', forward: ['dfs-2-6'], backtrack: [], label: 'Depth Dive: Call dfs(6) from 2 (Leaf reached).' },
+        { step: 10, visited: ['0', '1', '4', '5', '2', '6'], active: '2', forward: [], backtrack: ['dfs-back-6-2'], isBacktracking: true, label: '↩️ Backtrack: Node 6 has no unvisited neighbors ➔ Backtrack to Node 2.' },
+        { step: 11, visited: ['0', '1', '4', '5', '2', '6'], active: '0', forward: [], backtrack: ['dfs-back-2-0'], isBacktracking: true, label: '↩️ Backtrack: Node 2 branches fully explored ➔ Backtrack to Root 0.' },
+        { step: 12, visited: ['0', '1', '4', '5', '2', '6', '3'], active: '3', forward: ['dfs-0-3'], backtrack: [], label: 'Depth Dive: Call dfs(3) from 0.' },
+        { step: 13, visited: ['0', '1', '4', '5', '2', '6', '3', '7'], active: '7', forward: ['dfs-3-7'], backtrack: [], label: 'Depth Dive: Call dfs(7) from 3 (Leaf reached).' },
+        { step: 14, visited: ['0', '1', '4', '5', '2', '6', '3', '7'], active: '3', forward: [], backtrack: ['dfs-back-7-3'], isBacktracking: true, label: '↩️ Backtrack: Node 7 has no unvisited neighbors ➔ Backtrack to Node 3.' },
+        { step: 15, visited: ['0', '1', '4', '5', '2', '6', '3', '7'], active: '0', forward: [], backtrack: ['dfs-back-3-0'], isBacktracking: true, label: '✅ DFS Complete! Backtracked to Root 0. All paths fully traversed.' }
+      ];
+
+      window.__toggleGraphSim = function() {
+        const btn = document.getElementById('btn-play-graph-sim');
+        if (graphSimInterval) {
+          clearInterval(graphSimInterval);
+          graphSimInterval = null;
+          if (btn) btn.textContent = '▶ Resume Animation';
+          return;
+        }
+
+        if (graphSimStep >= BFS_SIM_FRAMES.length - 1) {
+          graphSimStep = 0;
+          updateGraphSimView(0);
+        }
+
+        if (btn) btn.textContent = '⏸ Pause Animation';
+
+        graphSimInterval = setInterval(() => {
+          if (graphSimStep >= BFS_SIM_FRAMES.length - 1) {
+            clearInterval(graphSimInterval);
+            graphSimInterval = null;
+            if (btn) btn.textContent = '↺ Replay Animation';
+            return;
+          }
+
+          graphSimStep++;
+          updateGraphSimView(graphSimStep);
+        }, 900);
+      };
+
+      window.__stepGraphSim = function(delta) {
+        if (graphSimInterval) {
+          clearInterval(graphSimInterval);
+          graphSimInterval = null;
+          const btn = document.getElementById('btn-play-graph-sim');
+          if (btn) btn.textContent = '▶ Resume Animation';
+        }
+        let nextStep = graphSimStep + delta;
+        if (nextStep < 0) nextStep = 0;
+        if (nextStep >= BFS_SIM_FRAMES.length) nextStep = BFS_SIM_FRAMES.length - 1;
+        graphSimStep = nextStep;
+        updateGraphSimView(graphSimStep);
+      };
+
+      window.__resetGraphSim = function() {
+        if (graphSimInterval) {
+          clearInterval(graphSimInterval);
+          graphSimInterval = null;
+        }
+        graphSimStep = 0;
+        const btn = document.getElementById('btn-play-graph-sim');
+        const statusEl = document.getElementById('graph-sim-status');
+        if (btn) btn.textContent = '▶ Play Animation';
+        if (statusEl) statusEl.innerHTML = 'Reset to start. Click Play or Next to watch animated traversal with active backtracking!';
+        updateGraphSimView(0);
+      };
+
+      function updateGraphSimView(step) {
+        const bfsTreeWrap = document.getElementById('bfs-tree-mount');
+        const dfsTreeWrap = document.getElementById('dfs-tree-mount');
+        const bfsBanner = document.getElementById('bfs-output-banner-val');
+        const dfsBanner = document.getElementById('dfs-output-banner-val');
+        const statusEl = document.getElementById('graph-sim-status');
+
+        if (!bfsTreeWrap || !dfsTreeWrap) return;
+
+        const bfsFrame = BFS_SIM_FRAMES[step] || BFS_SIM_FRAMES[0];
+        const dfsFrame = DFS_SIM_FRAMES[step] || DFS_SIM_FRAMES[0];
+
+        bfsTreeWrap.innerHTML = generateTreeSvg('bfs', bfsFrame.visited, bfsFrame.active, [], false, { forward: bfsFrame.forward, backtrack: bfsFrame.backtrack });
+        dfsTreeWrap.innerHTML = generateTreeSvg('dfs', dfsFrame.visited, dfsFrame.active, [], false, { forward: dfsFrame.forward, backtrack: dfsFrame.backtrack });
+
+        if (bfsBanner) bfsBanner.textContent = bfsFrame.visited.length > 0 ? bfsFrame.visited.join(', ') : '(Starting traversal...)';
+        if (dfsBanner) dfsBanner.textContent = dfsFrame.visited.length > 0 ? dfsFrame.visited.join(', ') : '(Starting traversal...)';
+
+        if (statusEl) {
+          const isBt = bfsFrame.isBacktracking || dfsFrame.isBacktracking;
+          const btBadge = isBt 
+            ? `<span style="background:rgba(245, 158, 11, 0.22); border:1px solid #f59e0b; color:#f59e0b; padding:2px 8px; border-radius:4px; font-weight:800; font-size:0.75rem; margin-right:6px;">↩️ BACKTRACKING ACTIVE</span>`
+            : '';
+          statusEl.innerHTML = `${btBadge}<strong>Step ${step}/${BFS_SIM_FRAMES.length - 1}:</strong> BFS: ${escapeHtml(bfsFrame.label)} &nbsp;|&nbsp; DFS: ${escapeHtml(dfsFrame.label)}`;
+        }
+      }
+
+      function generateTreeSvg(mode, visitedList, activeNode, queueList, isLive = false, highlightEdges = { forward: [], backtrack: [] }) {
+        const isFwd = (k) => highlightEdges && highlightEdges.forward && highlightEdges.forward.includes(k);
+        const isBack = (k) => highlightEdges && highlightEdges.backtrack && highlightEdges.backtrack.includes(k);
+
+        const TREE_COORDS = {
+          '0': { x: 220, y: 55 },
+          '1': { x: 110, y: 145 },
+          '2': { x: 220, y: 145 },
+          '3': { x: 330, y: 145 },
+          '4': { x: 60,  y: 235 },
+          '5': { x: 160, y: 235 },
+          '6': { x: 260, y: 235 },
+          '7': { x: 360, y: 235 }
+        };
+
+        const TREE_EDGES = [
+          ['0', '1'], ['0', '2'], ['0', '3'],
+          ['1', '4'], ['1', '5'],
+          ['2', '6'],
+          ['3', '7']
+        ];
+
+        // Edges
+        let edgesSvg = '';
+        TREE_EDGES.forEach(([u, v]) => {
+          const p1 = TREE_COORDS[u];
+          const p2 = TREE_COORDS[v];
+          const isTraversed = visitedList && visitedList.includes(u) && visitedList.includes(v);
+          const strokeColor = isTraversed ? (mode === 'dfs' ? '#a855f7' : '#0284c7') : '#64748b';
+          edgesSvg += `<line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" class="ds-tree-edge-line" stroke="${strokeColor}" stroke-width="${isTraversed ? '3' : '2.2'}" />`;
+        });
+
+        // Traversal arrows with animations
+        let arrowsSvg = '';
+        if (mode === 'bfs') {
+          arrowsSvg = `
+            <!-- BFS: Forward Exploration from Root (0 -> 1, 2, 3) -->
+            <line data-edge="bfs-0-1" x1="206" y1="72" x2="116" y2="128" class="ds-flow-arrow ds-bfs-arrow ${isFwd('bfs-0-1') ? 'active' : ''}" stroke="#0284c7" stroke-width="${isFwd('bfs-0-1') ? '3.8' : '2.2'}" marker-end="url(#arrow-bfs)" />
+            <line data-edge="bfs-0-2" x1="220" y1="78" x2="220" y2="122" class="ds-flow-arrow ds-bfs-arrow ${isFwd('bfs-0-2') ? 'active' : ''}" stroke="#0284c7" stroke-width="${isFwd('bfs-0-2') ? '3.8' : '2.2'}" marker-end="url(#arrow-bfs)" />
+            <line data-edge="bfs-0-3" x1="234" y1="72" x2="324" y2="128" class="ds-flow-arrow ds-bfs-arrow ${isFwd('bfs-0-3') ? 'active' : ''}" stroke="#0284c7" stroke-width="${isFwd('bfs-0-3') ? '3.8' : '2.2'}" marker-end="url(#arrow-bfs)" />
+
+            <!-- BFS: Layer 1 Scan (1 -> 2 -> 3) -->
+            <line data-edge="bfs-1-2" x1="135" y1="145" x2="195" y2="145" class="ds-flow-arrow ds-bfs-arrow ${isFwd('bfs-1-2') ? 'active' : ''}" stroke="#0284c7" stroke-width="${isFwd('bfs-1-2') ? '3.8' : '2.4'}" marker-end="url(#arrow-bfs)" />
+            <line data-edge="bfs-2-3" x1="245" y1="145" x2="305" y2="145" class="ds-flow-arrow ds-bfs-arrow ${isFwd('bfs-2-3') ? 'active' : ''}" stroke="#0284c7" stroke-width="${isFwd('bfs-2-3') ? '3.8' : '2.4'}" marker-end="url(#arrow-bfs)" />
+
+            <!-- BFS: Layer 1 to Layer 2 Transition (3 -> 4 diagonal) -->
+            <line data-edge="bfs-3-4" x1="315" y1="165" x2="80" y2="220" class="ds-flow-arrow ds-bfs-arrow ${isFwd('bfs-3-4') ? 'active' : ''}" stroke="#0284c7" stroke-width="${isFwd('bfs-3-4') ? '3.8' : '2.2'}" marker-end="url(#arrow-bfs)" />
+
+            <!-- BFS: Forward Exploration to Layer 2 (1->4, 1->5, 2->6, 3->7) -->
+            <line data-edge="bfs-1-4" x1="102" y1="164" x2="64" y2="216" class="ds-flow-arrow ds-bfs-arrow ${isFwd('bfs-1-4') ? 'active' : ''}" stroke="#0284c7" stroke-width="${isFwd('bfs-1-4') ? '3.8' : '2.2'}" marker-end="url(#arrow-bfs)" />
+            <line data-edge="bfs-1-5" x1="120" y1="166" x2="152" y2="215" class="ds-flow-arrow ds-bfs-arrow ${isFwd('bfs-1-5') ? 'active' : ''}" stroke="#0284c7" stroke-width="${isFwd('bfs-1-5') ? '3.8' : '2.2'}" marker-end="url(#arrow-bfs)" />
+            <line data-edge="bfs-2-6" x1="226" y1="166" x2="246" y2="215" class="ds-flow-arrow ds-bfs-arrow ${isFwd('bfs-2-6') ? 'active' : ''}" stroke="#0284c7" stroke-width="${isFwd('bfs-2-6') ? '3.8' : '2.2'}" marker-end="url(#arrow-bfs)" />
+            <line data-edge="bfs-3-7" x1="326" y1="166" x2="346" y2="215" class="ds-flow-arrow ds-bfs-arrow ${isFwd('bfs-3-7') ? 'active' : ''}" stroke="#0284c7" stroke-width="${isFwd('bfs-3-7') ? '3.8' : '2.2'}" marker-end="url(#arrow-bfs)" />
+
+            <!-- BFS: Layer 2 Scan (4 -> 5 -> 6 -> 7) -->
+            <line data-edge="bfs-4-5" x1="85" y1="235" x2="135" y2="235" class="ds-flow-arrow ds-bfs-arrow ${isFwd('bfs-4-5') ? 'active' : ''}" stroke="#0284c7" stroke-width="${isFwd('bfs-4-5') ? '3.8' : '2.4'}" marker-end="url(#arrow-bfs)" />
+            <line data-edge="bfs-5-6" x1="185" y1="235" x2="235" y2="235" class="ds-flow-arrow ds-bfs-arrow ${isFwd('bfs-5-6') ? 'active' : ''}" stroke="#0284c7" stroke-width="${isFwd('bfs-5-6') ? '3.8' : '2.4'}" marker-end="url(#arrow-bfs)" />
+            <line data-edge="bfs-6-7" x1="285" y1="235" x2="335" y2="235" class="ds-flow-arrow ds-bfs-arrow ${isFwd('bfs-6-7') ? 'active' : ''}" stroke="#0284c7" stroke-width="${isFwd('bfs-6-7') ? '3.8' : '2.4'}" marker-end="url(#arrow-bfs)" />
+
+            <!-- BFS: BACKTRACKING TRAVERSAL (Layer 2 Return to Layer 1 Parents) -->
+            <line data-edge="bfs-back-4-1" x1="74" y1="216" x2="102" y2="164" class="ds-flow-arrow-back ds-backtrack-arrow ${isBack('bfs-back-4-1') ? 'active' : ''}" stroke="#f59e0b" stroke-width="${isBack('bfs-back-4-1') ? '4' : '2.4'}" marker-end="url(#arrow-backtrack)" />
+            <line data-edge="bfs-back-5-1" x1="150" y1="216" x2="120" y2="166" class="ds-flow-arrow-back ds-backtrack-arrow ${isBack('bfs-back-5-1') ? 'active' : ''}" stroke="#f59e0b" stroke-width="${isBack('bfs-back-5-1') ? '4' : '2.4'}" marker-end="url(#arrow-backtrack)" />
+            <line data-edge="bfs-back-6-2" x1="250" y1="216" x2="228" y2="166" class="ds-flow-arrow-back ds-backtrack-arrow ${isBack('bfs-back-6-2') ? 'active' : ''}" stroke="#f59e0b" stroke-width="${isBack('bfs-back-6-2') ? '4' : '2.4'}" marker-end="url(#arrow-backtrack)" />
+            <line data-edge="bfs-back-7-3" x1="350" y1="216" x2="336" y2="166" class="ds-flow-arrow-back ds-backtrack-arrow ${isBack('bfs-back-7-3') ? 'active' : ''}" stroke="#f59e0b" stroke-width="${isBack('bfs-back-7-3') ? '4' : '2.4'}" marker-end="url(#arrow-backtrack)" />
+
+            <!-- BFS: BACKTRACKING TRAVERSAL (Layer 1 Return to Root 0) -->
+            <line data-edge="bfs-back-1-0" x1="124" y1="128" x2="206" y2="72" class="ds-flow-arrow-back ds-backtrack-arrow ${isBack('bfs-back-1-0') ? 'active' : ''}" stroke="#f59e0b" stroke-width="${isBack('bfs-back-1-0') ? '4' : '2.4'}" marker-end="url(#arrow-backtrack)" />
+            <line data-edge="bfs-back-2-0" x1="226" y1="122" x2="226" y2="78" class="ds-flow-arrow-back ds-backtrack-arrow ${isBack('bfs-back-2-0') ? 'active' : ''}" stroke="#f59e0b" stroke-width="${isBack('bfs-back-2-0') ? '4' : '2.4'}" marker-end="url(#arrow-backtrack)" />
+            <line data-edge="bfs-back-3-0" x1="316" y1="128" x2="234" y2="72" class="ds-flow-arrow-back ds-backtrack-arrow ${isBack('bfs-back-3-0') ? 'active' : ''}" stroke="#f59e0b" stroke-width="${isBack('bfs-back-3-0') ? '4' : '2.4'}" marker-end="url(#arrow-backtrack)" />
+          `;
+        } else {
