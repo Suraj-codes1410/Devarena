@@ -698,3 +698,200 @@ var FlowchartEngine = (function() {
         const checkIcon = `<path d="M 23 25 L 27 29 L 34 21" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />`;
         const crossIcon = `<path d="M 23 20 L 33 30 M 33 20 L 23 30" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />`;
         const gearIcon = `
+          <g transform="translate(19, 23) scale(0.9)" fill="none" stroke="#10b981" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="10" cy="10" r="3" fill="#e6fcf5" />
+            <path d="M 10 2 L 10 5 M 10 15 L 10 18 M 2 10 L 5 10 M 15 10 L 18 10 M 4.3 4.3 L 6.5 6.5 M 13.5 13.5 L 15.7 15.7 M 4.3 15.7 L 6.5 13.5 M 13.5 6.5 L 15.7 4.3" />
+          </g>
+        `;
+        const trayIcon = `
+          <g transform="translate(22, 23) scale(0.9)" fill="none" stroke="#10b981" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M 4 11 L 4 15 L 16 15 L 16 11" />
+            <path d="M 10 3 L 10 11 M 7 8 L 10 11 L 13 8" />
+          </g>
+        `;
+        const exportIcon = `
+          <g transform="translate(22, 23) scale(0.9)" fill="none" stroke="#10b981" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M 9 5 L 5 5 L 5 15 L 15 15 L 15 11" />
+            <path d="M 10 10 L 16 4 M 11 4 L 16 4 L 16 9" />
+          </g>
+        `;
+
+        // Nodes Layer
+        svg += `<g class="flow-nodes-layer">`;
+        for (const n of model.nodes) {
+          const isCurrent = n.line !== null && n.line === activeLine;
+          const x = n.cx - n.w / 2;
+          const y = n.y;
+
+          svg += `<g class="flow-node-group ${isCurrent ? 'flow-active' : ''}" data-line="${n.line || ''}" cursor="pointer">`;
+          svg += `<title>${escapeXml(n.label)}: ${escapeXml(n.fullCode || n.code)} (${escapeXml(n.desc)})</title>`;
+
+          if (n.shape === "pill") {
+            const isEnd = n.type === "end";
+            const isRet = n.isReturn;
+            const strokeColor = isEnd && !isRet ? "#10b981" : "#6366f1";
+            const fillColor = isEnd && !isRet ? "#f0fdf4" : "#fbfbfe";
+            const badgeColor = isEnd && !isRet ? "#10b981" : "#6366f1";
+
+            svg += `
+              <rect x="${x}" y="${y}" width="${n.w}" height="${n.h}" rx="${n.rx}" ry="${n.rx}"
+                    fill="${fillColor}" stroke="${strokeColor}" stroke-width="2.5" filter="url(#flow-shadow)" class="flow-shape-pill ${isEnd ? 'end' : (isRet ? 'return' : 'start')}" />
+              <circle cx="${x + 28}" cy="${y + n.h/2}" r="14" fill="${badgeColor}" />
+              <g transform="translate(${x}, ${y})">
+                ${isEnd ? (isRet ? crossIcon : checkIcon) : playIcon}
+              </g>
+              <text x="${x + 52}" y="${y + 22}" fill="#1e293b" font-size="12" font-weight="800" font-family="system-ui, sans-serif" letter-spacing="0.5">${escapeXml(n.label)}</text>
+              <text x="${x + 52}" y="${y + 38}" fill="#64748b" font-size="11" font-weight="500" font-family="system-ui, sans-serif">${escapeXml(n.code)}</text>
+            `;
+
+          } else if (n.shape === "rect") {
+            svg += `
+              <rect x="${x}" y="${y}" width="${n.w}" height="${n.h}" rx="${n.rx}" ry="${n.rx}"
+                    fill="#f0fdf4" stroke="#10b981" stroke-width="2.5" filter="url(#flow-shadow)" class="flow-shape-rect" />
+              <circle cx="${x + 28}" cy="${y + n.h/2}" r="15" fill="#e6fcf5" stroke="#10b981" stroke-width="1.5" />
+              <g transform="translate(${x}, ${y})">${gearIcon}</g>
+              <text x="${x + 52}" y="${y + 24}" fill="#047857" font-size="11" font-weight="800" font-family="system-ui, sans-serif" letter-spacing="0.5">PROCESS</text>
+              ${n.line ? `<text x="${x + n.w - 12}" y="${y + 22}" fill="#059669" font-size="10" font-weight="700" font-family="var(--font-mono, monospace)" text-anchor="end">Line ${n.line}</text>` : ''}
+              <text x="${x + 52}" y="${y + 44}" fill="#0f172a" font-size="12" font-weight="600" font-family="var(--font-mono, monospace)">${escapeXml(n.code)}</text>
+            `;
+
+          } else if (n.shape === "parallelogram") {
+            const isInput = n.type === "input";
+            const s = n.slant || 20;
+            const points = `${x + s},${y} ${x + n.w},${y} ${x + n.w - s},${y + n.h} ${x},${y + n.h}`;
+            svg += `
+              <polygon points="${points}" fill="#f0fdf4" stroke="#10b981" stroke-width="2.5" filter="url(#flow-shadow)" class="flow-shape-parallelogram ${isInput ? 'input' : 'output'}" />
+              <circle cx="${x + 32}" cy="${y + n.h/2}" r="15" fill="#e6fcf5" stroke="#10b981" stroke-width="1.5" />
+              <g transform="translate(${x}, ${y})">${isInput ? trayIcon : exportIcon}</g>
+              <text x="${x + 56}" y="${y + 24}" fill="#047857" font-size="11" font-weight="800" font-family="system-ui, sans-serif" letter-spacing="0.5">${isInput ? "INPUT" : "OUTPUT"}</text>
+              ${n.line ? `<text x="${x + n.w - 24}" y="${y + 22}" fill="#059669" font-size="10" font-weight="700" font-family="var(--font-mono, monospace)" text-anchor="end">Line ${n.line}</text>` : ''}
+              <text x="${x + 56}" y="${y + 44}" fill="#0f172a" font-size="12" font-weight="600" font-family="var(--font-mono, monospace)">${escapeXml(n.code)}</text>
+            `;
+
+          } else if (n.shape === "diamond") {
+            const topX = n.cx, topY = y;
+            const rightX = n.cx + n.w / 2, rightY = y + n.h / 2;
+            const bottomX = n.cx, bottomY = y + n.h;
+            const leftX = n.cx - n.w / 2, leftY = y + n.h / 2;
+            const points = `${topX},${topY} ${rightX},${rightY} ${bottomX},${bottomY} ${leftX},${leftY}`;
+
+            svg += `
+              <polygon points="${points}" fill="#f5f3ff" stroke="#6366f1" stroke-width="2.5" filter="url(#flow-shadow)" class="flow-shape-diamond" />
+              <circle cx="${n.cx}" cy="${y + 22}" r="11" fill="#6366f1" />
+              <text x="${n.cx}" y="${y + 26}" fill="#ffffff" font-size="12" font-weight="900" font-family="system-ui, sans-serif" text-anchor="middle">?</text>
+              <text x="${n.cx}" y="${y + 45}" fill="#4338ca" font-size="11" font-weight="800" font-family="system-ui, sans-serif" text-anchor="middle" letter-spacing="0.5">DECISION</text>
+              <text x="${n.cx}" y="${y + 64}" fill="#0f172a" font-size="12" font-weight="700" font-family="var(--font-mono, monospace)" text-anchor="middle">${escapeXml(n.code)}</text>
+              ${n.line ? `<text x="${n.cx}" y="${y + 79}" fill="#6366f1" font-size="10" font-weight="600" font-family="var(--font-mono, monospace)" text-anchor="middle">Line ${n.line}</text>` : ''}
+            `;
+
+          } else if (n.shape === "subroutine") {
+            svg += `
+              <rect x="${x}" y="${y}" width="${n.w}" height="${n.h}" rx="${n.rx}" ry="${n.rx}"
+                    fill="#f0f9ff" stroke="#0284c7" stroke-width="2.5" filter="url(#flow-shadow)" class="flow-shape-subroutine" />
+              <line x1="${x + 10}" y1="${y}" x2="${x + 10}" y2="${y + n.h}" stroke="#0284c7" stroke-width="2" />
+              <line x1="${x + n.w - 10}" y1="${y}" x2="${x + n.w - 10}" y2="${y + n.h}" stroke="#0284c7" stroke-width="2" />
+              <circle cx="${x + 30}" cy="${y + n.h/2}" r="14" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5" />
+              <text x="${x + 30}" y="${y + n.h/2 + 4}" fill="#0284c7" font-size="12" font-weight="900" font-family="system-ui, sans-serif" text-anchor="middle">ƒ</text>
+              <text x="${x + 54}" y="${y + 24}" fill="#0369a1" font-size="11" font-weight="800" font-family="system-ui, sans-serif" letter-spacing="0.5">SUBROUTINE</text>
+              ${n.line ? `<text x="${x + n.w - 20}" y="${y + 22}" fill="#0284c7" font-size="10" font-weight="700" font-family="var(--font-mono, monospace)" text-anchor="end">Line ${n.line}</text>` : ''}
+              <text x="${x + 54}" y="${y + 44}" fill="#0f172a" font-size="12" font-weight="600" font-family="var(--font-mono, monospace)">${escapeXml(n.code)}</text>
+            `;
+          }
+
+          // Active Step Badge
+          if (isCurrent) {
+            svg += `
+              <g class="flow-active-badge" transform="translate(${n.cx}, ${y - 12})">
+                <rect x="-60" y="-10" width="120" height="20" rx="10" fill="#f59e0b" filter="url(#flow-shadow)" />
+                <text x="0" y="4" text-anchor="middle" fill="#000000" font-size="10" font-weight="900" font-family="system-ui, sans-serif" letter-spacing="0.5">⚡ CURRENT STEP</text>
+              </g>
+            `;
+          }
+
+          svg += `</g>`;
+        }
+        svg += `</g>`;
+
+        svg += `</svg>`;
+        return svg;
+      }
+
+      function renderVisualFlowchart(ast, activeLine, snap) {
+        if (!getVisualAstTree()) return;
+        if (!ast || !ast.body || ast.body.length === 0) {
+          getVisualAstTree().innerHTML = '<div style="color: #64748b; font-style: italic; text-align: center; padding: 36px 20px;">No program loaded.</div>';
+          return;
+        }
+
+        const model = buildFlowchartModel(ast, getCodeInput() ? getCodeInput().value : '');
+        const svgHtml = generateFlowchartSvg(model, activeLine);
+        getVisualAstTree().innerHTML = svgHtml;
+
+        applyFlowchartZoom();
+
+        // Click to highlight corresponding code line
+        getVisualAstTree().querySelectorAll('.flow-node-group').forEach(group => {
+          group.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const lineAttr = group.getAttribute('data-line');
+            const targetLine = parseInt(lineAttr, 10);
+            if (!isNaN(targetLine) && targetLine > 0) {
+              highlightLine(targetLine);
+            }
+          });
+        });
+
+        // Auto-scroll active node into view
+        const activeNode = getVisualAstTree().querySelector('.flow-node-group.flow-active');
+        if (activeNode) {
+          const bbox = activeNode.getBBox ? activeNode.getBBox() : null;
+          const nodeTop = bbox ? bbox.y * flowchartZoom : activeNode.offsetTop;
+          const nodeHeight = bbox ? bbox.height * flowchartZoom : activeNode.offsetHeight;
+          const containerScroll = getVisualAstTree().scrollTop;
+          const containerHeight = getVisualAstTree().clientHeight;
+          if (nodeTop < containerScroll + 40 || nodeTop + nodeHeight > containerScroll + containerHeight - 40) {
+            getVisualAstTree().scrollTo({
+              top: Math.max(0, nodeTop - containerHeight / 3),
+              behavior: 'smooth'
+            });
+          }
+        }
+      }
+
+      function highlightLine(lineNum) {
+        const lines = getCodeInput().value.split('\n');
+        if (lineNum > 0 && lineNum <= lines.length) {
+          editorHighlight.style.display = 'block';
+          editorHighlight.style.top = `${(lineNum - 1) * 24 + 12}px`;
+          editorGutter.querySelectorAll('.gutter-line').forEach((g, i) => {
+            g.classList.toggle('active', i + 1 === lineNum);
+          });
+        }
+      }
+
+  return {
+    zoomFlowchart,
+    resetFlowchartZoom,
+    applyFlowchartZoom,
+    centerActiveFlowNode,
+    buildFlowchartModel,
+    generateFlowchartSvg,
+    renderVisualFlowchart,
+    highlightLine
+  };
+})();
+
+if (typeof window !== 'undefined') {
+  window.FlowchartEngine = FlowchartEngine;
+  window.renderVisualFlowchart = FlowchartEngine.renderVisualFlowchart;
+  window.__zoomFlowchart = (delta) => FlowchartEngine.zoomFlowchart(delta);
+  window.__resetFlowchartZoom = () => FlowchartEngine.resetFlowchartZoom();
+  window.__centerActiveFlowNode = () => FlowchartEngine.centerActiveFlowNode();
+}
+if (typeof global !== 'undefined') {
+  global.FlowchartEngine = FlowchartEngine;
+  global.renderVisualFlowchart = FlowchartEngine.renderVisualFlowchart;
+  global.__zoomFlowchart = (delta) => FlowchartEngine.zoomFlowchart(delta);
+  global.__resetFlowchartZoom = () => FlowchartEngine.resetFlowchartZoom();
+  global.__centerActiveFlowNode = () => FlowchartEngine.centerActiveFlowNode();
+}
