@@ -98,3 +98,103 @@
       align-items: center;
       font-size: 0.78rem;
       padding: 4px 6px;
+      background: var(--bg-surface);
+      border-radius: 4px;
+      border: 1px solid var(--border-subtle);
+    }
+    .reg-name { color: var(--text-muted); }
+    .reg-val { font-family: var(--font-mono); font-weight: 700; color: var(--accent-blue); }
+
+    /* Spring-Loaded Cafeteria Tray Stack */
+    .tray-dispenser-frame {
+      background: var(--bg-code);
+      border: 2px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      min-height: 200px;
+    }
+    .tray-stack-top-label {
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: var(--accent-amber);
+      text-align: center;
+      margin-bottom: 8px;
+      letter-spacing: 0.05em;
+    }
+    .tray-stack-body {
+      display: flex;
+      flex-direction: column-reverse;
+      gap: 6px;
+      flex: 1;
+      justify-content: flex-start;
+      margin-bottom: 10px;
+    }
+    .tray-card {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(99, 102, 241, 0.15));
+      border: 1.5px solid var(--accent-blue);
+      border-radius: 6px;
+      padding: 8px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--text-main);
+      box-shadow: 0 3px 6px rgba(0, 0, 0, 0.2);
+      animation: traySlideIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .tray-card.top-tray {
+      border-color: var(--accent-amber);
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.25), rgba(245, 158, 11, 0.15));
+    }
+    .tray-dispenser-base {
+      border-top: 1px dashed var(--border-color);
+      padding-top: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 0.68rem;
+      color: var(--text-dim);
+    }
+    .tray-spring {
+      width: 24px;
+      height: 8px;
+      border-top: 2px solid var(--text-dim);
+      border-bottom: 2px solid var(--text-dim);
+      transform: skewX(-20deg);
+    }
+    @keyframes traySlideIn {
+      from { opacity: 0; transform: translateY(-12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .bytecode-scroll-box {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      max-height: 200px;
+      overflow-y: auto;
+      background: var(--bg-code);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 8px;
+    }
+
+    /* CONCEPT BRIDGE GLOSSARY */
+    .glossary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px;
+    }
+
+    .concept-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
