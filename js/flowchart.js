@@ -448,3 +448,253 @@ var FlowchartEngine = (function() {
                       from: exit.id,
                       to: "merge_if",
                       type: "default",
+                      path: `M ${exit.cx} ${exit.y} L ${exit.cx} ${mergeY - 8} Q ${exit.cx} ${mergeY} ${exit.cx - 8} ${mergeY} L ${channelX} ${mergeY}`
+                    });
+                  } else {
+                    edges.push({
+                      from: exit.id,
+                      to: "merge_if",
+                      type: "default",
+                      path: `M ${exit.cx} ${exit.y} L ${channelX} ${mergeY}`
+                    });
+                  }
+                }
+
+                curY = mergeY + 46;
+                lastExit = { id: "merge_if", cx: channelX, y: mergeY };
+              }
+
+            } else if (stmt.type === "WhileStmt" || stmt.type === "ForStmt") {
+              const isFor = stmt.type === "ForStmt";
+              const condLabel = isFor ? `for ${stmt.target} in seq:` : (stmt.raw || "while cond:");
+              const decNode = {
+                id: genId("loop_cond"),
+                type: "decision",
+                shape: "diamond",
+                label: "DECISION",
+                code: truncate(condLabel, 22),
+                fullCode: condLabel,
+                desc: isFor ? `Check if '${stmt.target}' has more items` : "Check while condition",
+                line: stmt.line,
+                cx: channelX,
+                y: curY,
+                w: 290,
+                h: 88,
+                isLoop: true
+              };
+              nodes.push(decNode);
+
+              edges.push({
+                from: lastExit.id,
+                to: decNode.id,
+                type: "default",
+                path: `M ${lastExit.cx} ${lastExit.y} L ${decNode.cx} ${decNode.y}`
+              });
+
+              const decMidY = decNode.y + decNode.h / 2;
+              curY += decNode.h + 46;
+
+              const currentLoopGutter = loopGutter + depth * 35;
+              const currentBypassGutter = bypassGutter - depth * 35;
+
+              const beforeBodyCount = nodes.length;
+              lastExit = { id: decNode.id, cx: decNode.cx, y: decNode.y + decNode.h };
+              layoutBlock(stmt.body, depth + 1, channelX, currentLoopGutter + 40, currentBypassGutter - 40);
+              const firstLoopNode = nodes[beforeBodyCount];
+              const lastLoopExit = lastExit;
+
+              if (firstLoopNode) {
+                edges.push({
+                  from: decNode.id,
+                  to: firstLoopNode.id,
+                  type: "yes",
+                  label: "YES",
+                  labelPos: { x: channelX + 24, y: decNode.y + decNode.h + 20 },
+                  path: `M ${decNode.cx} ${decNode.y + decNode.h} L ${firstLoopNode.cx} ${firstLoopNode.y}`
+                });
+              }
+
+              const loopBottomY = curY + 12;
+
+              // Loopback edge: left to currentLoopGutter, up to decMidY, and right into diamond left vertex
+              edges.push({
+                from: lastLoopExit.id,
+                to: decNode.id,
+                type: "loop",
+                label: "↺ REPEAT LOOP",
+                labelPos: { x: currentLoopGutter + 65, y: (loopBottomY + decMidY) / 2 },
+                path: `M ${lastLoopExit.cx} ${lastLoopExit.y} L ${channelX} ${loopBottomY - 8} Q ${channelX} ${loopBottomY} ${channelX - 8} ${loopBottomY} L ${currentLoopGutter + 8} ${loopBottomY} Q ${currentLoopGutter} ${loopBottomY} ${currentLoopGutter} ${loopBottomY - 8} L ${currentLoopGutter} ${decMidY + 8} Q ${currentLoopGutter} ${decMidY} ${currentLoopGutter + 8} ${decMidY} L ${decNode.cx - decNode.w/2} ${decMidY}`
+              });
+
+              // Exit edge: right to currentBypassGutter, down to loopBottomY + 28, left to channelX
+              const exitMergeY = loopBottomY + 28;
+              edges.push({
+                from: decNode.id,
+                to: "exit_" + decNode.id,
+                type: "no",
+                label: "NO (Done)",
+                labelPos: { x: (decNode.cx + decNode.w/2 + currentBypassGutter) / 2, y: decMidY - 10 },
+                path: `M ${decNode.cx + decNode.w/2} ${decMidY} L ${currentBypassGutter - 8} ${decMidY} Q ${currentBypassGutter} ${decMidY} ${currentBypassGutter} ${decMidY + 8} L ${currentBypassGutter} ${exitMergeY - 8} Q ${currentBypassGutter} ${exitMergeY} ${currentBypassGutter - 8} ${exitMergeY} L ${channelX} ${exitMergeY}`
+              });
+
+              curY = exitMergeY + 36;
+              lastExit = { id: "exit_" + decNode.id, cx: channelX, y: exitMergeY };
+
+            } else if (stmt.type === "DefStmt") {
+              const node = {
+                id: genId("def"),
+                type: "subroutine",
+                shape: "subroutine",
+                label: "SUBROUTINE",
+                code: truncate(`def ${stmt.name}(...):`, 24),
+                fullCode: `def ${stmt.name}(${stmt.params.join(", ")}):`,
+                desc: `Define reusable function '${stmt.name}'`,
+                line: stmt.line,
+                cx: channelX,
+                y: curY,
+                w: 280,
+                h: 62,
+                rx: 6
+              };
+              nodes.push(node);
+
+              edges.push({
+                from: lastExit.id,
+                to: node.id,
+                type: "default",
+                path: `M ${lastExit.cx} ${lastExit.y} L ${node.cx} ${node.y}`
+              });
+
+              curY += node.h + 46;
+              lastExit = { id: node.id, cx: channelX, y: node.y + node.h };
+
+            } else if (stmt.type === "ReturnStmt") {
+              const node = {
+                id: genId("return"),
+                type: "end",
+                shape: "pill",
+                label: "RETURN",
+                code: truncate(stmt.raw || "return", 24),
+                fullCode: stmt.raw || "return",
+                desc: "Return from function / routine",
+                line: stmt.line,
+                cx: channelX,
+                y: curY,
+                w: 210,
+                h: 50,
+                rx: 25,
+                isReturn: true
+              };
+              nodes.push(node);
+
+              edges.push({
+                from: lastExit.id,
+                to: node.id,
+                type: "default",
+                path: `M ${lastExit.cx} ${lastExit.y} L ${node.cx} ${node.y}`
+              });
+
+              curY += node.h + 46;
+              lastExit = { id: node.id, cx: channelX, y: node.y + node.h };
+            }
+          }
+        }
+
+        layoutBlock(ast.body, 0, CX);
+
+        // Final END node (Green pill with Checkmark icon)
+        const endNode = {
+          id: "end",
+          type: "end",
+          shape: "pill",
+          label: "END",
+          code: "End Program",
+          desc: "Program execution completed",
+          line: null,
+          cx: CX,
+          y: curY,
+          w: 210,
+          h: 50,
+          rx: 25
+        };
+        nodes.push(endNode);
+
+        edges.push({
+          from: lastExit.id,
+          to: endNode.id,
+          type: "default",
+          path: `M ${lastExit.cx} ${lastExit.y} L ${endNode.cx} ${endNode.y}`
+        });
+
+        return { nodes, edges, width: 920, height: endNode.y + endNode.h + 50 };
+      }
+
+      function generateFlowchartSvg(model, activeLine) {
+        let svg = `<svg class="flowchart-svg" viewBox="0 0 ${model.width} ${model.height}" width="${model.width}" height="${model.height}" xmlns="http://www.w3.org/2000/svg">`;
+
+        // Defs
+        svg += `
+          <defs>
+            <filter id="flow-shadow" x="-8%" y="-8%" width="120%" height="120%">
+              <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.08" />
+            </filter>
+            <filter id="flow-glow-active" x="-20%" y="-20%" width="140%" height="140%">
+              <feDropShadow dx="0" dy="0" stdDeviation="6" flood-color="#f59e0b" flood-opacity="0.85" />
+              <feDropShadow dx="0" dy="0" stdDeviation="12" flood-color="#f59e0b" flood-opacity="0.4" />
+            </filter>
+            <marker id="arrow-default" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#6366f1" />
+            </marker>
+            <marker id="arrow-yes" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#10b981" />
+            </marker>
+            <marker id="arrow-no" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#6366f1" />
+            </marker>
+            <marker id="arrow-loop" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#f59e0b" />
+            </marker>
+          </defs>
+        `;
+
+        // Edges Layer
+        svg += `<g class="flow-edges-layer">`;
+        for (const edge of model.edges) {
+          let strokeColor = "#6366f1";
+          let markerId = "arrow-default";
+          let dashAttr = "";
+          if (edge.type === "yes") {
+            strokeColor = "#10b981";
+            markerId = "arrow-yes";
+          } else if (edge.type === "no") {
+            strokeColor = "#6366f1";
+            markerId = "arrow-no";
+          } else if (edge.type === "loop") {
+            strokeColor = "#f59e0b";
+            markerId = "arrow-loop";
+            dashAttr = 'stroke-dasharray="6,4"';
+          }
+
+          svg += `<path d="${edge.path}" fill="none" stroke="${strokeColor}" stroke-width="2.5" ${dashAttr} marker-end="url(#${markerId})" class="flow-edge flow-edge-${edge.type}" />`;
+
+          if (edge.label && edge.labelPos) {
+            const isYes = edge.type === "yes";
+            const isLoop = edge.type === "loop";
+            const bgFill = isYes ? "#10b981" : (isLoop ? "#f59e0b" : "#6366f1");
+            const textFill = isLoop ? "#000" : "#fff";
+            const badgeW = edge.label.length * 7 + 14;
+            svg += `
+              <g class="flow-edge-badge" transform="translate(${edge.labelPos.x}, ${edge.labelPos.y})">
+                <rect x="${-badgeW/2}" y="-10" width="${badgeW}" height="18" rx="9" fill="${bgFill}" />
+                <text x="0" y="3" text-anchor="middle" fill="${textFill}" font-size="10" font-weight="800" font-family="system-ui, sans-serif" letter-spacing="0.5">${escapeXml(edge.label)}</text>
+              </g>
+            `;
+          }
+        }
+        svg += `</g>`;
+
+        // Icons SVG definitions
+        const playIcon = `<path d="M 24 20 L 34 25 L 24 30 Z" fill="#ffffff" />`;
+        const checkIcon = `<path d="M 23 25 L 27 29 L 34 21" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />`;
+        const crossIcon = `<path d="M 23 20 L 33 30 M 33 20 L 23 30" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />`;
+        const gearIcon = `
