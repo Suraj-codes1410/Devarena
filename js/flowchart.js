@@ -198,3 +198,253 @@ var FlowchartEngine = (function() {
                   label: "DECISION",
                   code: truncate(condText, 22),
                   fullCode: condText,
+                  desc: "Evaluate conditional test",
+                  line: branches[0].line,
+                  cx: channelX,
+                  y: curY,
+                  w: 290,
+                  h: 88
+                };
+                nodes.push(decNode);
+
+                edges.push({
+                  from: lastExit.id,
+                  to: decNode.id,
+                  type: "default",
+                  path: `M ${lastExit.cx} ${lastExit.y} L ${decNode.cx} ${decNode.y}`
+                });
+
+                const decMidY = decNode.y + decNode.h / 2;
+                curY += decNode.h + 46;
+
+                const beforeCount = nodes.length;
+                lastExit = { id: decNode.id, cx: decNode.cx, y: decNode.y + decNode.h };
+                layoutBlock(branches[0].body, depth + 1, channelX, loopGutter, bypassGutter);
+                const firstBody = nodes[beforeCount];
+                const lastBody = lastExit;
+
+                if (firstBody) {
+                  edges.push({
+                    from: decNode.id,
+                    to: firstBody.id,
+                    type: "yes",
+                    label: "YES",
+                    labelPos: { x: channelX + 24, y: decNode.y + decNode.h + 20 },
+                    path: `M ${decNode.cx} ${decNode.y + decNode.h} L ${firstBody.cx} ${firstBody.y}`
+                  });
+                }
+
+                const bypassX = bypassGutter - depth * 30;
+                const bypassMergeY = curY + 12;
+
+                edges.push({
+                  from: decNode.id,
+                  to: "bypass_" + decNode.id,
+                  type: "no",
+                  label: "NO",
+                  labelPos: { x: (decNode.cx + decNode.w/2 + bypassX) / 2, y: decMidY - 10 },
+                  path: `M ${decNode.cx + decNode.w/2} ${decMidY} L ${bypassX - 8} ${decMidY} Q ${bypassX} ${decMidY} ${bypassX} ${decMidY + 8} L ${bypassX} ${bypassMergeY - 8} Q ${bypassX} ${bypassMergeY} ${bypassX - 8} ${bypassMergeY} L ${channelX} ${bypassMergeY}`
+                });
+
+                edges.push({
+                  from: lastBody.id,
+                  to: "merge_" + decNode.id,
+                  type: "default",
+                  path: `M ${lastBody.cx} ${lastBody.y} L ${channelX} ${bypassMergeY}`
+                });
+
+                curY = bypassMergeY + 36;
+                lastExit = { id: "merge_" + decNode.id, cx: channelX, y: bypassMergeY };
+
+              } else if (!hasMultiple && stmt.elseBody && stmt.elseBody.length > 0) {
+                // Single IF with ELSE
+                const condText = branches[0].raw || (lines[branches[0].line - 1] ? lines[branches[0].line - 1].trim() : "if condition:");
+                const decNode = {
+                  id: genId("decision"),
+                  type: "decision",
+                  shape: "diamond",
+                  label: "DECISION",
+                  code: truncate(condText, 22),
+                  fullCode: condText,
+                  desc: "Evaluate condition branch",
+                  line: branches[0].line,
+                  cx: channelX,
+                  y: curY,
+                  w: 290,
+                  h: 88
+                };
+                nodes.push(decNode);
+
+                edges.push({
+                  from: lastExit.id,
+                  to: decNode.id,
+                  type: "default",
+                  path: `M ${lastExit.cx} ${lastExit.y} L ${decNode.cx} ${decNode.y}`
+                });
+
+                const decMidY = decNode.y + decNode.h / 2;
+                curY += decNode.h + 46;
+
+                const branchStartY = curY;
+                // Left (YES)
+                lastExit = { id: decNode.id, cx: decNode.cx - decNode.w/2, y: decMidY };
+                const beforeLeft = nodes.length;
+                layoutBlock(branches[0].body, depth + 1, leftChannelX, loopGutter, bypassGutter);
+                const firstLeft = nodes[beforeLeft];
+                const lastLeft = lastExit;
+                const leftEndY = curY;
+
+                if (firstLeft) {
+                  edges.push({
+                    from: decNode.id,
+                    to: firstLeft.id,
+                    type: "yes",
+                    label: "YES",
+                    labelPos: { x: (decNode.cx - decNode.w/2 + leftChannelX) / 2, y: decMidY - 10 },
+                    path: `M ${decNode.cx - decNode.w/2} ${decMidY} L ${leftChannelX + 8} ${decMidY} Q ${leftChannelX} ${decMidY} ${leftChannelX} ${decMidY + 8} L ${leftChannelX} ${firstLeft.y}`
+                  });
+                }
+
+                // Right (NO)
+                curY = branchStartY;
+                lastExit = { id: decNode.id, cx: decNode.cx + decNode.w/2, y: decMidY };
+                const beforeRight = nodes.length;
+                layoutBlock(stmt.elseBody, depth + 1, rightChannelX, loopGutter, bypassGutter);
+                const firstRight = nodes[beforeRight];
+                const lastRight = lastExit;
+                const rightEndY = curY;
+
+                if (firstRight) {
+                  edges.push({
+                    from: decNode.id,
+                    to: firstRight.id,
+                    type: "no",
+                    label: "NO",
+                    labelPos: { x: (decNode.cx + decNode.w/2 + rightChannelX) / 2, y: decMidY - 10 },
+                    path: `M ${decNode.cx + decNode.w/2} ${decMidY} L ${rightChannelX - 8} ${decMidY} Q ${rightChannelX} ${decMidY} ${rightChannelX} ${decMidY + 8} L ${rightChannelX} ${firstRight.y}`
+                  });
+                }
+
+                const mergeY = Math.max(leftEndY, rightEndY) + 12;
+                edges.push({
+                  from: lastLeft.id,
+                  to: "merge_" + decNode.id,
+                  type: "default",
+                  path: `M ${lastLeft.cx} ${lastLeft.y} L ${lastLeft.cx} ${mergeY - 8} Q ${lastLeft.cx} ${mergeY} ${lastLeft.cx + 8} ${mergeY} L ${channelX} ${mergeY}`
+                });
+                edges.push({
+                  from: lastRight.id,
+                  to: "merge_" + decNode.id,
+                  type: "default",
+                  path: `M ${lastRight.cx} ${lastRight.y} L ${lastRight.cx} ${mergeY - 8} Q ${lastRight.cx} ${mergeY} ${lastRight.cx - 8} ${mergeY} L ${channelX} ${mergeY}`
+                });
+
+                curY = mergeY + 46;
+                lastExit = { id: "merge_" + decNode.id, cx: channelX, y: mergeY };
+
+              } else {
+                // Multi-way IF / ELIF / ELSE
+                for (let i = 0; i < branches.length; i++) {
+                  const b = branches[i];
+                  const condText = b.raw || (lines[b.line - 1] ? lines[b.line - 1].trim() : (i === 0 ? "if cond:" : "elif cond:"));
+                  const decNode = {
+                    id: genId("decision"),
+                    type: "decision",
+                    shape: "diamond",
+                    label: "DECISION",
+                    code: truncate(condText, 22),
+                    fullCode: condText,
+                    desc: i === 0 ? "Initial condition test" : "Alternative condition test",
+                    line: b.line,
+                    cx: channelX,
+                    y: curY,
+                    w: 290,
+                    h: 88
+                  };
+                  nodes.push(decNode);
+
+                  edges.push({
+                    from: lastExit.id,
+                    to: decNode.id,
+                    type: i === 0 ? "default" : "no",
+                    label: i === 0 ? null : "NO",
+                    labelPos: i === 0 ? null : { x: channelX + 22, y: (lastExit.y + decNode.y) / 2 },
+                    path: `M ${lastExit.cx} ${lastExit.y} L ${decNode.cx} ${decNode.y}`
+                  });
+
+                  const decMidY = decNode.y + decNode.h / 2;
+
+                  // YES branch on left
+                  const beforeLeft = nodes.length;
+                  const tempY = curY;
+                  curY = decMidY + 20;
+                  lastExit = { id: decNode.id, cx: decNode.cx - decNode.w/2, y: decMidY };
+                  layoutBlock(b.body, depth + 1, leftChannelX, loopGutter, bypassGutter);
+                  const firstLeft = nodes[beforeLeft];
+                  branchExits.push(lastExit);
+
+                  if (firstLeft) {
+                    edges.push({
+                      from: decNode.id,
+                      to: firstLeft.id,
+                      type: "yes",
+                      label: "YES",
+                      labelPos: { x: (decNode.cx - decNode.w/2 + leftChannelX) / 2, y: decMidY - 10 },
+                      path: `M ${decNode.cx - decNode.w/2} ${decMidY} L ${leftChannelX + 8} ${decMidY} Q ${leftChannelX} ${decMidY} ${leftChannelX} ${decMidY + 8} L ${leftChannelX} ${firstLeft.y}`
+                    });
+                  }
+
+                  curY = Math.max(tempY + decNode.h + 46, curY + 20);
+                  lastExit = { id: decNode.id, cx: decNode.cx, y: decNode.y + decNode.h };
+
+                  if (i === branches.length - 1) {
+                    if (stmt.elseBody && stmt.elseBody.length > 0) {
+                      const elseStartY = decMidY + 20;
+                      const beforeElse = nodes.length;
+                      curY = elseStartY;
+                      lastExit = { id: decNode.id, cx: decNode.cx + decNode.w/2, y: decMidY };
+                      layoutBlock(stmt.elseBody, depth + 1, rightChannelX, loopGutter, bypassGutter);
+                      const firstElse = nodes[beforeElse];
+                      branchExits.push(lastExit);
+
+                      if (firstElse) {
+                        edges.push({
+                          from: decNode.id,
+                          to: firstElse.id,
+                          type: "no",
+                          label: "NO (Else)",
+                          labelPos: { x: (decNode.cx + decNode.w/2 + rightChannelX) / 2, y: decMidY - 10 },
+                          path: `M ${decNode.cx + decNode.w/2} ${decMidY} L ${rightChannelX - 8} ${decMidY} Q ${rightChannelX} ${decMidY} ${rightChannelX} ${decMidY + 8} L ${rightChannelX} ${firstElse.y}`
+                        });
+                      }
+                    } else {
+                      const bypassX = bypassGutter - depth * 30;
+                      branchExits.push({ id: decNode.id, cx: bypassX, y: decMidY, isBypass: true });
+                      edges.push({
+                        from: decNode.id,
+                        to: "bypass_" + decNode.id,
+                        type: "no",
+                        label: "NO",
+                        labelPos: { x: (decNode.cx + decNode.w/2 + bypassX) / 2, y: decMidY - 10 },
+                        path: `M ${decNode.cx + decNode.w/2} ${decMidY} L ${bypassX} ${decMidY}`
+                      });
+                    }
+                  }
+                }
+
+                const maxY = Math.max(...branchExits.map(e => e.y), curY);
+                const mergeY = maxY + 24;
+
+                for (const exit of branchExits) {
+                  if (exit.cx < channelX) {
+                    edges.push({
+                      from: exit.id,
+                      to: "merge_if",
+                      type: "default",
+                      path: `M ${exit.cx} ${exit.y} L ${exit.cx} ${mergeY - 8} Q ${exit.cx} ${mergeY} ${exit.cx + 8} ${mergeY} L ${channelX} ${mergeY}`
+                    });
+                  } else if (exit.cx > channelX) {
+                    edges.push({
+                      from: exit.id,
+                      to: "merge_if",
+                      type: "default",
