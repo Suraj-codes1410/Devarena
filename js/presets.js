@@ -98,4 +98,119 @@ while low <= high:
         found = True
         print("Found", target, "at index", mid)
         break
-};
+    elif arr[mid] < target:
+        low = mid + 1
+    else:
+        high = mid - 1
+
+if not found:
+    print("Target not in array")`,
+
+      bubbleSort: `# CBSE Class 12 CS: Bubble Sort Algorithm
+# Comparing adjacent elements and swapping if out of order
+arr = [18, 32, -11, 6, 68, 2, -34]
+n = len(arr)
+
+for i in range(n):
+    for j in range(0, n - i - 1):
+        if arr[j] > arr[j + 1]:
+            temp = arr[j]
+            arr[j] = arr[j + 1]
+            arr[j + 1] = temp
+
+print("Sorted Array:", arr)`,
+
+      stackDS: `# CBSE Class 12 CS: Stack Implementation (LIFO)
+# Last In, First Out using Python List
+stack = []
+
+# 1. PUSH operations
+stack.append(10)
+stack.append(20)
+stack.append(30)
+print("Stack after 3 pushes:", stack)
+
+# 2. PEEK / Top of Stack (TOS)
+tos = stack[-1]
+print("Top of stack (PEEK):", tos)
+
+# 3. POP operations
+popped = stack.pop()
+print("Popped item:", popped)
+print("Remaining stack:", stack)`,
+
+      queueDS: `# CBSE Class 12 CS: Queue Implementation (FIFO)
+# First In, First Out using Python List
+queue = []
+
+# 1. ENQUEUE operations (Insert at Rear)
+queue.append(100)
+queue.append(200)
+queue.append(300)
+print("Queue after 3 enqueues:", queue)
+
+# 2. FRONT inspection
+front = queue[0]
+print("Front of queue:", front)
+
+# 3. DEQUEUE operations (Delete from Front)
+served = queue.pop(0)
+print("Dequeued item:", served)
+print("Remaining queue:", queue)`,
+
+      graphBFS: `# CBSE Class 12 CS: Breadth-First Search (BFS)
+# Layer-by-layer traversal using Queue: Layer 0 -> Layer 1 -> Layer 2
+graph = {
+    0: [1, 2, 3],
+    1: [4, 5],
+    2: [6],
+    3: [7],
+    4: [],
+    5: [],
+    6: [],
+    7: []
+}
+visited = []
+queue = [0]
+
+while len(queue) > 0:
+    node = queue.pop(0)
+    if node not in visited:
+        visited.append(node)
+        print("Visited:", node)
+        for neighbor in graph[node]:
+            queue.append(neighbor)
+
+print("BFS Output:", visited)`,
+
+      graphDFS: `# CBSE Class 12 CS: Depth-First Search (DFS)
+# Deep-branch traversal with backtracking: 0 -> 1 -> 4 -> 5 -> 2 -> 6 -> 3 -> 7
+graph = {
+    0: [1, 2, 3],
+    1: [4, 5],
+    2: [6],
+    3: [7],
+    4: [],
+    5: [],
+    6: [],
+    7: []
+}
+visited = []
+
+def dfs(node):
+    if node not in visited:
+        visited.append(node)
+        print("Visited:", node)
+        for neighbor in graph[node]:
+            dfs(neighbor)
+
+dfs(0)
+print("DFS Output:", visited)`
+    };
+
+if (typeof window !== 'undefined') {
+  window.PRESETS = PRESETS;
+}
+if (typeof global !== 'undefined') {
+  global.PRESETS = PRESETS;
+}
