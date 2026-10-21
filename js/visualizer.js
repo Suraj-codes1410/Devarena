@@ -398,3 +398,253 @@ var DataStructuresVisualizer = (function() {
                   <span>Pass ${pIdx + 1}</span>
                   ${isNow ? '<span style="font-size: 0.6rem; background: #f59e0b; color: #000; padding: 1px 4px; border-radius: 999px; font-weight: 900;">ACTIVE</span>' : ''}
                 </button>
+              `;
+            }).join('')}
+            <button class="ds-bubble-pass-pill ${effectivePass === 'all' ? 'active' : ''}" onclick="window.__setBubblePass('all')" style="margin-left: 4px;">
+              <span>📜 All Passes Matrix</span>
+            </button>
+          </div>
+        `;
+
+        function renderSinglePassSection(passObj, isExpandedAll = false) {
+          const passI = passObj.passIdx;
+          const rows = [];
+
+          passObj.iterations.forEach(iter => {
+            const isCurrentStep = (currentI === passI && currentJ === iter.j);
+            const x1 = iter.j * colWidth + cardCenter;
+            const x2 = (iter.j + 1) * colWidth + cardCenter;
+            const xMid = (x1 + x2) / 2;
+
+            const cards = iter.arrBefore.map((val, idx) => {
+              const isLeft = idx === iter.j;
+              const isRight = idx === iter.j + 1;
+              const isAlreadySorted = idx > (n - 1 - passI);
+
+              let cls = 'ds-card ds-card-normal';
+              let check = '';
+              if (isLeft) {
+                cls = `ds-card ds-card-left ${isCurrentStep ? 'active-compare' : ''}`;
+              } else if (isRight) {
+                cls = `ds-card ds-card-right ${isCurrentStep ? 'active-compare' : ''}`;
+              } else if (isAlreadySorted) {
+                cls = 'ds-card ds-card-sorted';
+                check = '<span class="ds-card-check">✓</span>';
+              }
+              return `<div class="${cls}"><span>${val}</span>${check}</div>`;
+            }).join('');
+
+            const arc = `
+              <div class="ds-bubble-arc-wrap" style="width: ${svgWidth}px;">
+                <svg class="ds-bubble-arc-svg ${isCurrentStep ? 'ds-animated-arc' : ''}" viewBox="0 0 ${svgWidth} 44" style="width:${svgWidth}px;height:44px;">
+                  <path d="M ${x1} 2 C ${x1} ${arcBottom}, ${x2} ${arcBottom}, ${x2} 2"
+                        fill="none" stroke="#0284c7" stroke-width="2.5" />
+                  <polygon points="${x1 - 4},8 ${x1 + 4},8 ${x1},0" fill="#0284c7" />
+                  <polygon points="${x2 - 4},8 ${x2 + 4},8 ${x2},0" fill="#0284c7" />
+                </svg>
+                <div class="ds-arc-badge" style="left: ${xMid}px; top: 22px;">
+                  <span>${iter.willSwap ? '⇄' : '✖'}</span>
+                </div>
+              </div>
+            `;
+
+            rows.push(`
+              <div class="ds-bubble-row ${isCurrentStep ? 'active-row' : ''}" onclick="window.__jumpToBubbleIteration(${passI}, ${iter.j})" title="Pass ${passI + 1}, Iteration ${iter.j + 1}: Compare arr[${iter.j}] (${iter.valLeft}) and arr[${iter.j + 1}] (${iter.valRight})">
+                <div class="ds-bubble-row-inner">
+                  <div class="ds-bubble-iter-label">
+                    <span>${iter.j === 0 ? `Pass ${passI + 1}` : ''}</span>
+                    <span style="font-size: 1.05rem; font-weight: 900;">${iter.j + 1}</span>
+                    ${isCurrentStep ? '<span class="ds-active-step-tag">ACTIVE</span>' : ''}
+                  </div>
+                  <div class="ds-bubble-cards-row">${cards}</div>
+                </div>
+                ${arc}
+              </div>
+            `);
+          });
+
+          // Result Row
+          const isPassEnd = (currentI === passI && (currentJ === null || currentJ >= n - 2 - passI)) || (currentI !== null && currentI > passI);
+          const newlySortedIdx = n - 1 - passI;
+          const newlySortedVal = passObj.resultArr[newlySortedIdx];
+
+          const resultCards = passObj.resultArr.map((val, idx) => {
+            const isSorted = passObj.sortedIndices.includes(idx);
+            const cls = isSorted ? 'ds-card ds-card-sorted' : 'ds-card ds-card-normal';
+            const check = isSorted ? '<span class="ds-card-check">✓</span>' : '';
+            return `<div class="${cls}"><span>${val}</span>${check}</div>`;
+          }).join('');
+
+          rows.push(`
+            <div class="ds-bubble-row ${isPassEnd ? 'active-row' : ''}" style="margin-top: 6px; padding-top: 8px; border-top: 2px solid var(--border-color);">
+              <div class="ds-bubble-row-inner">
+                <div class="ds-bubble-iter-label" style="font-size: 0.8rem; color: var(--accent-green); font-weight: 800;">
+                  <span>Pass ${passI + 1}</span>
+                  <span>Result</span>
+                </div>
+                <div class="ds-bubble-cards-row">${resultCards}</div>
+              </div>
+              <div style="font-size: 0.74rem; color: var(--accent-green); font-weight: 700; margin-left: 106px; padding-top: 4px;">
+                ✓ Pass ${passI + 1} Complete: Element <strong>${newlySortedVal}</strong> placed into sorted position at index [${newlySortedIdx}]
+              </div>
+            </div>
+          `);
+
+          return `
+            <div class="ds-bubble-pass-block" style="${isExpandedAll ? 'margin-bottom: 20px; padding-bottom: 14px; border-bottom: 2px dashed var(--border-color);' : ''}">
+              ${isExpandedAll ? `<div style="font-size: 0.88rem; font-weight: 900; color: var(--text-main); margin-bottom: 8px;">Pass ${passI + 1} of ${passes.length} (${passObj.iterations.length} Comparisons)</div>` : ''}
+              ${rows.join('')}
+            </div>
+          `;
+        }
+
+        let matrixContent = '';
+        if (effectivePass === 'all') {
+          matrixContent = passes.map(p => renderSinglePassSection(p, true)).join('');
+        } else {
+          const passToRender = passes[effectivePass] || passes[0];
+          matrixContent = renderSinglePassSection(passToRender, false);
+        }
+
+        return `
+          <div class="ds-bubble-matrix">
+            ${passPillsHtml}
+            <div class="ds-bubble-header-row">
+              <div class="ds-bubble-col-label">Index</div>
+              <div class="ds-bubble-indices">
+                ${indicesHtml}
+              </div>
+            </div>
+            ${matrixContent}
+            <div style="display: flex; justify-content: space-between; align-items: center; padding: 6px 12px; margin-top: 6px; font-size: 0.74rem; color: var(--text-muted); font-style: italic; border-top: 1px solid var(--border-color);">
+              <span>Bubble Sort Adjacent Element Swaps</span>
+              <span>💡 Click any iteration row to jump to that comparison step</span>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderStandardArrayVisualizer(items, isBinarySearch, isLinearSearch, low, mid, high, target, found, found_idx, iVal, container) {
+        if (!items || items.length === 0) {
+          container.innerHTML = '<div style="color:var(--text-muted);text-align:center;padding:24px;">[ Empty Array ]</div>';
+          return;
+        }
+
+        const n = items.length;
+        const colWidth = 64;
+        const cardCenter = 26;
+
+        // Target / Status pill header matching search intuition
+        let targetPillHtml = '';
+        if (target !== null && target !== undefined) {
+          targetPillHtml = `
+            <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; padding:10px 14px; background:var(--bg-surface-raised); border:1px solid var(--border-color); border-radius:var(--radius-md); margin-bottom:12px;">
+              <div style="display:flex; align-items:center; gap:10px;">
+                <span style="font-size:0.88rem; font-weight:900; color:var(--text-main);">🎯 Target Value:</span>
+                <div class="ds-card ds-card-right" style="width:44px; height:44px; min-width:44px; font-size:1.1rem; box-shadow:0 0 10px rgba(234, 179, 8, 0.45);">
+                  <span>${escapeHtml(target)}</span>
+                </div>
+              </div>
+              <div style="font-size:0.82rem; font-weight:800;">
+                ${isBinarySearch ? `
+                  <span style="color:var(--accent-green);">low=${low !== null ? low : '?'}</span> &nbsp;•&nbsp; 
+                  <span style="color:var(--accent-amber); font-weight:900;">mid=${mid !== null ? mid : '?'}</span> &nbsp;•&nbsp; 
+                  <span style="color:var(--accent-rose);">high=${high !== null ? high : '?'}</span>
+                ` : `
+                  <span style="color:var(--accent-blue); font-weight:900;">Scanning index i = ${iVal !== null ? iVal : '?'}</span>
+                `}
+                ${found ? ' &nbsp;➔&nbsp; <span style="color:var(--accent-green); font-weight:900;">TARGET LOCATED! 🎉</span>' : ''}
+              </div>
+            </div>
+          `;
+        }
+
+        // 1. Index Header Row
+        const indicesHtml = items.map((_, idx) => `<div class="ds-bubble-idx-cell">${idx}</div>`).join('');
+
+        // 2. Determine Active Index & Card States
+        const activeIdx = isLinearSearch ? iVal : (isBinarySearch ? mid : null);
+        const cards = items.map((it, idx) => {
+          const valNum = it.value !== undefined ? it.value : it.display;
+          const isMatch = (found && (idx === found_idx || (isBinarySearch && idx === mid) || (isLinearSearch && idx === iVal && it.value === target))) || 
+                          (it.value === target && (idx === activeIdx || idx === found_idx));
+          const isComparing = (idx === activeIdx) && !isMatch;
+          const isEliminated = (isBinarySearch && ((low !== null && idx < low) || (high !== null && idx > high))) ||
+                               (isLinearSearch && iVal !== null && idx < iVal && !isMatch);
+
+          let cls = 'ds-card ds-card-normal';
+          let check = '';
+          let pointerTag = '';
+
+          if (isMatch) {
+            cls = 'ds-card ds-card-sorted';
+            check = '<span class="ds-card-check">✓</span>';
+          } else if (isComparing) {
+            cls = isBinarySearch ? 'ds-card ds-card-right active-compare' : 'ds-card ds-card-left active-compare';
+          } else if (isEliminated) {
+            cls = 'ds-card ds-card-eliminated';
+          }
+
+          if (isBinarySearch) {
+            if (idx === mid) pointerTag = '<span style="position:absolute; top:-18px; font-size:0.68rem; font-weight:900; color:var(--accent-amber);">▲ MID</span>';
+            else if (idx === low) pointerTag = '<span style="position:absolute; top:-18px; font-size:0.68rem; font-weight:900; color:var(--accent-green);">▲ LOW</span>';
+            else if (idx === high) pointerTag = '<span style="position:absolute; top:-18px; font-size:0.68rem; font-weight:900; color:var(--accent-rose);">▲ HIGH</span>';
+          } else if (isLinearSearch && idx === iVal) {
+            pointerTag = '<span style="position:absolute; top:-18px; font-size:0.68rem; font-weight:900; color:var(--accent-rose);">▼ i</span>';
+          }
+
+          return `
+            <div class="${cls}" title="Index ${idx}: value ${escapeHtml(it.display)}">
+              ${pointerTag}
+              <span>${escapeHtml(it.display)}</span>
+              ${check}
+            </div>
+          `;
+        }).join('');
+
+        // 3. Comparison Connector Bracket
+        let arcHtml = '';
+        if (activeIdx !== null && activeIdx >= 0 && activeIdx < n) {
+          const xPos = activeIdx * colWidth + cardCenter;
+          const curVal = items[activeIdx].value !== undefined ? items[activeIdx].value : items[activeIdx].display;
+          let badgeText = '';
+
+          if (isBinarySearch) {
+            if (curVal === target) badgeText = '🎯 MATCH: arr[mid] == target';
+            else if (curVal < target) badgeText = `arr[${activeIdx}] (${curVal}) &lt; ${target} ➔ low = mid + 1`;
+            else badgeText = `arr[${activeIdx}] (${curVal}) &gt; ${target} ➔ high = mid - 1`;
+          } else if (isLinearSearch) {
+            if (curVal === target) badgeText = '🎯 MATCH: arr[i] == target';
+            else badgeText = `arr[${activeIdx}] (${curVal}) &ne; ${target} (✖ scan next)`;
+          }
+
+          arcHtml = `
+            <div class="ds-bubble-arc-wrap" style="height: 52px; margin-left: 106px;">
+              <svg class="ds-bubble-arc-svg ds-animated-arc" viewBox="0 0 600 52" style="width:600px; height:52px;">
+                <!-- Bracket connector pointing UP into inspected card -->
+                <path d="M ${xPos} 36 L ${xPos} 10" fill="none" stroke="#0284c7" stroke-width="2.6" />
+                <polygon points="${xPos - 5},12 ${xPos + 5},12 ${xPos},4" fill="#0284c7" />
+              </svg>
+              <div class="ds-arc-badge" style="left: ${xPos}px; top: 38px; transform: translate(-50%, 0); white-space: nowrap; font-size: 0.78rem; font-weight: 800; background: var(--bg-surface-raised); border: 1px solid var(--border-color); padding: 3px 9px; border-radius: 4px; box-shadow: 0 2px 6px rgba(0,0,0,0.15);">
+                <span>${badgeText}</span>
+              </div>
+            </div>
+          `;
+        }
+
+        // 4. Assemble the Horizontal Matrix View
+        container.innerHTML = `
+          <div class="ds-bubble-container">
+            ${targetPillHtml}
+            <div class="ds-bubble-matrix" style="min-width: 580px;">
+              <div class="ds-bubble-header-row">
+                <div class="ds-bubble-col-label">Index</div>
+                <div class="ds-bubble-indices">
+                  ${indicesHtml}
+                </div>
+              </div>
+
+              <div class="ds-bubble-row active-row" style="padding-top: 18px;">
+                <div class="ds-bubble-row-inner">
+                  <div class="ds-bubble-iter-label">
+                    <span>${isBinarySearch ? 'Window' : (isLinearSearch ? 'Scan' : 'Array')}</span>
