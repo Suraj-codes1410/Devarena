@@ -598,3 +598,153 @@
             recordSnapshot(stmt, 'assign', {
               story: `The computer defined a blueprint for function '${stmt.name}' with parameters (${stmt.params.join(', ')}).`,
               explanation: `Function '${stmt.name}' registered in global symbol table.`,
+              changed: [stmt.name],
+              bytecode: [{ offset: stepCount * 2, op: 'MAKE_FUNCTION', arg: stmt.name, desc: `Bind function ${stmt.name}` }]
+            });
+            return;
+          }
+
+          if (stmt.type === 'ReturnStmt') {
+            const val = stmt.value ? evalExpr(stmt.value) : createValue(null, heap);
+            return { _isReturn: true, val };
+          }
+
+          if (stmt.type === 'BreakStmt') {
+            recordSnapshot(stmt, 'branch', {
+              story: `The computer encountered 'break' and immediately exited the loop.`,
+              explanation: `Loop interrupted early by break statement. Control jumps past loop block.`,
+              bytecode: [{ offset: stepCount * 2, op: 'BREAK_LOOP', arg: '', desc: 'Unconditional break from loop' }]
+            });
+            return { _isBreak: true };
+          }
+
+          if (stmt.type === 'ContinueStmt') {
+            recordSnapshot(stmt, 'loopIter', {
+              story: `The computer encountered 'continue' and skipped to the next loop round.`,
+              explanation: `Current iteration aborted by continue statement. Control jumps to loop start.`,
+              bytecode: [{ offset: stepCount * 2, op: 'CONTINUE_LOOP', arg: '', desc: 'Skip to next iteration' }]
+            });
+            return { _isContinue: true };
+          }
+
+          if (stmt.type === 'PassStmt') {
+            recordSnapshot(stmt, 'assign', {
+              story: `The 'pass' statement was executed (placeholder doing nothing).`,
+              explanation: `Python pass: null operation statement.`,
+              bytecode: [{ offset: stepCount * 2, op: 'NOP', arg: '', desc: 'No operation' }]
+            });
+            return;
+          }
+
+          if (stmt.type === 'AssignStmt') {
+            const op = stmt.op;
+
+            if (stmt.target.type === 'SubscriptExpr') {
+              const targetObj = evalExpr(stmt.target.target);
+              const indexVal = evalExpr(stmt.target.index).value;
+              const newVal = evalExpr(stmt.value);
+
+              if (targetObj.type === 'dict') {
+                const dictObj = heap.objects[targetObj.id] || targetObj.value;
+                const kStr = String(indexVal);
+                dictObj[kStr] = newVal;
+                const pairs = Object.entries(dictObj).map(([k, v]) => `${JSON.stringify(k)}: ${v.display}`).join(', ');
+                targetObj.display = `{${pairs}}`;
+                const varName = stmt.target.target.name || 'dict';
+                recordSnapshot(stmt, 'assign', {
+                  story: `Dict key ${JSON.stringify(kStr)} in '${varName}' was updated to ${newVal.display}.`,
+                  explanation: `Updated key in dictionary.`,
+                  changed: [varName],
+                  bytecode: [{ offset: stepCount * 2, op: 'STORE_SUBSCR', arg: `[${kStr}]`, desc: 'Store value in dict' }]
+                });
+                return;
+              }
+
+              if (targetObj.type !== 'list') throw new Error(`Line ${stmt.line}: TypeError: cannot index non-list`);
+              const list = heap.objects[targetObj.id] || targetObj.value;
+              const idx = indexVal < 0 ? list.length + indexVal : indexVal;
+              if (idx < 0 || idx >= list.length) throw new Error(`Line ${stmt.line}: IndexError: list assignment index out of range`);
+
+              const oldVal = list[idx].display;
+              list[idx] = newVal;
+              targetObj.value = [...list];
+              targetObj.display = `[${list.map(x => x.display).join(', ')}]`;
+
+              const varName = stmt.target.target.name || 'list';
+              recordSnapshot(stmt, 'assign', {
+                story: `Slot [${indexVal}] in '${varName}' was updated from ${oldVal} to ${newVal.display}.`,
+                explanation: `Indexed assignment into list at index ${indexVal}.`,
+                changed: [varName],
+                bytecode: [{ offset: stepCount * 2, op: 'STORE_SUBSCR', arg: `[${indexVal}]`, desc: 'Store value into list slot' }]
+              });
+              return;
+            }
+
+            const varName = stmt.target.name;
+            const locals = currentLocals();
+            const isReassign = locals[varName] !== undefined || globals[varName] !== undefined;
+            const oldVal = locals[varName] ? locals[varName].display : (globals[varName] ? globals[varName].display : null);
+
+            let finalVal;
+            let exprStory = null;
+
+            if (op === '=') {
+              if (stmt.value.type === 'BinaryExpr' && stmt.value.left.type === 'VariableExpr' && stmt.value.right.type === 'VariableExpr') {
+                const aName = stmt.value.left.name;
+                const bName = stmt.value.right.name;
+                const valA = evalExpr(stmt.value.left);
+                const valB = evalExpr(stmt.value.right);
+                finalVal = evalExpr(stmt.value);
+                exprStory = `It looked inside ${aName} (saw ${valA.display}) and ${bName} (saw ${valB.display}), computed ${valA.display} ${stmt.value.op} ${valB.display} = ${finalVal.display}, and stored it in ${varName}.`;
+              } else {
+                finalVal = evalExpr(stmt.value);
+              }
+            } else {
+              const currentVal = locals[varName] || globals[varName];
+              if (!currentVal) throw new Error(`Line ${stmt.line}: NameError: name '${varName}' is not defined`);
+              const arithOp = op.replace('=', '');
+              const rightVal = evalExpr(stmt.value);
+              const fakeBinary = { type: 'BinaryExpr', left: { type: 'LiteralExpr', value: currentVal.value }, op: arithOp, right: { type: 'LiteralExpr', value: rightVal.value }, line: stmt.line };
+              finalVal = evalExpr(fakeBinary);
+            }
+
+            locals[varName] = finalVal;
+
+            let story;
+            if (exprStory) {
+              story = exprStory;
+            } else if (!isReassign) {
+              story = `The computer found an empty spot in memory, labeled it '${varName}', and placed ${finalVal.display} inside.`;
+            } else {
+              story = `The box '${varName}' previously had ${oldVal}; now it holds ${finalVal.display}.`;
+            }
+
+            recordSnapshot(stmt, 'assign', {
+              story: story,
+              explanation: `Variable '${varName}' bound to ${finalVal.type} value ${finalVal.display}.`,
+              changed: [varName],
+              bytecode: [
+                { offset: stepCount * 2, op: 'LOAD_CONST', arg: finalVal.display, desc: 'Push value to stack' },
+                { offset: stepCount * 2 + 2, op: 'STORE_NAME', arg: varName, desc: `Store in ${varName}` }
+              ],
+              evalStack: [finalVal.display]
+            });
+            return;
+          }
+
+          if (stmt.type === 'ExprStmt') {
+            if (stmt.expr.type === 'MethodCallExpr' && stmt.expr.method === 'append') {
+              const varName = stmt.expr.target.name;
+              const argVal = evalExpr(stmt.expr.args[0]);
+              const targetObj = evalExpr(stmt.expr.target);
+              const list = heap.objects[targetObj.id] || targetObj.value;
+              list.push(argVal);
+              targetObj.value = [...list];
+              targetObj.display = `[${list.map(x => x.display).join(', ')}]`;
+
+              recordSnapshot(stmt, 'assign', {
+                story: `Appended ${argVal.display} to the end of list '${varName}'. It now holds ${targetObj.display}.`,
+                explanation: `List mutation: .append() updated object in-place on heap.`,
+                changed: [varName],
+                bytecode: [{ offset: stepCount * 2, op: 'CALL_METHOD', arg: 'append', desc: 'Append element to list' }]
+              });
