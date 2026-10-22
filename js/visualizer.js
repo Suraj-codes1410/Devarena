@@ -1148,3 +1148,185 @@ var DataStructuresVisualizer = (function() {
             <line data-edge="bfs-back-3-0" x1="316" y1="128" x2="234" y2="72" class="ds-flow-arrow-back ds-backtrack-arrow ${isBack('bfs-back-3-0') ? 'active' : ''}" stroke="#f59e0b" stroke-width="${isBack('bfs-back-3-0') ? '4' : '2.4'}" marker-end="url(#arrow-backtrack)" />
           `;
         } else {
+          arrowsSvg = `
+            <!-- DFS Forward Dives (Down) -->
+            <line data-edge="dfs-0-1" x1="206" y1="72" x2="116" y2="128" class="ds-flow-arrow ds-dfs-arrow ${isFwd('dfs-0-1') ? 'active' : ''}" stroke="#a855f7" stroke-width="${isFwd('dfs-0-1') ? '3.8' : '2.2'}" marker-end="url(#arrow-dfs)" />
+            <line data-edge="dfs-1-4" x1="102" y1="164" x2="64" y2="216" class="ds-flow-arrow ds-dfs-arrow ${isFwd('dfs-1-4') ? 'active' : ''}" stroke="#a855f7" stroke-width="${isFwd('dfs-1-4') ? '3.8' : '2.2'}" marker-end="url(#arrow-dfs)" />
+            <line data-edge="dfs-1-5" x1="120" y1="166" x2="152" y2="215" class="ds-flow-arrow ds-dfs-arrow ${isFwd('dfs-1-5') ? 'active' : ''}" stroke="#a855f7" stroke-width="${isFwd('dfs-1-5') ? '3.8' : '2.2'}" marker-end="url(#arrow-dfs)" />
+            <line data-edge="dfs-0-2" x1="214" y1="78" x2="214" y2="122" class="ds-flow-arrow ds-dfs-arrow ${isFwd('dfs-0-2') ? 'active' : ''}" stroke="#a855f7" stroke-width="${isFwd('dfs-0-2') ? '3.8' : '2.2'}" marker-end="url(#arrow-dfs)" />
+            <line data-edge="dfs-2-6" x1="226" y1="166" x2="246" y2="215" class="ds-flow-arrow ds-dfs-arrow ${isFwd('dfs-2-6') ? 'active' : ''}" stroke="#a855f7" stroke-width="${isFwd('dfs-2-6') ? '3.8' : '2.2'}" marker-end="url(#arrow-dfs)" />
+            <line data-edge="dfs-0-3" x1="232" y1="72" x2="322" y2="128" class="ds-flow-arrow ds-dfs-arrow ${isFwd('dfs-0-3') ? 'active' : ''}" stroke="#a855f7" stroke-width="${isFwd('dfs-0-3') ? '3.8' : '2.2'}" marker-end="url(#arrow-dfs)" />
+            <line data-edge="dfs-3-7" x1="326" y1="166" x2="346" y2="215" class="ds-flow-arrow ds-dfs-arrow ${isFwd('dfs-3-7') ? 'active' : ''}" stroke="#a855f7" stroke-width="${isFwd('dfs-3-7') ? '3.8' : '2.2'}" marker-end="url(#arrow-dfs)" />
+
+            <!-- DFS Backtrack Traversal (Up) -->
+            <line data-edge="dfs-back-4-1" x1="74" y1="216" x2="112" y2="164" class="ds-flow-arrow-back ds-backtrack-arrow ${isBack('dfs-back-4-1') ? 'active' : ''}" stroke="#f59e0b" stroke-width="${isBack('dfs-back-4-1') ? '4' : '2.4'}" marker-end="url(#arrow-backtrack)" />
+            <line data-edge="dfs-back-5-1" x1="162" y1="215" x2="130" y2="166" class="ds-flow-arrow-back ds-backtrack-arrow ${isBack('dfs-back-5-1') ? 'active' : ''}" stroke="#f59e0b" stroke-width="${isBack('dfs-back-5-1') ? '4' : '2.4'}" marker-end="url(#arrow-backtrack)" />
+            <line data-edge="dfs-back-1-0" x1="124" y1="128" x2="214" y2="72" class="ds-flow-arrow-back ds-backtrack-arrow ${isBack('dfs-back-1-0') ? 'active' : ''}" stroke="#f59e0b" stroke-width="${isBack('dfs-back-1-0') ? '4' : '2.4'}" marker-end="url(#arrow-backtrack)" />
+            <line data-edge="dfs-back-6-2" x1="256" y1="215" x2="236" y2="166" class="ds-flow-arrow-back ds-backtrack-arrow ${isBack('dfs-back-6-2') ? 'active' : ''}" stroke="#f59e0b" stroke-width="${isBack('dfs-back-6-2') ? '4' : '2.4'}" marker-end="url(#arrow-backtrack)" />
+            <line data-edge="dfs-back-2-0" x1="226" y1="122" x2="226" y2="78" class="ds-flow-arrow-back ds-backtrack-arrow ${isBack('dfs-back-2-0') ? 'active' : ''}" stroke="#f59e0b" stroke-width="${isBack('dfs-back-2-0') ? '4' : '2.4'}" marker-end="url(#arrow-backtrack)" />
+            <line data-edge="dfs-back-7-3" x1="356" y1="215" x2="336" y2="166" class="ds-flow-arrow-back ds-backtrack-arrow ${isBack('dfs-back-7-3') ? 'active' : ''}" stroke="#f59e0b" stroke-width="${isBack('dfs-back-7-3') ? '4' : '2.4'}" marker-end="url(#arrow-backtrack)" />
+            <line data-edge="dfs-back-3-0" x1="330" y1="128" x2="240" y2="72" class="ds-flow-arrow-back ds-backtrack-arrow ${isBack('dfs-back-3-0') ? 'active' : ''}" stroke="#f59e0b" stroke-width="${isBack('dfs-back-3-0') ? '4' : '2.4'}" marker-end="url(#arrow-backtrack)" />
+          `;
+        }
+
+        // Nodes
+        let nodesSvg = '';
+        Object.keys(TREE_COORDS).forEach(key => {
+          const pos = TREE_COORDS[key];
+          const isVisited = visitedList && visitedList.includes(key);
+          const isQueued = queueList && queueList.includes(key);
+          const isActive = key === activeNode;
+
+          let circleClasses = ['ds-tree-node-circle'];
+          if (isActive) circleClasses.push('active');
+          else if (isVisited) circleClasses.push('visited');
+          else if (isQueued) circleClasses.push('queued');
+
+          let radarRing = '';
+          if (isActive) {
+            radarRing = `<circle cx="${pos.x}" cy="${pos.y}" class="ds-radar-ring" fill="none" stroke="#f59e0b" />`;
+          }
+
+          nodesSvg += `
+            <g class="ds-tree-node-group">
+              ${radarRing}
+              <circle cx="${pos.x}" cy="${pos.y}" r="21" class="${circleClasses.join(' ')}" />
+              <text x="${pos.x}" y="${pos.y}" class="ds-tree-node-text">${key}</text>
+              ${isActive ? `<text x="${pos.x}" y="${pos.y - 26}" text-anchor="middle" font-size="10" font-weight="bold" fill="#f59e0b">ACTIVE</text>` : ''}
+              ${isVisited && !isActive ? `<text x="${pos.x + 13}" y="${pos.y - 12}" font-size="12" fill="#15803d" font-weight="900">✓</text>` : ''}
+            </g>
+          `;
+        });
+
+        // Layer boxes for BFS, or Source Node pointer for DFS
+        let layerBoxesSvg = '';
+        if (mode === 'bfs') {
+          layerBoxesSvg = `
+            <!-- Layer 0 Bounding Box -->
+            <rect x="160" y="22" width="120" height="66" class="ds-tree-layer-rect" />
+            <text x="85" y="58" class="ds-tree-layer-label">Layer 0</text>
+            <text x="295" y="58" font-size="11" font-weight="bold" fill="#0284c7">Source Node</text>
+
+            <!-- Layer 1 Bounding Box -->
+            <rect x="55" y="112" width="330" height="66" class="ds-tree-layer-rect" />
+            <text x="395" y="148" class="ds-tree-layer-label">Layer 1</text>
+
+            <!-- Layer 2 Bounding Box -->
+            <rect x="15" y="202" width="375" height="66" class="ds-tree-layer-rect" />
+            <text x="400" y="238" class="ds-tree-layer-label">Layer 2</text>
+          `;
+        } else {
+          layerBoxesSvg = `
+            <text x="295" y="58" font-size="11" font-weight="bold" fill="var(--text-main)">Source Node</text>
+          `;
+        }
+
+        return `
+          <svg class="ds-tree-svg" viewBox="0 0 460 300">
+            <defs>
+              <marker id="arrow-bfs" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 0 1 L 9 5 L 0 9 z" fill="#0284c7" class="ds-bfs-marker-path" />
+              </marker>
+              <marker id="arrow-bfs-back" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 0 1 L 9 5 L 0 9 z" fill="#f59e0b" class="ds-backtrack-marker-path" />
+              </marker>
+              <marker id="arrow-dfs" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 0 1 L 9 5 L 0 9 z" fill="#a855f7" class="ds-dfs-marker-path" />
+              </marker>
+              <marker id="arrow-dfs-back" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 0 1 L 9 5 L 0 9 z" fill="#f59e0b" class="ds-backtrack-marker-path" />
+              </marker>
+              <marker id="arrow-backtrack" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 0 1 L 9 5 L 0 9 z" fill="#f59e0b" class="ds-backtrack-marker-path" />
+              </marker>
+            </defs>
+
+            ${layerBoxesSvg}
+            ${edgesSvg}
+            ${arrowsSvg}
+            ${nodesSvg}
+          </svg>
+        `;
+      }
+
+      function generateGenericGraphSvg(nodeKeys, graphObj, visitedList, activeNode, queueList) {
+        const positions = {};
+        nodeKeys.forEach((k, idx) => {
+          const angle = (idx / nodeKeys.length) * 2 * Math.PI - Math.PI / 2;
+          positions[k] = {
+            x: Math.round(230 + 150 * Math.cos(angle)),
+            y: Math.round(145 + 95 * Math.sin(angle))
+          };
+        });
+
+        let edgesSvg = '';
+        nodeKeys.forEach(u => {
+          const neighbors = graphObj[u] ? (graphObj[u].value || graphObj[u] || []) : [];
+          neighbors.forEach(vObj => {
+            const v = vObj.value !== undefined ? String(vObj.value) : String(vObj);
+            if (positions[u] && positions[v]) {
+              const isTraversed = visitedList.includes(u) && visitedList.includes(v);
+              edgesSvg += `<line x1="${positions[u].x}" y1="${positions[u].y}" x2="${positions[v].x}" y2="${positions[v].y}" stroke="${isTraversed ? '#0284c7' : '#334155'}" stroke-width="${isTraversed ? '3' : '2'}" />`;
+            }
+          });
+        });
+
+        let nodesSvg = '';
+        nodeKeys.forEach(node => {
+          const pos = positions[node];
+          const isVisited = visitedList.includes(node);
+          const isQueued = queueList && queueList.includes(node);
+          const isActive = node === activeNode;
+
+          let circleClasses = ['ds-tree-node-circle'];
+          if (isActive) circleClasses.push('active');
+          else if (isVisited) circleClasses.push('visited');
+          else if (isQueued) circleClasses.push('queued');
+
+          nodesSvg += `
+            <g class="ds-tree-node-group">
+              <circle cx="${pos.x}" cy="${pos.y}" r="21" class="${circleClasses.join(' ')}" />
+              <text x="${pos.x}" y="${pos.y}" class="ds-tree-node-text">${escapeHtml(node)}</text>
+              ${isActive ? `<text x="${pos.x}" y="${pos.y - 26}" text-anchor="middle" font-size="10" font-weight="bold" fill="#f59e0b">ACTIVE</text>` : ''}
+              ${isVisited && !isActive ? `<text x="${pos.x + 13}" y="${pos.y - 12}" font-size="12" fill="#15803d" font-weight="900">✓</text>` : ''}
+            </g>
+          `;
+        });
+
+        return `
+          <svg class="ds-tree-svg" viewBox="0 0 460 300">
+            ${edgesSvg}
+            ${nodesSvg}
+          </svg>
+        `;
+      }
+
+  function setDSMode(mode) {
+    currentDSMode = mode;
+  }
+  function getDSMode() {
+    return currentDSMode;
+  }
+
+  return {
+    getInitialBubbleArray,
+    computeAllBubblePasses,
+    renderBubbleMatrixView,
+    renderDataStructures,
+    setDSMode,
+    getDSMode
+  };
+})();
+
+if (typeof window !== 'undefined') {
+  window.DataStructuresVisualizer = DataStructuresVisualizer;
+  window.renderDataStructures = DataStructuresVisualizer.renderDataStructures;
+  window.renderBubbleMatrixView = DataStructuresVisualizer.renderBubbleMatrixView;
+  window.setDSMode = (mode) => DataStructuresVisualizer.setDSMode(mode);
+}
+if (typeof global !== 'undefined') {
+  global.DataStructuresVisualizer = DataStructuresVisualizer;
+  global.renderDataStructures = DataStructuresVisualizer.renderDataStructures;
+  global.renderBubbleMatrixView = DataStructuresVisualizer.renderBubbleMatrixView;
+  global.setDSMode = (mode) => DataStructuresVisualizer.setDSMode(mode);
+}
