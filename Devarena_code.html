@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>DevArena Python Dry-Run Studio | CBSE Class 11 &amp; 12 CS/IP</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- MODULAR CSS STYLESHEETS -->
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/flowchart.css">
+  <link rel="stylesheet" href="css/pvm.css">
+  <link rel="stylesheet" href="css/visualizer.css">
+  <link rel="stylesheet" href="css/modals.css">
+</head>
+<body class="dark-theme">
+
+
+  <!-- TOP HEADER -->
+  <header>
+    <div class="brand-group">
+      <div class="brand-icon-box">⚡</div>
+      <div>
+        <h1 class="brand-title">DevArena Dry-Run Studio</h1>
+        <div class="brand-subtitle">CBSE Class 11 &amp; 12 CS (083) / IP (065) Interactive Execution Visualizer</div>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <!-- Terminology Dual Toggle -->
+      <div class="toggle-group" role="group" aria-label="Terminology Mode">
+        <button id="btn-mode-friendly" class="toggle-btn active" title="Friendly analogies for beginners">
+          🌱 Friendly
+        </button>
+        <button id="btn-mode-exam" class="toggle-btn" title="Official CBSE Board Exam technical terms">
+          🎓 Board Exam
+        </button>
+      </div>
+
+      <!-- Theme Switcher -->
+      <button id="btn-theme-toggle" class="btn" title="Toggle Light/Dark Theme" aria-label="Toggle Theme">
+        🌙
+      </button>
+
+      <!-- Predictor Challenge -->
+      <button id="btn-open-challenge" class="btn btn-special" title="Predict Output Quiz">
+        🎯 Exam Predictor Challenge
+      </button>
+
+      <!-- CBSE Practical Lab Record -->
+      <button id="btn-open-labsheet" class="btn" title="Printable Practical Lab Record">
+        📋 CBSE Lab Record
+      </button>
+
+      <!-- Concept Master Bridge Modal -->
+      <button id="btn-open-concepts" class="btn" title="Comprehensive Terminology Explanations">
+        📚 Concept Bridge
+      </button>
+
+      <!-- Help & Guide -->
+      <button id="btn-open-help" class="btn" title="Supported Features &amp; Guide">
+        ❓ Help
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN APP GRID -->
+  <main class="app-main">
+
+    <!-- LEFT PANE: CODE EDITOR & PRESETS -->
+    <section class="left-pane" aria-label="Python Code Editor">
+      <div class="card">
+        <!-- Preset Chips -->
+        <div class="preset-chip-list" role="toolbar" aria-label="Code Presets">
+          <button class="chip" data-preset="baseTax">⚡ Variables &amp; Math</button>
+          <button class="chip" data-preset="starPattern">⭐ Star Pattern</button>
+          <button class="chip active" data-preset="nestedLoops">🔁 Nested Loops (i &amp; j)</button>
+          <button class="chip" data-preset="ifElse">🔀 If / Elif / Else</button>
+          <button class="chip" data-preset="aliasing">📦 List Aliasing (CBSE Trap)</button>
+          <button class="chip" data-preset="funcCall">🧩 Functions &amp; Scope</button>
+          <button class="chip" data-preset="recursion">🌀 Recursion fact(4)</button>
+          <button class="chip" data-preset="whileLoop">⏱️ While Countdown</button>
+          <button class="chip" data-preset="linearSearch">🔍 Linear Search</button>
+          <button class="chip" data-preset="binarySearch">⚡ Binary Search</button>
+          <button class="chip" data-preset="bubbleSort">🫧 Bubble Sort</button>
+          <button class="chip" data-preset="stackDS">🥞 Stack (LIFO)</button>
+          <button class="chip" data-preset="queueDS">🚊 Queue (FIFO)</button>
+          <button class="chip" data-preset="graphBFS">🕸️ Graph BFS</button>
+          <button class="chip" data-preset="graphDFS">🌲 Graph DFS</button>
+        </div>
+
+        <!-- Code Editor -->
+        <div class="editor-wrapper">
+          <div class="editor-gutter" id="editor-gutter" aria-hidden="true">
+            <div class="gutter-line">1</div>
+          </div>
+          <div class="editor-body">
+            <div id="editor-highlight" class="editor-active-highlight"></div>
+            <textarea id="code-input" class="code-textarea" spellcheck="false" placeholder="Type or paste your Python code here..." aria-label="Python Code"></textarea>
+          </div>
+        </div>
+
+        <!-- Editor Bottom Actions -->
+        <div class="editor-actions">
+          <div class="status-msg" id="status-indicator">
+            <span>● Ready</span>
+          </div>
+          <button id="btn-run" class="btn btn-primary" title="Execute and record dry run">
+            ▶ Run &amp; Trace
+          </button>
+        </div>
+      </div>
+
+      <!-- Quick Syntax Reference -->
+      <div class="card" style="font-size: 0.8rem; color: var(--text-muted); line-height: 1.6;">
+        <strong style="color: var(--text-main);">💡 Supported CBSE Subset:</strong>
+        <code>int</code>, <code>float</code>, <code>str</code> (including f-strings <code>f"{var}"</code>), <code>bool</code>, <code>list</code>,
+        <code>+ - * / // % **</code>, <code>if/elif/else</code>, <code>while</code>, <code>for..in range()</code>,
+        <code>def</code>, <code>return</code>, <code>print()</code>, <code>input()</code>, <code>.append()</code>.
+      </div>
+    </section>
+
+    <!-- RIGHT PANE: STORY, VISUAL AST, UNDER THE HOOD, CONCEPTS -->
+    <section class="right-pane" aria-label="Dry Run Visualization">
+
+      <!-- Navigation Tabs -->
+      <div class="tab-bar" role="tablist">
+        <button id="tab-btn-story" class="tab-btn active" role="tab" aria-selected="true" aria-controls="tab-content-story">
+          📖 Story &amp; Blackboard
+        </button>
+        <button id="tab-btn-ds" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-content-ds">
+          📊 Algorithms &amp; Data Structures
+        </button>
+        <button id="tab-btn-ast" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-content-ast">
+          🗺️ Live Code Flowchart
+        </button>
+        <button id="tab-btn-hood" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-content-hood">
+          ⚙️ Virtual Machine &amp; CPU (PVM)
+        </button>
+        <button id="tab-btn-bridge" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-content-bridge">
+          📚 CBSE Concept Master Bridge
+        </button>
+      </div>
+
+      <!-- TAB 1: STORY & DRY RUN -->
+      <div id="tab-content-story" class="tab-content" style="display: flex; flex-direction: column; gap: 16px;">
+
+        <!-- Player Bar -->
+        <div class="player-card">
+          <div class="player-controls-row">
+            <div class="player-btn-group">
+              <button id="btn-reset" class="player-btn" title="Reset to Start (Home)" aria-label="Reset">⏮</button>
+              <button id="btn-back" class="player-btn" title="Step Back (Left Arrow)" aria-label="Step Back">◀</button>
+              <button id="btn-play" class="player-btn play-btn" title="Play / Pause (Space)" aria-label="Play or Pause">▶</button>
+              <button id="btn-next" class="player-btn" title="Step Forward (Right Arrow)" aria-label="Step Forward">▶</button>
+            </div>
+
+            <!-- Scrubber & Step Badge -->
+            <div class="scrubber-wrap">
+              <input type="range" id="step-scrubber" class="scrubber" min="1" max="1" value="1" aria-label="Step Scrubber">
+              <span id="step-label" class="step-pill">Step 1 of 1</span>
+            </div>
+
+            <!-- Speed Selector -->
+            <div style="display: flex; align-items: center; gap: 6px;">
+              <label for="speed-select" style="font-size: 0.74rem; color: var(--text-muted); font-weight: 700;">SPEED:</label>
+              <select id="speed-select" class="speed-select" aria-label="Execution Speed">
+                <option value="1500">Slow (1.5s)</option>
+                <option value="800" selected>Normal (0.8s)</option>
+                <option value="350">Fast (0.35s)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Story Card -->
+        <div class="story-card" aria-live="polite">
+          <div class="story-header">
+            <span class="story-badge" id="story-event-type">EXECUTION STORY</span>
+            <span style="font-size: 0.75rem; color: var(--text-muted); font-family: var(--font-mono);" id="story-step-info">Line 1</span>
+          </div>
+          <div class="story-text" id="story-body">
+            Press 'Run &amp; Trace' to step through your program like a blackboard dry run!
+          </div>
+          <div class="story-subtext" id="story-detail">
+            Statement: None
+          </div>
+        </div>
+
+        <!-- Call Stack (Helper Clones) Section -->
+        <div class="memory-section" id="call-stack-section" style="display: none;">
+          <div class="section-header">
+            <div class="section-title">
+              <span data-term="helperClone">Helper Clones</span>
+              <span class="term-badge" data-badge="helperClone">🎓 Call Frames</span>
+              <button class="info-icon-btn" data-concept="helperClone" title="Explain Call Frames">ℹ️</button>
+            </div>
+          </div>
+          <div class="call-stack-list" id="call-stack-container"></div>
+        </div>
+
+        <!-- Memory Boxes / Symbol Table -->
+        <div class="memory-section">
+          <div class="section-header">
+            <div class="section-title">
+              <span data-term="memoryBoxes">Memory Boxes</span>
+              <span class="term-badge" data-badge="memoryBoxes">🎓 Symbol Table</span>
+              <button class="info-icon-btn" data-concept="memoryBoxes" title="Explain Symbol Table">ℹ️</button>
+            </div>
+            <span style="font-size: 0.75rem; color: var(--text-muted);" id="var-count-label">0 variables in memory</span>
+          </div>
+
+          <div class="memory-grid" id="memory-boxes-container">
+            <div style="color: var(--text-muted); font-size: 0.82rem; font-style: italic; grid-column: 1/-1;">
+              No variables allocated yet. Step forward to observe memory changes.
+            </div>
+          </div>
+        </div>
+
+        <!-- Output Screen -->
+        <div class="console-card">
+          <div class="console-header">
+            <span>📺 Program Output Screen (stdout)</span>
+            <span id="output-lines-count">0 lines</span>
+          </div>
+          <div id="console-output">
+            <div class="console-empty">Output will appear here as print() statements execute...</div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- TAB 2: ALGORITHMS & DATA STRUCTURES -->
+      <div id="tab-content-ds" class="tab-content" style="display: none; flex-direction: column; gap: 14px;">
+        <div class="card">
+          <div class="section-header" style="margin-bottom: 10px;">
+            <div class="section-title">
+              <span>📊 Algorithms &amp; Data Structures Visualizer</span>
+              <span class="term-badge">CBSE Curriculum Engine</span>
+            </div>
+            <span id="ds-active-algo-badge" class="step-pill" style="font-size: 0.74rem;">Ready</span>
+          </div>
+
+          <!-- Sub-mode Selector Bar -->
+          <div class="ds-controls-bar">
+            <div class="ds-submode-group" role="radiogroup" aria-label="Visualizer Sub-Mode">
+              <button class="ds-submode-btn active" data-mode="auto" title="Auto-detect based on program variables">✨ Auto</button>
+              <button class="ds-submode-btn" data-mode="array" title="Array, Linear &amp; Binary Search, Bubble Sort">📊 Array / Sort</button>
+              <button class="ds-submode-btn" data-mode="stack" title="Stack (LIFO) Bucket">🥞 Stack (LIFO)</button>
+              <button class="ds-submode-btn" data-mode="queue" title="Queue (FIFO) Conveyor">🚊 Queue (FIFO)</button>
+              <button class="ds-submode-btn" data-mode="graph" title="Graph Traversal (BFS &amp; DFS)">🌲 Graph (BFS/DFS)</button>
+            </div>
+
+            <div id="ds-status-summary" style="font-size: 0.78rem; font-weight: 700; color: var(--accent-blue);">
+              Auto-detecting active structure...
+            </div>
+          </div>
+
+          <!-- Dynamic Visual Canvas -->
+          <div id="ds-visual-container" style="margin-top: 12px; min-height: 260px;">
+            <div style="color: var(--text-muted); font-style: italic; text-align: center; padding: 40px;">
+              Select an algorithm preset or run your code to view the live visualization!
+            </div>
+          </div>
+
+          <!-- CBSE Syllabus & Complexity Footer -->
+          <div id="ds-concept-footer" style="margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border-color); font-size: 0.78rem; color: var(--text-muted); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+            <span id="ds-complexity-note">💡 <strong>CBSE Tip:</strong> Linear search works on unsorted lists; Binary search strictly requires sorted data.</span>
+            <button id="ds-goto-concepts-btn" class="btn" style="padding: 4px 10px; font-size: 0.74rem;">📖 Read CBSE Concept Guide</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: LIVE CODE FLOWCHART -->
+      <div id="tab-content-ast" class="tab-content" style="display: none; flex-direction: column; gap: 14px;">
+        <div class="card">
+          <div class="section-header" style="margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+            <div class="section-title">
+              <span>🗺️ Live Execution Flowchart</span>
+              <span class="term-badge">CBSE / ISO 5807 Standard</span>
+            </div>
+            <div class="flowchart-controls">
+              <button class="btn btn-sm btn-ghost" id="flowchart-btn-zoomin" title="Zoom In">🔍 +</button>
+              <button class="btn btn-sm btn-ghost" id="flowchart-btn-zoomout" title="Zoom Out">🔍 -</button>
+              <button class="btn btn-sm btn-ghost" id="flowchart-btn-reset" title="Reset 100%">⟲ 100%</button>
+              <button class="btn btn-sm btn-ghost" id="flowchart-btn-active" title="Focus Current Step">🎯 Current Step</button>
+              <span style="font-size: 0.76rem; color: var(--text-muted); margin-left: 6px;">Click block to view line</span>
+            </div>
+          </div>
+
+          <!-- Software Development Flowchart Standards Legend (ISO 5807) -->
+          <div class="flowchart-legend">
+            <span class="legend-chip"><span class="legend-shape shape-oval"></span> <strong>Terminal:</strong> Start / End</span>
+            <span class="legend-chip"><span class="legend-shape shape-parallelogram"></span> <strong>Input / Output:</strong> print() / input()</span>
+            <span class="legend-chip"><span class="legend-shape shape-rect"></span> <strong>Process:</strong> Operation / Calc</span>
+            <span class="legend-chip"><span class="legend-shape shape-diamond"></span> <strong>Decision:</strong> Condition (True/False)</span>
+            <span class="legend-chip"><span class="legend-shape shape-subroutine"></span> <strong>Subroutine:</strong> def func()</span>
+          </div>
+
+          <!-- Visual Flowchart Canvas -->
+          <div id="visual-ast-tree" class="flowchart-canvas">
+            <div style="color: #64748b; font-style: italic; text-align: center; padding: 36px 20px;">
+              Run code to generate your live visual execution flowchart.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: VIRTUAL MACHINE & CPU CORE (PVM) -->
+      <div id="tab-content-hood" class="tab-content" style="display: none; flex-direction: column; gap: 16px;">
+
+        <!-- 4-Stage Execution Conveyor Pipeline -->
+        <div class="card" style="background: linear-gradient(135deg, rgba(30, 41, 59, 0.7), rgba(15, 23, 42, 0.9));">
+          <div class="section-header" style="margin-bottom: 12px;">
+            <div class="section-title">
+              <span>⚡ Python Execution Pipeline</span>
+              <span class="term-badge">CBSE Execution Model</span>
+            </div>
+            <span style="font-size: 0.74rem; color: var(--accent-blue); font-weight: 700;">From Source to Machine</span>
+          </div>
+
+          <div class="pipeline-conveyor">
+            <div class="pipeline-step" id="pipe-stage-src">
+              <div class="pipeline-icon">📝</div>
+              <div class="pipeline-label">1. Source (.py)</div>
+              <div class="pipeline-desc">High-level Python code</div>
+            </div>
+            <div class="pipeline-arrow">➔</div>
+            <div class="pipeline-step" id="pipe-stage-bc">
+              <div class="pipeline-icon">⚡</div>
+              <div class="pipeline-label">2. Bytecode (.pyc)</div>
+              <div class="pipeline-desc">Compiled intermediate ops</div>
+            </div>
+            <div class="pipeline-arrow">➔</div>
+            <div class="pipeline-step active" id="pipe-stage-pvm">
+              <div class="pipeline-icon">⚙️</div>
+              <div class="pipeline-label">3. PVM Virtual Engine</div>
+              <div class="pipeline-desc">Line-by-line interpreter</div>
+            </div>
+            <div class="pipeline-arrow">➔</div>
+            <div class="pipeline-step" id="pipe-stage-cpu">
+              <div class="pipeline-icon">🖥️</div>
+              <div class="pipeline-label">4. CPU / Screen</div>
+              <div class="pipeline-desc">Hardware output</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Virtual CPU Chip & ALU Simulator -->
+        <div class="card">
+          <div class="section-header" style="margin-bottom: 12px;">
+            <div class="section-title">
+              <span>🧠 Virtual CPU Core &amp; ALU Display</span>
+              <span class="term-badge">Arithmetic &amp; Logic Unit</span>
+            </div>
+            <span id="cpu-clock-badge" class="step-pill" style="font-size: 0.72rem;">Clock: Idle</span>
+          </div>
+
+          <div class="cpu-dashboard-grid">
+            <!-- ALU Box -->
+            <div class="alu-display-card">
+              <div class="alu-title">⚡ ALU Live Calculation Unit</div>
+              <div class="alu-screen" id="alu-live-screen">
+                <div class="alu-operand" id="alu-op-left">--</div>
+                <div class="alu-operator" id="alu-op-symbol">WAIT</div>
+                <div class="alu-operand" id="alu-op-right">--</div>
+                <div class="alu-equal">=</div>
+                <div class="alu-result" id="alu-op-result">--</div>
+              </div>
+              <div class="alu-subtext" id="alu-subtext">Waiting for next arithmetic or logical evaluation...</div>
+            </div>
+
+            <!-- CPU Registers & Pointer Box -->
+            <div class="registers-card">
+              <div class="reg-header">📟 CPU Registers &amp; Pointers</div>
+              <div class="reg-grid">
+                <div class="reg-cell">
+                  <span class="reg-name">PC (Program Counter):</span>
+                  <span class="reg-val" id="reg-pc">Line --</span>
+                </div>
+                <div class="reg-cell">
+                  <span class="reg-name">IR (Instruction Register):</span>
+                  <span class="reg-val" id="reg-ir">NOP</span>
+                </div>
+                <div class="reg-cell">
+                  <span class="reg-name">SP (Stack Pointer):</span>
+                  <span class="reg-val" id="reg-sp">Depth 0</span>
+                </div>
+                <div class="reg-cell">
+                  <span class="reg-name">FLAG (Last Condition):</span>
+                  <span class="reg-val" id="reg-flag">NONE</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3D Cafeteria Tray Stack & Bytecode List (2 Columns) -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px;">
+          <!-- Cafeteria Tray Stack -->
+          <div class="card">
+            <div class="section-header" style="margin-bottom: 10px;">
+              <div class="section-title">
+                <span>🥞 Cafeteria Tray Stack</span>
+                <span class="term-badge">🎓 LIFO Evaluation Stack</span>
+              </div>
+              <span id="tray-count-label" style="font-size: 0.72rem; color: var(--text-muted);">0 Trays</span>
+            </div>
+
+            <div class="tray-dispenser-frame">
+              <div class="tray-stack-top-label">▲ TOP OF STACK (First to be Popped)</div>
+              <div id="tray-stack-container" class="tray-stack-body">
+                <div style="color: var(--text-muted); font-size: 0.78rem; text-align: center; padding: 20px;">
+                  (Stack is empty. Values are pushed here during expressions!)
+                </div>
+              </div>
+              <div class="tray-dispenser-base">
+                <div class="tray-spring"></div>
+                <span>SPRING BASE (Bottom)</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bytecode Recipe Steps -->
+          <div class="card">
+            <div class="section-header" style="margin-bottom: 10px;">
+              <div class="section-title">
+                <span>📜 PVM Bytecode Stream</span>
+                <span class="term-badge">Recipe Steps</span>
+              </div>
+            </div>
+            <div id="bytecode-list" class="bytecode-scroll-box"></div>
+          </div>
+        </div>
+
+        <!-- Token Word Detective -->
+        <div class="card">
+          <div class="section-header" style="margin-bottom: 8px;">
+            <div class="section-title">
+              <span>🔍 Lexer Token Chips (Word Detective)</span>
+              <span class="term-badge">Lexical Stream</span>
+            </div>
+          </div>
+          <div id="token-pills-container" style="display: flex; flex-wrap: wrap; gap: 6px; max-height: 120px; overflow-y: auto;"></div>
+        </div>
+
+      </div>
+
+      <!-- TAB 4: CBSE CONCEPT MASTER BRIDGE -->
+      <div id="tab-content-bridge" class="tab-content" style="display: none; flex-direction: column; gap: 14px;">
+        <div class="card" style="background: linear-gradient(135deg, rgba(56, 189, 248, 0.08), rgba(99, 102, 241, 0.05));">
+          <h2 style="font-size: 1.15rem; font-weight: 800; margin-bottom: 6px;">🎓 CBSE Class 11 &amp; 12 Concept Master Bridge</h2>
+          <p style="font-size: 0.84rem; color: var(--text-muted); line-height: 1.5;">
+            Mastering both the intuitive mental model and the exact technical terms required on your CBSE Board Examination papers (CS 083 / IP 065).
+          </p>
+        </div>
+
+        <div class="glossary-grid" id="glossary-container">
+          <!-- Dynamically populated concept cards -->
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- BOTTOM TRACE TABLE -->
+  <section class="trace-card" aria-label="CBSE Trace Table">
+    <div class="section-header">
+      <div class="section-title">
+        <span>📊 CBSE Blackboard Trace Table</span>
+        <span class="term-badge">Standard Exam Format</span>
+      </div>
+      <div style="font-size: 0.78rem; color: var(--text-muted);">
+        Click any row to jump directly to that step
+      </div>
+    </div>
+
+    <div class="table-responsive">
+      <table class="trace-table" id="trace-table">
+        <thead>
+          <tr>
+            <th>Step #</th>
+            <th>Line</th>
+            <th>Statement</th>
+            <th>Iteration</th>
+            <th>Variables Modified</th>
+            <th>Condition</th>
+            <th>Printed Output</th>
+            <th>Blackboard Explanation</th>
+          </tr>
+        </thead>
+        <tbody id="trace-table-body">
+          <tr>
+            <td colspan="8" style="text-align: center; color: var(--text-muted); padding: 18px;">
+              Trace table rows will populate here as the program is executed.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- MODAL: PREDICTOR CHALLENGE -->
+  <div class="modal-backdrop" id="modal-challenge" role="dialog" aria-modal="true" aria-labelledby="challenge-title">
+    <div class="modal-card">
+      <button class="modal-close" id="btn-close-challenge" aria-label="Close Quiz">&times;</button>
+      <div style="display: flex; align-items: center; gap: 10px;">
+        <span style="font-size: 1.6rem;">🎯</span>
+        <div>
+          <h2 id="challenge-title" style="font-size: 1.2rem;">CBSE Board Exam Question Generator</h2>
+          <div style="font-size: 0.78rem; color: var(--text-muted);">Predict-the-Output / Trace Challenge for Class 11 &amp; 12 CS/IP</div>
+        </div>
+      </div>
+
+      <div class="quiz-question-box" id="challenge-question">
+        Analyzing current program for board exam question...
+      </div>
+
+      <div class="quiz-options-list" id="challenge-options"></div>
+
+      <div id="challenge-feedback" style="display: none; padding: 12px; border-radius: var(--radius-md); font-size: 0.88rem;"></div>
+
+      <div style="display: flex; justify-content: flex-end; gap: 8px;">
+        <button id="btn-challenge-next" class="btn btn-primary" style="display: none;">Continue Stepping ➔</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CBSE LAB JOURNAL EXPORT -->
+  <div class="modal-backdrop" id="modal-labsheet" role="dialog" aria-modal="true" aria-labelledby="labsheet-title">
+    <div class="modal-card" style="max-width: 800px;">
+      <button class="modal-close" id="btn-close-labsheet" aria-label="Close Lab Sheet">&times;</button>
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <h2 id="labsheet-title" style="font-size: 1.25rem;">📋 CBSE Practical Record &amp; Viva Sheet</h2>
+        <button id="btn-print-labsheet" class="btn btn-primary">🖨️ Print / Save PDF</button>
+      </div>
+
+      <div id="labsheet-print-area" style="background: var(--bg-surface); color: var(--text-main); padding: 16px; border: 1px solid var(--border-color); border-radius: var(--radius-md); font-family: var(--font-sans); font-size: 0.88rem; line-height: 1.6;"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: HELP & DOCUMENTATION -->
+  <div class="modal-backdrop" id="modal-help" role="dialog" aria-modal="true" aria-labelledby="help-title">
+    <div class="modal-card">
+      <button class="modal-close" id="btn-close-help" aria-label="Close Help">&times;</button>
+      <h2 id="help-title" style="font-size: 1.25rem;">Python Dry-Run Guide &amp; Specifications</h2>
+      <div style="font-size: 0.88rem; color: var(--text-muted); display: flex; flex-direction: column; gap: 12px; line-height: 1.6;">
+        <p><strong>🎯 Target Audience:</strong> CBSE Class 11 &amp; 12 Computer Science (Code 083) and Informatics Practices (Code 065).</p>
+        <p><strong>✅ Supported Python Features:</strong></p>
+        <ul style="padding-left: 20px;">
+          <li>Data Types: <code>int</code>, <code>float</code>, <code>str</code> (standard &amp; f-strings <code>f"{var}"</code>), <code>bool</code>, <code>None</code>, <code>list</code>, <code>dict</code></li>
+          <li>Operators: <code>+</code>, <code>-</code>, <code>*</code>, <code>/</code>, <code>//</code>, <code>%</code>, <code>**</code>, <code>==</code>, <code>!=</code>, <code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code>, <code>&gt;=</code>, <code>and</code>, <code>or</code>, <code>not</code>, <code>in</code>, <code>not in</code></li>
+          <li>Assignments: <code>=</code>, <code>+=</code>, <code>-=</code>, <code>*=</code>, <code>/=</code>, <code>%=</code></li>
+          <li>Control Flow: <code>if</code>, <code>elif</code>, <code>else</code>, <code>while</code>, <code>for x in range(...)</code>, <code>for k in dict</code>, nested loops</li>
+          <li>Functions: <code>def</code> with parameters, <code>return</code>, recursion, local vs global scope call frames</li>
+          <li>Built-ins: <code>print()</code>, <code>input()</code>, <code>len()</code>, <code>range()</code>, <code>int()</code>, <code>float()</code>, <code>str()</code></li>
+          <li>Lists &amp; Dictionaries: Indexing <code>a[0]</code>, <code>d['key']</code>, Slicing <code>a[1:3]</code>, <code>.append()</code>, <code>.pop()</code>, <code>.pop(0)</code></li>
+          <li>Data Structures Visualizer: Linear Search, Binary Search, Bubble Sort, Stack (LIFO), Queue (FIFO), Graph (BFS)</li>
+        </ul>
+        <p><strong>🛡️ Safety Thresholds:</strong> Max 2,000 steps, max 200 output lines, max call stack depth 50 to prevent infinite loops.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- FLOATING TEST BANNER (?test=1) -->
+  <div id="test-banner" role="status" aria-live="polite">
+    <div style="font-weight: 800; color: var(--accent-green);" id="test-banner-title">Golden Tests Running...</div>
+    <div id="test-banner-results" style="font-size: 0.78rem;"></div>
+  </div>
+
+
+  <!-- MODULAR JAVASCRIPT ARCHITECTURE -->
+  <script src="js/utils.js"></script>
+  <script src="js/terminology.js"></script>
+  <script src="js/lexer.js"></script>
+  <script src="js/parser.js"></script>
+  <script src="js/interpreter.js"></script>
+  <script src="js/presets.js"></script>
+  <script src="js/flowchart.js"></script>
+  <script src="js/visualizer.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/challenge.js"></script>
+  <script src="js/lab-record.js"></script>
+  <script src="js/tests.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
