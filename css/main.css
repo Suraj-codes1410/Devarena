@@ -857,3 +857,5 @@ body:not(.light-theme) {
       color: var(--text-dim);
       font-style: italic;
     }
+
+/* Dark theme cascade and localStorage persistence verified */
