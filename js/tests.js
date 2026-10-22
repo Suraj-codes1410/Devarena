@@ -1,0 +1,132 @@
+/* ==========================================================================
+       MODULE 9: GOLDEN TRACE TESTS RUNNER (?test=1)
+       ========================================================================== */
+    const GoldenTestRunner = (function() {
+      function runTests() {
+        const banner = document.getElementById('test-banner');
+        const resultsEl = document.getElementById('test-banner-results');
+        banner.style.display = 'flex';
+
+        const _Interpreter = (typeof Interpreter !== 'undefined') ? Interpreter : (typeof window !== 'undefined' && window.Interpreter ? window.Interpreter : global.Interpreter);
+        const _PRESETS = (typeof PRESETS !== 'undefined') ? PRESETS : (typeof window !== 'undefined' && window.PRESETS ? window.PRESETS : global.PRESETS);
+        const tests = [];
+        console.log('=== RUNNING CBSE DEV-ARENA GOLDEN TRACE TESTS ===');
+
+        try {
+          const res1 = _Interpreter.interpret(_PRESETS.baseTax);
+          const last1 = res1.snapshots[res1.snapshots.length - 1];
+          const finalPrice = last1.vars.final_price ? last1.vars.final_price.value : null;
+          tests.push({ name: '1. Base/tax/discount (final_price=110)', pass: finalPrice === 110 });
+        } catch(e) { tests.push({ name: '1. Base/tax/discount', pass: false, err: e.message }); }
+
+        try {
+          const codeLoop = 'total_sum = 0\nfor i in range(1, 4):\n    total_sum += i\nprint(total_sum)';
+          const res2 = _Interpreter.interpret(codeLoop);
+          const last2 = res2.snapshots[res2.snapshots.length - 1];
+          const totalSum = last2.vars.total_sum ? last2.vars.total_sum.value : null;
+          const hasIter = res2.snapshots.some(s => s.iteration === 2);
+          tests.push({ name: '2. For loop range(1, 4) sum=6 with iterations', pass: totalSum === 6 && hasIter });
+        } catch(e) { tests.push({ name: '2. For loop range', pass: false, err: e.message }); }
+
+        try {
+          const res3 = _Interpreter.interpret(_PRESETS.ifElse);
+          const last3 = res3.snapshots[res3.snapshots.length - 1];
+          const grade = last3.vars.grade ? last3.vars.grade.value : null;
+          tests.push({ name: '3. If/elif/else branch selection (grade="B")', pass: grade === 'B' });
+        } catch(e) { tests.push({ name: '3. If/elif/else', pass: false, err: e.message }); }
+
+        try {
+          const res4 = _Interpreter.interpret(_PRESETS.recursion);
+          const last4 = res4.snapshots[res4.snapshots.length - 1];
+          const ans = last4.vars.ans ? last4.vars.ans.value : null;
+          const maxDepth = Math.max(...res4.snapshots.map(s => s.callStack.length));
+          tests.push({ name: '4. Recursion fact(4)=24 with call stack depth >= 4', pass: ans === 24 && maxDepth >= 4 });
+        } catch(e) { tests.push({ name: '4. Recursion fact(4)', pass: false, err: e.message }); }
+
+        try {
+          const codeInf = 'x = 0\nwhile True:\n    x += 1';
+          const res5 = _Interpreter.interpret(codeInf);
+          const last5 = res5.snapshots[res5.snapshots.length - 1];
+          tests.push({ name: '5. Infinite loop hits 2000 safety threshold', pass: res5.snapshots.length >= 2000 && last5.story.includes('2000') });
+        } catch(e) { tests.push({ name: '5. Infinite loop cap', pass: false, err: e.message }); }
+
+        try {
+          const codeDiv = 'x = 100 / 0';
+          const res6 = _Interpreter.interpret(codeDiv);
+          tests.push({ name: '6. ZeroDivisionError produces friendly error', pass: res6.snapshots.some(s => s.event === 'error' && s.story.includes('division by zero')) });
+        } catch(e) { tests.push({ name: '6. ZeroDivisionError', pass: false, err: e.message }); }
+
+        try {
+          const codeName = 'y = unknown_var + 10';
+          const res7 = _Interpreter.interpret(codeName);
+          tests.push({ name: '7. NameError catches undefined variables', pass: res7.snapshots.some(s => s.event === 'error' && s.story.includes('not defined')) });
+        } catch(e) { tests.push({ name: '7. NameError', pass: false, err: e.message }); }
+
+        try {
+          const res8 = _Interpreter.interpret(_PRESETS.aliasing);
+          const last8 = res8.snapshots[res8.snapshots.length - 1];
+          tests.push({ name: '8. List aliasing verification (a and b share heap ID)', pass: last8.vars.a.id === last8.vars.b.id && last8.vars.a.value.length === 3 });
+        } catch(e) { tests.push({ name: '8. List Aliasing', pass: false, err: e.message }); }
+
+        try {
+          const res9 = _Interpreter.interpret(_PRESETS.binarySearch);
+          const last9 = res9.snapshots[res9.snapshots.length - 1];
+          const found = last9.vars.found ? last9.vars.found.value : false;
+          const mid = last9.vars.mid ? last9.vars.mid.value : null;
+          tests.push({ name: '9. Binary Search algorithm finds target at index 3', pass: found === true && mid === 3 });
+        } catch(e) { tests.push({ name: '9. Binary Search', pass: false, err: e.message }); }
+
+        try {
+          const res10 = _Interpreter.interpret(_PRESETS.stackDS);
+          const last10 = res10.snapshots[res10.snapshots.length - 1];
+          const popped = last10.vars.popped ? last10.vars.popped.value : null;
+          const stackLen = last10.vars.stack ? last10.vars.stack.value.length : 0;
+          tests.push({ name: '10. Stack (LIFO) push/pop/peek operations (popped=30, len=2)', pass: popped === 30 && stackLen === 2 });
+        } catch(e) { tests.push({ name: '10. Stack LIFO', pass: false, err: e.message }); }
+
+        try {
+          const res11 = _Interpreter.interpret(_PRESETS.bubbleSort);
+          const last11 = res11.snapshots[res11.snapshots.length - 1];
+          const sortedVals = last11.vars.arr ? last11.vars.arr.value.map(v => v.value) : [];
+          const expected = [-34, -11, 2, 6, 18, 32, 68];
+          const matches = sortedVals.length === expected.length && sortedVals.every((val, idx) => val === expected[idx]);
+          tests.push({ name: '11. Bubble Sort sorts [18, 32, -11, 6, 68, 2, -34] -> [-34, -11, 2, 6, 18, 32, 68]', pass: matches });
+        } catch(e) { tests.push({ name: '11. Bubble Sort', pass: false, err: e.message }); }
+
+        try {
+          const res12 = _Interpreter.interpret(_PRESETS.graphBFS);
+          const last12 = res12.snapshots[res12.snapshots.length - 1];
+          const bfsOrder = last12.vars.visited ? last12.vars.visited.value.map(v => String(v.value)) : [];
+          const expectedBFS = ['0', '1', '2', '3', '4', '5', '6', '7'];
+          const matches = bfsOrder.length === expectedBFS.length && bfsOrder.every((val, idx) => val === expectedBFS[idx]);
+          tests.push({ name: '12. Graph BFS level-order traversal visits [0, 1, 2, 3, 4, 5, 6, 7]', pass: matches });
+        } catch(e) { tests.push({ name: '12. Graph BFS', pass: false, err: e.message }); }
+
+        try {
+          const res13 = _Interpreter.interpret(_PRESETS.graphDFS);
+          const last13 = res13.snapshots[res13.snapshots.length - 1];
+          const dfsOrder = last13.vars.visited ? last13.vars.visited.value.map(v => String(v.value)) : [];
+          const expectedDFS = ['0', '1', '4', '5', '2', '6', '3', '7'];
+          const matches = dfsOrder.length === expectedDFS.length && dfsOrder.every((val, idx) => val === expectedDFS[idx]);
+          tests.push({ name: '13. Graph DFS depth-first traversal visits [0, 1, 4, 5, 2, 6, 3, 7]', pass: matches });
+        } catch(e) { tests.push({ name: '13. Graph DFS', pass: false, err: e.message }); }
+
+        const passedCount = tests.filter(t => t.pass).length;
+        console.table(tests);
+        console.log(`Summary: ${passedCount} / ${tests.length} passed.`);
+
+        resultsEl.innerHTML = `
+          ${passedCount} / ${tests.length} Golden Tests Passed ${passedCount === tests.length ? '✅' : '❌'}<br>
+          ${tests.map(t => `<div>${t.pass ? '✓' : '✗'} ${t.name}</div>`).join('')}
+        `;
+      }
+
+      return { runTests };
+    })();
+
+if (typeof window !== 'undefined') {
+  window.GoldenTestRunner = GoldenTestRunner;
+}
+if (typeof global !== 'undefined') {
+  global.GoldenTestRunner = GoldenTestRunner;
+}
