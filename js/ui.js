@@ -348,3 +348,406 @@
         const trayCountLabel = document.getElementById('tray-count-label');
         if (snap.evalStack && snap.evalStack.length > 0) {
           if (trayCountLabel) trayCountLabel.textContent = `${snap.evalStack.length} Tray${snap.evalStack.length === 1 ? '' : 's'}`;
+          trayStackContainer.innerHTML = snap.evalStack.map((item, idx) => {
+            const isTop = idx === snap.evalStack.length - 1;
+            return `
+              <div class="tray-card ${isTop ? 'top-tray' : ''}">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                  <span>🥞</span>
+                  <span>${escapeHtml(String(item))}</span>
+                </div>
+                <span style="font-size: 0.7rem; color: var(--text-muted); font-weight: normal;">
+                  ${isTop ? '★ TOS (Top of Stack)' : `Slot #${idx + 1}`}
+                </span>
+              </div>
+            `;
+          }).join('');
+        } else {
+          if (trayCountLabel) trayCountLabel.textContent = '0 Trays';
+          trayStackContainer.innerHTML = `
+            <div style="color: var(--text-muted); font-size: 0.78rem; text-align: center; padding: 20px;">
+              (Stack empty. Ready for next math/function evaluation)
+            </div>
+          `;
+        }
+
+        // 6. Bytecode Stream
+        if (snap.bytecode && snap.bytecode.length > 0) {
+          bytecodeList.innerHTML = snap.bytecode.map(bc => `
+            <div style="padding: 3px 0; border-bottom: 1px dashed var(--border-color);">
+              <span style="color: var(--text-muted);">${String(bc.offset).padStart(4, '0')}</span>
+              <span style="color: var(--accent-amber); font-weight: bold; margin-left: 8px;">${bc.op}</span>
+              <span style="color: var(--accent-blue); margin-left: 8px;">${escapeHtml(bc.arg || '')}</span>
+              <span style="color: var(--text-muted); font-size: 0.72rem; margin-left: 12px;"># ${escapeHtml(bc.desc || '')}</span>
+            </div>
+          `).join('');
+        } else {
+          bytecodeList.innerHTML = '<div style="color: var(--text-muted);">No bytecode for this step.</div>';
+        }
+      }
+
+
+      function play() {
+        if (isPlaying) return;
+        if (currentIndex >= snapshots.length - 1) {
+          currentIndex = 0;
+        }
+        isPlaying = true;
+        btnPlay.textContent = '⏸';
+        btnPlay.setAttribute('title', 'Pause Execution (Space)');
+
+        const interval = parseInt(speedSelect.value, 10) || 800;
+        playTimer = setInterval(() => {
+          if (currentIndex < snapshots.length - 1) {
+            renderSnapshot(currentIndex + 1);
+          } else {
+            pause();
+          }
+        }, interval);
+      }
+
+      function pause() {
+        isPlaying = false;
+        clearInterval(playTimer);
+        playTimer = null;
+        btnPlay.textContent = '▶';
+        btnPlay.setAttribute('title', 'Play Execution (Space)');
+      }
+
+      function togglePlay() {
+        if (isPlaying) pause();
+        else play();
+      }
+
+      function stepForward() {
+        pause();
+        if (currentIndex < snapshots.length - 1) {
+          renderSnapshot(currentIndex + 1);
+        }
+      }
+
+      function stepBackward() {
+        pause();
+        if (currentIndex > 0) {
+          renderSnapshot(currentIndex - 1);
+        }
+      }
+
+      function reset() {
+        pause();
+        renderSnapshot(0);
+      }
+
+      function autoFixIndentation(code) {
+        let lines = code.split('\n');
+
+        // 1. If line 1 has 0 indent, but subsequent block has unexpected indent:
+        for (let i = 0; i < lines.length; i++) {
+          const trimmed = lines[i].trim();
+          if (!trimmed || trimmed.startsWith('#')) continue;
+
+          if (!trimmed.endsWith(':')) {
+            let nextIdx = i + 1;
+            while (nextIdx < lines.length && (!lines[nextIdx].trim() || lines[nextIdx].trim().startsWith('#'))) {
+              nextIdx++;
+            }
+            if (nextIdx < lines.length) {
+              const nextLine = lines[nextIdx];
+              const nextIndentMatch = nextLine.match(/^[ \t]+/);
+              if (nextIndentMatch) {
+                const excessIndent = nextIndentMatch[0].length;
+                for (let j = nextIdx; j < lines.length; j++) {
+                  if (lines[j].startsWith(' '.repeat(excessIndent))) {
+                    lines[j] = lines[j].substring(excessIndent);
+                  }
+                }
+              }
+            }
+          }
+        }
+
+        // 2. If entire script starts indented:
+        const firstNonEmpty = lines.find(l => l.trim() && !l.trim().startsWith('#'));
+        if (firstNonEmpty) {
+          const m = firstNonEmpty.match(/^[ \t]+/);
+          if (m) {
+            const baseIndent = m[0].length;
+            lines = lines.map(l => l.startsWith(' '.repeat(baseIndent)) ? l.substring(baseIndent) : l);
+          }
+        }
+        return lines.join('\n');
+      }
+
+      function runCode() {
+        pause();
+        const code = codeInput.value;
+        statusIndicator.className = 'status-msg';
+        statusIndicator.innerHTML = '<span>● Compiling...</span>';
+
+        try {
+          const res = Interpreter.interpret(code, (promptText) => {
+            return window.prompt(`[Python input()]: ${promptText}`) || '0';
+          });
+          snapshots = res.snapshots;
+          currentTokens = res.tokens;
+          currentAST = res.ast;
+
+          scrubber.max = snapshots.length;
+          statusIndicator.className = 'status-msg success';
+          statusIndicator.innerHTML = `<span>✓ Compiled (${snapshots.length} steps)</span>`;
+
+          renderSnapshot(0);
+        } catch (err) {
+          statusIndicator.className = 'status-msg error';
+          const isIndentErr = err.name === 'IndentationError' || err.message.includes('IndentationError');
+
+          let fixBtnHtml = '';
+          if (isIndentErr) {
+            fixBtnHtml = `<button id="btn-fix-indent" class="btn" style="margin-left: 8px; padding: 2px 8px; font-size: 0.72rem; background: #f59e0b; color: #000; font-weight: 700; border-radius: 4px; cursor: pointer;">🪄 Auto-Fix Indentation</button>`;
+          }
+
+          statusIndicator.innerHTML = `<span>⚠️ ${escapeHtml(err.message)}</span>${fixBtnHtml}`;
+          storyEventType.textContent = isIndentErr ? 'INDENTATION ERROR' : 'SYNTAX ERROR';
+
+          if (isIndentErr) {
+            storyBody.innerHTML = `
+              <div style="font-weight: 700; color: var(--accent-red); margin-bottom: 6px;">${escapeHtml(err.message)}</div>
+              <div style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.5;">
+                In Python, statements at the outer level must start at the very left edge (no leading spaces). Indentation is only allowed inside a block (after a line ending with <code>:</code>).
+              </div>
+              <button id="btn-fix-indent-story" class="btn" style="margin-top: 10px; background: #f59e0b; color: #000; font-weight: 700; font-size: 0.82rem; padding: 6px 12px; cursor: pointer;">
+                🪄 Click to Auto-Fix Indentation &amp; Run
+              </button>
+            `;
+            setTimeout(() => {
+              const b1 = document.getElementById('btn-fix-indent');
+              const b2 = document.getElementById('btn-fix-indent-story');
+              const fixAction = () => {
+                codeInput.value = autoFixIndentation(codeInput.value);
+                updateGutter();
+                runCode();
+              };
+              if (b1) b1.onclick = fixAction;
+              if (b2) b2.onclick = fixAction;
+            }, 50);
+          } else {
+            storyBody.textContent = err.message;
+          }
+          storyDetail.textContent = 'Statement: Error on line ' + (err.line || '?');
+
+          if (err.line) {
+            editorHighlight.style.display = 'block';
+            editorHighlight.style.top = `${(err.line - 1) * 24 + 12}px`;
+            editorHighlight.style.background = 'rgba(239, 68, 68, 0.25)';
+            editorHighlight.style.borderColor = 'var(--accent-red)';
+          }
+        }
+      }
+
+      function loadPreset(key) {
+        if (PRESETS[key]) {
+          codeInput.value = PRESETS[key];
+          document.querySelectorAll('.chip').forEach(c => c.classList.toggle('active', c.getAttribute('data-preset') === key));
+          if (['linearSearch', 'binarySearch', 'bubbleSort', 'stackDS', 'queueDS', 'graphBFS', 'graphDFS'].includes(key)) {
+            const dsTabBtn = document.getElementById('tab-btn-ds');
+            if (dsTabBtn) dsTabBtn.click();
+          }
+          if (key === 'graphBFS' || key === 'graphDFS') {
+            graphDSViewMode = 'live';
+          }
+          runCode();
+        }
+      }
+
+      function escapeHtml(str) {
+        if (str === null || str === undefined) return '';
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      return {
+        init() {
+          codeInput.addEventListener('input', () => updateGutter());
+          codeInput.addEventListener('scroll', () => {
+            editorGutter.scrollTop = codeInput.scrollTop;
+          });
+
+          btnPlay.addEventListener('click', togglePlay);
+          btnNext.addEventListener('click', stepForward);
+          btnBack.addEventListener('click', stepBackward);
+          btnReset.addEventListener('click', reset);
+
+          scrubber.addEventListener('input', (e) => {
+            pause();
+            renderSnapshot(parseInt(e.target.value, 10) - 1);
+          });
+
+          speedSelect.addEventListener('change', () => {
+            if (isPlaying) {
+              pause();
+              play();
+            }
+          });
+
+          document.getElementById('btn-run').addEventListener('click', runCode);
+
+          document.querySelectorAll('.chip').forEach(chip => {
+            chip.addEventListener('click', () => {
+              loadPreset(chip.getAttribute('data-preset'));
+            });
+          });
+
+          // Tabs
+          const tabs = [
+            { btn: 'tab-btn-story', content: 'tab-content-story' },
+            { btn: 'tab-btn-ds', content: 'tab-content-ds' },
+            { btn: 'tab-btn-ast', content: 'tab-content-ast' },
+            { btn: 'tab-btn-hood', content: 'tab-content-hood' },
+            { btn: 'tab-btn-bridge', content: 'tab-content-bridge' }
+          ];
+
+          tabs.forEach(t => {
+            const btn = document.getElementById(t.btn);
+            btn.addEventListener('click', () => {
+              tabs.forEach(o => {
+                document.getElementById(o.btn).classList.remove('active');
+                document.getElementById(o.content).style.display = 'none';
+              });
+              btn.classList.add('active');
+              document.getElementById(t.content).style.display = 'flex';
+            });
+          });
+
+          // Sub-mode buttons for Data Structures
+          document.querySelectorAll('.ds-submode-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+              document.querySelectorAll('.ds-submode-btn').forEach(b => b.classList.remove('active'));
+              btn.classList.add('active');
+              const dMode = btn.getAttribute("data-mode") || "auto";
+              if (window.DataStructuresVisualizer && window.DataStructuresVisualizer.setDSMode) {
+                window.DataStructuresVisualizer.setDSMode(dMode);
+              }
+              if (snapshots && snapshots.length > 0 && snapshots[currentIndex]) {
+                if (window.renderDataStructures) window.renderDataStructures(snapshots[currentIndex], snapshots[currentIndex].line);
+              }
+            });
+          });
+
+          const gotoConceptsBtn = document.getElementById('ds-goto-concepts-btn');
+          if (gotoConceptsBtn) {
+            gotoConceptsBtn.addEventListener('click', () => {
+              const bridgeBtn = document.getElementById('tab-btn-bridge');
+              if (bridgeBtn) bridgeBtn.click();
+            });
+          }
+
+          // Keyboard Shortcuts
+          window.addEventListener('keydown', (e) => {
+            if (['TEXTAREA', 'INPUT', 'SELECT'].includes(document.activeElement.tagName)) {
+              if (e.key === 'Tab' && document.activeElement === codeInput) {
+                e.preventDefault();
+                const start = codeInput.selectionStart;
+                const end = codeInput.selectionEnd;
+                codeInput.value = codeInput.value.substring(0, start) + "    " + codeInput.value.substring(end);
+                codeInput.selectionStart = codeInput.selectionEnd = start + 4;
+                updateGutter();
+              } else if (e.key === 'Enter' && document.activeElement === codeInput) {
+                e.preventDefault();
+                const start = codeInput.selectionStart;
+                const lineStart = codeInput.value.lastIndexOf('\n', start - 1) + 1;
+                const curLine = codeInput.value.substring(lineStart, start);
+                const indentMatch = curLine.match(/^[ \t]*/);
+                let indent = indentMatch ? indentMatch[0] : '';
+                if (curLine.trim().endsWith(':')) {
+                  indent += '    ';
+                }
+                const insert = '\n' + indent;
+                codeInput.value = codeInput.value.substring(0, start) + insert + codeInput.value.substring(codeInput.selectionEnd);
+                codeInput.selectionStart = codeInput.selectionEnd = start + insert.length;
+                updateGutter();
+              } else if (e.key === 'Backspace' && document.activeElement === codeInput && codeInput.selectionStart === codeInput.selectionEnd) {
+                const pos = codeInput.selectionStart;
+                const lineStart = codeInput.value.lastIndexOf('\n', pos - 1) + 1;
+                const beforePos = codeInput.value.substring(lineStart, pos);
+                if (beforePos.length > 0 && beforePos.length % 4 === 0 && /^ +$/.test(beforePos)) {
+                  e.preventDefault();
+                  codeInput.value = codeInput.value.substring(0, pos - 4) + codeInput.value.substring(pos);
+                  codeInput.selectionStart = codeInput.selectionEnd = pos - 4;
+                  updateGutter();
+                }
+              }
+              return;
+            }
+
+            if (e.key === 'ArrowRight') {
+              e.preventDefault();
+              stepForward();
+            } else if (e.key === 'ArrowLeft') {
+              e.preventDefault();
+              stepBackward();
+            } else if (e.key === ' ' || e.code === 'Space') {
+              e.preventDefault();
+              togglePlay();
+            }
+          });
+
+          // Flowchart Toolbar Zoom & Focus Handlers
+          const btnZoomIn = document.getElementById('flowchart-btn-zoomin');
+          const btnZoomOut = document.getElementById('flowchart-btn-zoomout');
+          const btnZoomReset = document.getElementById('flowchart-btn-reset');
+          const btnZoomActive = document.getElementById('flowchart-btn-active');
+          if (btnZoomIn) btnZoomIn.addEventListener('click', () => (window.__zoomFlowchart ? window.__zoomFlowchart(0.15) : null));
+          if (btnZoomOut) btnZoomOut.addEventListener('click', () => (window.__zoomFlowchart ? window.__zoomFlowchart(-0.15) : null));
+          if (btnZoomReset) btnZoomReset.addEventListener('click', () => (window.__resetFlowchartZoom ? window.__resetFlowchartZoom() : null));
+          if (btnZoomActive) btnZoomActive.addEventListener('click', () => (window.__centerActiveFlowNode ? window.__centerActiveFlowNode() : null));
+
+          // Load user's nestedLoops preset on startup
+          loadPreset('nestedLoops');
+        },
+
+        getCurrentSnapshot() {
+          return snapshots[currentIndex];
+        },
+
+        getAllSnapshots() {
+          return snapshots;
+        },
+
+        getCode() {
+          return codeInput.value;
+        },
+
+        renderDataStructures: (snap, line) => (window.renderDataStructures ? window.renderDataStructures(snap, line) : null),
+        renderBubbleMatrixView: (items, i, j) => (window.renderBubbleMatrixView ? window.renderBubbleMatrixView(items, i, j) : ""),
+        renderVisualFlowchart: (ast, line, snap) => (window.renderVisualFlowchart ? window.renderVisualFlowchart(ast, line, snap) : null),
+        zoomFlowchart: (delta) => (window.__zoomFlowchart ? window.__zoomFlowchart(delta) : null),
+        resetFlowchartZoom: () => (window.__resetFlowchartZoom ? window.__resetFlowchartZoom() : null),
+        centerActiveFlowNode: () => (window.__centerActiveFlowNode ? window.__centerActiveFlowNode() : null),
+        highlightLine: (lineNum) => {
+          const lines = codeInput.value.split("\n");
+          if (lineNum > 0 && lineNum <= lines.length) {
+            editorHighlight.style.display = "block";
+            editorHighlight.style.top = `${(lineNum - 1) * 24 + 12}px`;
+            editorGutter.querySelectorAll(".gutter-line").forEach((g, i) => {
+              g.classList.toggle("active", i + 1 === lineNum);
+            });
+          }
+        },
+        stepForward,
+        stepBackward
+      };
+    })();
+if (typeof window !== "undefined") {
+  window.UI = UI;
+  window.stepForward = UI.stepForward;
+  window.stepBackward = UI.stepBackward;
+}
+if (typeof global !== "undefined") {
+  global.UI = UI;
+  global.stepForward = UI.stepForward;
+  global.stepBackward = UI.stepBackward;
+}
