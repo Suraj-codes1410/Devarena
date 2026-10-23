@@ -111,6 +111,42 @@
           tests.push({ name: '13. Graph DFS depth-first traversal visits [0, 1, 4, 5, 2, 6, 3, 7]', pass: matches });
         } catch(e) { tests.push({ name: '13. Graph DFS', pass: false, err: e.message }); }
 
+        try {
+          const res14 = _Interpreter.interpret(_PRESETS.selectionSort);
+          const last14 = res14.snapshots[res14.snapshots.length - 1];
+          const sortedVals14 = last14.vars.arr ? last14.vars.arr.value.map(v => v.value) : [];
+          const expected14 = [11, 12, 22, 25, 64];
+          const matches14 = sortedVals14.length === expected14.length && sortedVals14.every((val, idx) => val === expected14[idx]);
+          tests.push({ name: '14. Selection Sort sorts [64, 25, 12, 22, 11] -> [11, 12, 22, 25, 64]', pass: matches14 });
+        } catch(e) { tests.push({ name: '14. Selection Sort', pass: false, err: e.message }); }
+
+        try {
+          const res15 = _Interpreter.interpret(_PRESETS.insertionSort);
+          const last15 = res15.snapshots[res15.snapshots.length - 1];
+          const sortedVals15 = last15.vars.arr ? last15.vars.arr.value.map(v => v.value) : [];
+          const expected15 = [5, 6, 11, 12, 13];
+          const matches15 = sortedVals15.length === expected15.length && sortedVals15.every((val, idx) => val === expected15[idx]);
+          tests.push({ name: '15. Insertion Sort sorts [12, 11, 13, 5, 6] -> [5, 6, 11, 12, 13]', pass: matches15 });
+        } catch(e) { tests.push({ name: '15. Insertion Sort', pass: false, err: e.message }); }
+
+        try {
+          const res16 = _Interpreter.interpret(_PRESETS.quickSort);
+          const last16 = res16.snapshots[res16.snapshots.length - 1];
+          const sortedVals16 = last16.vars.arr ? last16.vars.arr.value.map(v => v.value) : [];
+          const expected16 = [3, 9, 10, 27, 38, 43, 82];
+          const matches16 = sortedVals16.length === expected16.length && sortedVals16.every((val, idx) => val === expected16[idx]);
+          tests.push({ name: '16. Quick Sort sorts [38, 27, 43, 3, 9, 82, 10] -> [3, 9, 10, 27, 38, 43, 82]', pass: matches16 });
+        } catch(e) { tests.push({ name: '16. Quick Sort', pass: false, err: e.message }); }
+
+        try {
+          const res17 = _Interpreter.interpret(_PRESETS.mergeSort);
+          const last17 = res17.snapshots[res17.snapshots.length - 1];
+          const sortedVals17 = last17.vars.arr ? last17.vars.arr.value.map(v => v.value) : [];
+          const expected17 = [3, 9, 10, 27, 38, 43, 82];
+          const matches17 = sortedVals17.length === expected17.length && sortedVals17.every((val, idx) => val === expected17[idx]);
+          tests.push({ name: '17. Merge Sort sorts [38, 27, 43, 3, 9, 82, 10] -> [3, 9, 10, 27, 38, 43, 82]', pass: matches17 });
+        } catch(e) { tests.push({ name: '17. Merge Sort', pass: false, err: e.message }); }
+
         const passedCount = tests.filter(t => t.pass).length;
         console.table(tests);
         console.log(`Summary: ${passedCount} / ${tests.length} passed.`);

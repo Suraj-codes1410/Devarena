@@ -139,6 +139,58 @@ const Terminology = {
       criteria: '1.5 marks for correct Pass 1 list; 1.5 marks for correct Pass 2 list.'
     },
 
+    // Selection Sort Algorithm (CBSE Class 12 Unit 2 Ch 1)
+    selectionSortConcept: {
+      category: 'algo',
+      unit: 'Class 12 NCERT Unit 2 Ch 1: Algorithms - Sorting',
+      friendly: 'Picking Smallest Gemstone',
+      exam: 'Selection Sort Algorithm & In-Place Swapping',
+      analogy: 'Scanning a tray of unsorted gems from left to right, picking the smallest one, and swapping it with the first slot. Then repeating for the rest of the tray.',
+      definition: 'A comparison-based sorting algorithm that divides the array into a sorted subarray (built from left to right) and an unsorted subarray. In each of the n-1 passes, it finds the minimum element from the unsorted subarray and swaps it with the leftmost unsorted element. Total comparisons: n(n-1)/2, but performs only O(n) swaps.',
+      cbseQuestion: 'Q (2 Marks - CBSE 2023): How does Selection Sort differ from Bubble Sort in the number of swap operations?',
+      cbseAnswer: 'Bubble Sort can perform up to n(n-1)/2 swaps in the worst case (swapping on every inverted adjacent pair). Selection Sort performs at most one swap per pass, leading to at most n - 1 swaps in total (O(n) swaps).',
+      criteria: '1 mark for Bubble Sort O(n²) worst-case swaps; 1 mark for Selection Sort O(n) max swaps.'
+    },
+
+    // Insertion Sort Algorithm (CBSE Class 11 Ch 9 & Class 12 Unit 2)
+    insertionSortConcept: {
+      category: 'algo',
+      unit: 'Class 11 Ch 9 & Class 12 Unit 2: Algorithms - Sorting',
+      friendly: 'Playing Cards Hand Insertion',
+      exam: 'Insertion Sort (Card Player Model)',
+      analogy: 'Like sorting cards dealt one by one: you hold a sorted hand and take each new card, sliding it to the left past larger cards until it reaches its correct spot.',
+      definition: 'An adaptive, in-place sorting algorithm that builds the final sorted array one item at a time. For each element at index i, it shifts all elements in the sorted prefix [0..i-1] that are greater than key one position to the right, then inserts key. Best Case time complexity: O(n) for already-sorted lists; Worst Case: O(n²).',
+      cbseQuestion: 'Q (3 Marks - CBSE 2024): Explain why Insertion Sort is preferred over Bubble Sort for nearly-sorted lists.',
+      cbseAnswer: 'Insertion Sort has a best-case time complexity of O(n) because each element only needs one comparison to determine it is already in place (zero shifts needed). Bubble Sort requires a complete pass to detect no swaps.',
+      criteria: '1.5 marks for stating O(n) best-case complexity; 1.5 marks for explaining zero-shift behavior on sorted elements.'
+    },
+
+    // Quick Sort Algorithm (CBSE Class 12 Unit 2)
+    quickSortConcept: {
+      category: 'algo',
+      unit: 'Class 12 Unit 2: Advanced Divide & Conquer Sorting',
+      friendly: 'Pivot Seesaw Partition',
+      exam: 'Quick Sort (Partitioning Algorithm)',
+      analogy: 'Picking a benchmark pivot score: everyone shorter stands to the left, everyone taller stands to the right. Then you repeat the process on the two separate groups.',
+      definition: 'A divide-and-conquer algorithm that selects a "pivot" element and partitions the array such that elements smaller than the pivot are placed before it and larger elements after it. It then recursively sorts the sub-arrays. Average time complexity: O(n log n); Worst case: O(n²) when pivot is consistently the smallest/largest element.',
+      cbseQuestion: 'Q (2 Marks - CBSE Advanced): What is the purpose of the partition() function in Quick Sort?',
+      cbseAnswer: 'The partition() function places the chosen pivot element at its exact sorted position in the array and rearranges all remaining elements so that smaller elements are to the left and larger elements to the right.',
+      criteria: '1 mark for placing pivot in correct sorted position; 1 mark for partitioning smaller and larger elements.'
+    },
+
+    // Merge Sort Algorithm (CBSE Class 12 Unit 2)
+    mergeSortConcept: {
+      category: 'algo',
+      unit: 'Class 12 Unit 2: Advanced Divide & Conquer Sorting',
+      friendly: 'Zipper Subarray Merge',
+      exam: 'Merge Sort (Divide & Conquer)',
+      analogy: 'Like a zipper: divide a messy stack of papers in half until stacks have 1 paper each, then zip adjacent stacks together in sorted order.',
+      definition: 'A stable, divide-and-conquer comparison sorting algorithm. It repeatedly divides the array into two halves until sublists have length 1, then recursively merges the sorted sublists into a single sorted array. Time complexity: O(n log n) in all cases (best, average, worst). Requires O(n) auxiliary memory space.',
+      cbseQuestion: 'Q (2 Marks - CBSE Advanced): State the time complexity of Merge Sort in best, average, and worst cases.',
+      cbseAnswer: 'Merge Sort guarantees O(n log₂ n) time complexity in all cases (Best, Average, and Worst) because the list is always divided into equal halves regardless of initial order.',
+      criteria: '1 mark for stating O(n log n); 1 mark for explaining it holds across best, average, and worst cases.'
+    },
+
     // 11. Graph Representation & BFS (CBSE Class 12 Unit 2)
     graphBFSConcept: {
       category: 'algo',

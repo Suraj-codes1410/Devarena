@@ -101,9 +101,13 @@ var DataStructuresVisualizer = (function() {
         const found_idx = vars.found_idx !== undefined ? Number(vars.found_idx.value) : null;
 
         // Detect Algorithm Sub-type
-        const isBinarySearch = low !== null && high !== null;
-        const isBubbleSort = jVal !== null || vars.temp !== undefined || (snap.code && (snap.code.includes('arr[j]') || snap.code.includes('bubble')));
-        const isLinearSearch = !isBinarySearch && !isBubbleSort && iVal !== null && target !== null;
+        const isBinarySearch = low !== null && high !== null && !codeText.includes('quick_sort');
+        const isSelectionSort = !isBinarySearch && (codeText.includes('Selection Sort') || codeText.includes('min_idx') || vars.min_idx !== undefined);
+        const isInsertionSort = !isBinarySearch && !isSelectionSort && (codeText.includes('Insertion Sort') || (codeText.includes('key =') && (vars.key !== undefined || jVal !== null)));
+        const isQuickSort = !isBinarySearch && !isSelectionSort && !isInsertionSort && (codeText.includes('Quick Sort') || codeText.includes('quick_sort') || codeText.includes('partition') || vars.pivot !== undefined);
+        const isMergeSort = !isBinarySearch && !isSelectionSort && !isInsertionSort && !isQuickSort && (codeText.includes('Merge Sort') || codeText.includes('merge_sort') || (vars.left !== undefined && vars.right !== undefined));
+        const isBubbleSort = !isBinarySearch && !isSelectionSort && !isInsertionSort && !isQuickSort && !isMergeSort && (codeText.includes('Bubble Sort') || (jVal !== null && (vars.temp !== undefined || (snap.code && snap.code.includes('arr[j]')))));
+        const isLinearSearch = !isBinarySearch && !isBubbleSort && !isSelectionSort && !isInsertionSort && !isQuickSort && !isMergeSort && iVal !== null && target !== null;
 
         if (isBinarySearch) {
           if (badge) badge.textContent = '⚡ Binary Search';
@@ -112,6 +116,41 @@ var DataStructuresVisualizer = (function() {
           }
           if (complexity) {
             complexity.innerHTML = `💡 <strong>CBSE Divide &amp; Conquer:</strong> Binary Search divides search space in half each iteration. Time Complexity: <strong>O(log₂ n)</strong>. Best: <strong>O(1)</strong>. Space: <strong>O(1)</strong>. Strictly requires sorted input!`;
+          }
+        } else if (isSelectionSort) {
+          if (badge) badge.textContent = '🎯 Selection Sort';
+          const minIdx = vars.min_idx !== undefined ? Number(vars.min_idx.value) : iVal;
+          if (statusSummary) {
+            statusSummary.innerHTML = `Pass i=${iVal !== null ? iVal : 0} | Min index min_idx=<span style="color:var(--accent-amber); font-weight:bold;">${minIdx !== null ? minIdx : '?'}</span> | Scanning j=<span style="color:var(--accent-cyan); font-weight:bold;">${jVal !== null ? jVal : '?'}</span>`;
+          }
+          if (complexity) {
+            complexity.innerHTML = `💡 <strong>CBSE Selection Sort:</strong> Scans unsorted sublist to find the minimum element and performs a single swap per pass. Total Passes = <strong>n - 1</strong>. Comparisons = <strong>n(n-1)/2</strong>. Swaps = <strong>O(n)</strong>. Time Complexity: <strong>O(n²)</strong>. Space: <strong>O(1)</strong>.`;
+          }
+        } else if (isInsertionSort) {
+          if (badge) badge.textContent = '🃏 Insertion Sort';
+          const keyVal = vars.key !== undefined ? vars.key.value : (iVal !== null && items[iVal] ? items[iVal].display : '?');
+          if (statusSummary) {
+            statusSummary.innerHTML = `Pass i=${iVal !== null ? iVal : 1} | Key to Insert: <span style="color:var(--accent-amber); font-weight:bold;">[ ${keyVal} ]</span> | Shifting j=<span style="color:var(--accent-rose); font-weight:bold;">${jVal !== null ? jVal : '?'}</span>`;
+          }
+          if (complexity) {
+            complexity.innerHTML = `💡 <strong>CBSE Insertion Sort:</strong> Inserts each element from unsorted part into correct position in sorted prefix (playing cards model). Best Case: <strong>O(n)</strong> (already sorted). Worst Case: <strong>O(n²)</strong>. Space: <strong>O(1)</strong>.`;
+          }
+        } else if (isQuickSort) {
+          if (badge) badge.textContent = '⚡ Quick Sort';
+          const pivotVal = vars.pivot !== undefined ? vars.pivot.value : (high !== null && items[high] ? items[high].display : '?');
+          if (statusSummary) {
+            statusSummary.innerHTML = `Partitioning around Pivot: <span style="color:var(--accent-amber); font-weight:bold;">${pivotVal}</span> | low=${low !== null ? low : 0}, high=${high !== null ? high : items.length - 1}`;
+          }
+          if (complexity) {
+            complexity.innerHTML = `💡 <strong>CBSE Quick Sort:</strong> Divide-and-conquer partition algorithm. Selects a pivot and partitions array into smaller and greater elements, then sorts subarrays recursively. Average Time: <strong>O(n log n)</strong>. Worst: <strong>O(n²)</strong>. Space: <strong>O(log n)</strong> stack.`;
+          }
+        } else if (isMergeSort) {
+          if (badge) badge.textContent = '🔄 Merge Sort';
+          if (statusSummary) {
+            statusSummary.innerHTML = `Merging sorted left and right subarrays into unified target list`;
+          }
+          if (complexity) {
+            complexity.innerHTML = `💡 <strong>CBSE Merge Sort:</strong> Stable divide-and-conquer algorithm. Recursively divides array into halves and merges sorted sublists. Time Complexity: <strong>O(n log n)</strong> in all cases. Auxiliary Space: <strong>O(n)</strong>.`;
           }
         } else if (isBubbleSort) {
           if (badge) badge.textContent = '🫧 Bubble Sort';
@@ -150,14 +189,292 @@ var DataStructuresVisualizer = (function() {
           return;
         }
 
-        // BUBBLE SORT VISUALIZER
+        // Branch to specialized algorithm visualizers
         if (isBubbleSort) {
           renderBubbleSortVisualizer(snap, items, iVal, jVal, nVal, container);
+          return;
+        }
+        if (isSelectionSort) {
+          renderSelectionSortVisualizer(snap, items, iVal, jVal, vars.min_idx !== undefined ? Number(vars.min_idx.value) : null, nVal, container);
+          return;
+        }
+        if (isInsertionSort) {
+          renderInsertionSortVisualizer(snap, items, iVal, jVal, vars.key !== undefined ? vars.key.value : null, nVal, container);
+          return;
+        }
+        if (isQuickSort) {
+          renderQuickSortVisualizer(snap, items, vars, container);
+          return;
+        }
+        if (isMergeSort) {
+          renderMergeSortVisualizer(snap, items, vars, container);
           return;
         }
 
         // BINARY SEARCH & LINEAR SEARCH & GENERAL ARRAY VISUALIZER
         renderStandardArrayVisualizer(items, isBinarySearch, isLinearSearch, low, mid, high, target, found, found_idx, iVal, container);
+      }
+
+      function renderSelectionSortVisualizer(snap, items, iVal, jVal, minIdx, nVal, container) {
+        const cardsHtml = items.map((it, idx) => {
+          const isSorted = iVal !== null && idx < iVal;
+          const isMin = minIdx !== null && idx === minIdx;
+          const isScanning = jVal !== null && idx === jVal;
+          const isTargetSlot = iVal !== null && idx === iVal;
+
+          let cls = 'ds-card ds-card-normal';
+          let check = '';
+          let tag = '';
+
+          if (isSorted) {
+            cls = 'ds-card ds-card-sorted';
+            check = '<span class="ds-card-check">✓</span>';
+          } else if (isMin) {
+            cls = 'ds-card ds-card-left active-compare';
+            tag = '<span style="position:absolute; top:-20px; font-size:0.7rem; font-weight:900; color:var(--accent-amber);">▼ MIN</span>';
+          } else if (isScanning) {
+            cls = 'ds-card ds-card-right active-compare';
+            tag = '<span style="position:absolute; top:-20px; font-size:0.7rem; font-weight:900; color:var(--accent-cyan);">▲ j</span>';
+          } else if (isTargetSlot) {
+            tag = '<span style="position:absolute; top:-20px; font-size:0.7rem; font-weight:900; color:var(--accent-blue);">▼ SLOT</span>';
+          }
+
+          return `
+            <div class="${cls}" style="width: 58px; height: 58px; font-size: 1.22rem; position: relative;">
+              ${tag}
+              <span>${escapeHtml(it.display)}</span>
+              ${check}
+            </div>
+          `;
+        }).join('');
+
+        const indicesHtml = items.map((_, idx) => `
+          <div style="width: 58px; text-align: center; font-size: 0.85rem; font-weight: 800; color: var(--text-muted); font-family: var(--font-mono);">
+            [${idx}]
+          </div>
+        `).join('');
+
+        const statusMsg = `
+          <span>Pass <strong>${iVal !== null ? iVal + 1 : 1}</strong> of ${items.length - 1} | 
+          Sorted Prefix: <strong style="color:var(--accent-green);">arr[0..${iVal !== null ? Math.max(0, iVal - 1) : 0}]</strong> | 
+          Current Min: <strong style="color:var(--accent-amber);">${minIdx !== null && items[minIdx] ? items[minIdx].display : '?'} (index ${minIdx})</strong></span>
+        `;
+
+        container.innerHTML = `
+          <div style="display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 24px; background: var(--bg-surface-raised); border-radius: var(--radius-md); border: 1px solid var(--border-color);">
+            <div style="font-size: 0.95rem; font-weight: 800; color: var(--text-main); display:flex; align-items:center; gap:8px;">
+              <span>🎯 Selection Sort Minimum Search</span>
+            </div>
+            <div style="padding: 8px 16px; border-radius: 6px; background: var(--bg-surface); border: 1px solid var(--border-color); font-size: 0.88rem;">
+              ${statusMsg}
+            </div>
+            <div style="display: flex; gap: 12px; align-items: center; margin-top: 10px;">
+              ${indicesHtml}
+            </div>
+            <div style="display: flex; gap: 12px; align-items: center;">
+              ${cardsHtml}
+            </div>
+            <div style="display: flex; gap: 10px; margin-top: 12px;">
+              <button class="btn btn-primary" onclick="stepForward()" style="font-size: 0.82rem;">
+                ▶ Step Next Microstep
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderInsertionSortVisualizer(snap, items, iVal, jVal, keyVal, nVal, container) {
+        const cardsHtml = items.map((it, idx) => {
+          const isSorted = iVal !== null && idx < iVal;
+          const isShifting = jVal !== null && idx === jVal;
+          const isTargetSlot = jVal !== null && idx === jVal + 1;
+
+          let cls = 'ds-card ds-card-normal';
+          let check = '';
+          let tag = '';
+
+          if (isSorted) {
+            cls = 'ds-card ds-card-sorted';
+            check = '<span class="ds-card-check">✓</span>';
+          }
+          if (isShifting) {
+            cls = 'ds-card ds-card-right active-compare';
+            tag = '<span style="position:absolute; top:-20px; font-size:0.7rem; font-weight:900; color:var(--accent-rose);">▲ j</span>';
+          } else if (isTargetSlot) {
+            tag = '<span style="position:absolute; top:-20px; font-size:0.7rem; font-weight:900; color:var(--accent-cyan);">▼ j+1</span>';
+          }
+
+          return `
+            <div class="${cls}" style="width: 58px; height: 58px; font-size: 1.22rem; position: relative;">
+              ${tag}
+              <span>${escapeHtml(it.display)}</span>
+              ${check}
+            </div>
+          `;
+        }).join('');
+
+        const indicesHtml = items.map((_, idx) => `
+          <div style="width: 58px; text-align: center; font-size: 0.85rem; font-weight: 800; color: var(--text-muted); font-family: var(--font-mono);">
+            [${idx}]
+          </div>
+        `).join('');
+
+        const keyDisplay = keyVal !== null && keyVal !== undefined ? keyVal : (iVal !== null && items[iVal] ? items[iVal].display : '?');
+
+        const statusMsg = `
+          <span>Pass <strong>i=${iVal !== null ? iVal : 1}</strong> | 
+          Key to Insert: <strong style="color:var(--accent-amber); font-size:1.05rem;">[ ${keyDisplay} ]</strong> | 
+          Comparing with sorted item at index j=${jVal !== null ? jVal : '?'}</span>
+        `;
+
+        container.innerHTML = `
+          <div style="display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 24px; background: var(--bg-surface-raised); border-radius: var(--radius-md); border: 1px solid var(--border-color);">
+            <div style="font-size: 0.95rem; font-weight: 800; color: var(--text-main); display:flex; align-items:center; gap:8px;">
+              <span>🃏 Insertion Sort Playing Cards Model</span>
+            </div>
+            <div style="padding: 8px 16px; border-radius: 6px; background: var(--bg-surface); border: 1px solid var(--border-color); font-size: 0.88rem;">
+              ${statusMsg}
+            </div>
+            <div style="display: flex; gap: 12px; align-items: center; margin-top: 10px;">
+              ${indicesHtml}
+            </div>
+            <div style="display: flex; gap: 12px; align-items: center;">
+              ${cardsHtml}
+            </div>
+            <div style="display: flex; gap: 10px; margin-top: 12px;">
+              <button class="btn btn-primary" onclick="stepForward()" style="font-size: 0.82rem;">
+                ▶ Step Next Microstep
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderQuickSortVisualizer(snap, items, vars, container) {
+        const pivotVal = vars.pivot !== undefined ? vars.pivot.value : null;
+        const low = vars.low !== undefined ? Number(vars.low.value) : 0;
+        const high = vars.high !== undefined ? Number(vars.high.value) : items.length - 1;
+        const iVal = vars.i !== undefined ? Number(vars.i.value) : null;
+        const jVal = vars.j !== undefined ? Number(vars.j.value) : null;
+
+        const cardsHtml = items.map((it, idx) => {
+          const isPivot = idx === high;
+          const isScanning = idx === jVal;
+          const isPartitionBoundary = idx === iVal;
+          const inSubarray = idx >= low && idx <= high;
+
+          let cls = 'ds-card ds-card-normal';
+          let tag = '';
+
+          if (isPivot) {
+            cls = 'ds-card ds-card-left active-compare';
+            tag = '<span style="position:absolute; top:-20px; font-size:0.7rem; font-weight:900; color:var(--accent-amber);">⚡ PIVOT</span>';
+          } else if (isScanning) {
+            cls = 'ds-card ds-card-right active-compare';
+            tag = '<span style="position:absolute; top:-20px; font-size:0.7rem; font-weight:900; color:var(--accent-cyan);">▲ j</span>';
+          } else if (isPartitionBoundary) {
+            tag = '<span style="position:absolute; top:-20px; font-size:0.7rem; font-weight:900; color:var(--accent-rose);">▼ i</span>';
+          } else if (!inSubarray) {
+            cls = 'ds-card ds-card-eliminated';
+          }
+
+          return `
+            <div class="${cls}" style="width: 58px; height: 58px; font-size: 1.22rem; position: relative;">
+              ${tag}
+              <span>${escapeHtml(it.display)}</span>
+            </div>
+          `;
+        }).join('');
+
+        const indicesHtml = items.map((_, idx) => `
+          <div style="width: 58px; text-align: center; font-size: 0.85rem; font-weight: 800; color: var(--text-muted); font-family: var(--font-mono);">
+            [${idx}]
+          </div>
+        `).join('');
+
+        const statusMsg = `
+          <span>Active Partition Subarray: <strong style="color:var(--accent-blue);">[${low}..${high}]</strong> | 
+          Pivot Element: <strong style="color:var(--accent-amber); font-size:1.05rem;">${pivotVal !== null ? pivotVal : '?'}</strong> | 
+          Partition Index i=${iVal !== null ? iVal : '?'}</span>
+        `;
+
+        container.innerHTML = `
+          <div style="display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 24px; background: var(--bg-surface-raised); border-radius: var(--radius-md); border: 1px solid var(--border-color);">
+            <div style="font-size: 0.95rem; font-weight: 800; color: var(--text-main); display:flex; align-items:center; gap:8px;">
+              <span>⚡ Quick Sort Divide &amp; Conquer Partition</span>
+            </div>
+            <div style="padding: 8px 16px; border-radius: 6px; background: var(--bg-surface); border: 1px solid var(--border-color); font-size: 0.88rem;">
+              ${statusMsg}
+            </div>
+            <div style="display: flex; gap: 12px; align-items: center; margin-top: 10px;">
+              ${indicesHtml}
+            </div>
+            <div style="display: flex; gap: 12px; align-items: center;">
+              ${cardsHtml}
+            </div>
+            <div style="display: flex; gap: 10px; margin-top: 12px;">
+              <button class="btn btn-primary" onclick="stepForward()" style="font-size: 0.82rem;">
+                ▶ Step Next Microstep
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderMergeSortVisualizer(snap, items, vars, container) {
+        const leftItems = (vars.left && vars.left.value) ? vars.left.value : [];
+        const rightItems = (vars.right && vars.right.value) ? vars.right.value : [];
+
+        const mainCardsHtml = items.map((it, idx) => `
+          <div class="ds-card ds-card-normal" style="width: 52px; height: 52px; font-size: 1.1rem;">
+            <span>${escapeHtml(it.display)}</span>
+          </div>
+        `).join('');
+
+        const leftCardsHtml = leftItems.map(it => `
+          <div class="ds-card ds-card-sorted" style="width: 46px; height: 46px; font-size: 1rem;">
+            <span>${escapeHtml(it.display)}</span>
+          </div>
+        `).join('');
+
+        const rightCardsHtml = rightItems.map(it => `
+          <div class="ds-card ds-card-sorted" style="width: 46px; height: 46px; font-size: 1rem;">
+            <span>${escapeHtml(it.display)}</span>
+          </div>
+        `).join('');
+
+        container.innerHTML = `
+          <div style="display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 24px; background: var(--bg-surface-raised); border-radius: var(--radius-md); border: 1px solid var(--border-color);">
+            <div style="font-size: 0.95rem; font-weight: 800; color: var(--text-main);">
+              <span>🔄 Merge Sort Subarray Divide &amp; Conquer</span>
+            </div>
+
+            <div style="display: flex; gap: 24px; align-items: center; flex-wrap: wrap; justify-content: center;">
+              <div style="display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px; background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 6px;">
+                <span style="font-size: 0.76rem; font-weight: 800; color: var(--accent-cyan);">LEFT SUBARRAY</span>
+                <div style="display: flex; gap: 8px;">${leftCardsHtml || '<span style="font-size:0.76rem; color:var(--text-dim);">(empty)</span>'}</div>
+              </div>
+
+              <span style="font-size: 1.3rem; color: var(--accent-amber); font-weight: 900;">⇄ MERGE ➔</span>
+
+              <div style="display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px; background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 6px;">
+                <span style="font-size: 0.76rem; font-weight: 800; color: var(--accent-purple);">RIGHT SUBARRAY</span>
+                <div style="display: flex; gap: 8px;">${rightCardsHtml || '<span style="font-size:0.76rem; color:var(--text-dim);">(empty)</span>'}</div>
+              </div>
+            </div>
+
+            <div style="display: flex; flex-direction: column; align-items: center; gap: 6px; margin-top: 6px;">
+              <span style="font-size: 0.8rem; font-weight: 800; color: var(--text-muted);">MAIN TARGET ARRAY (arr)</span>
+              <div style="display: flex; gap: 10px;">${mainCardsHtml}</div>
+            </div>
+
+            <div style="display: flex; gap: 10px; margin-top: 8px;">
+              <button class="btn btn-primary" onclick="stepForward()" style="font-size: 0.82rem;">
+                ▶ Step Next Microstep
+              </button>
+            </div>
+          </div>
+        `;
       }
 
       function renderBubbleSortVisualizer(snap, items, iVal, jVal, nVal, container) {

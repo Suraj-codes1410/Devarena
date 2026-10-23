@@ -120,6 +120,104 @@ for i in range(n):
 
 print("Sorted Array:", arr)`,
 
+      selectionSort: `# CBSE Class 12 CS: Selection Sort Algorithm
+# Repeatedly finds the minimum element and places it at the beginning
+arr = [64, 25, 12, 22, 11]
+n = len(arr)
+
+for i in range(n - 1):
+    min_idx = i
+    for j in range(i + 1, n):
+        if arr[j] < arr[min_idx]:
+            min_idx = j
+    temp = arr[i]
+    arr[i] = arr[min_idx]
+    arr[min_idx] = temp
+
+print("Sorted Array:", arr)`,
+
+      insertionSort: `# CBSE Class 12 CS: Insertion Sort Algorithm
+# Inserts each element into its correct sorted position (like playing cards)
+arr = [12, 11, 13, 5, 6]
+n = len(arr)
+
+for i in range(1, n):
+    key = arr[i]
+    j = i - 1
+    while j >= 0:
+        if arr[j] > key:
+            arr[j + 1] = arr[j]
+            j = j - 1
+        else:
+            break
+    arr[j + 1] = key
+
+print("Sorted Array:", arr)`,
+
+      quickSort: `# CBSE Class 12 CS: Quick Sort Algorithm
+# Divide & Conquer with pivot element partitioning
+def partition(arr, low, high):
+    pivot = arr[high]
+    i = low - 1
+    for j in range(low, high):
+        if arr[j] <= pivot:
+            i = i + 1
+            temp = arr[i]
+            arr[i] = arr[j]
+            arr[j] = temp
+    temp2 = arr[i + 1]
+    arr[i + 1] = arr[high]
+    arr[high] = temp2
+    return i + 1
+
+def quick_sort(arr, low, high):
+    if low < high:
+        pi = partition(arr, low, high)
+        quick_sort(arr, low, pi - 1)
+        quick_sort(arr, pi + 1, high)
+
+arr = [38, 27, 43, 3, 9, 82, 10]
+quick_sort(arr, 0, len(arr) - 1)
+print("Sorted Array:", arr)`,
+
+      mergeSort: `# CBSE Class 12 CS: Merge Sort Algorithm
+# Stable Divide & Conquer algorithm with O(n log n) complexity
+def merge_sort(arr):
+    if len(arr) > 1:
+        mid = len(arr) // 2
+        left = arr[:mid]
+        right = arr[mid:]
+
+        merge_sort(left)
+        merge_sort(right)
+
+        i = 0
+        j = 0
+        k = 0
+
+        while i < len(left) and j < len(right):
+            if left[i] <= right[j]:
+                arr[k] = left[i]
+                i = i + 1
+            else:
+                arr[k] = right[j]
+                j = j + 1
+            k = k + 1
+
+        while i < len(left):
+            arr[k] = left[i]
+            i = i + 1
+            k = k + 1
+
+        while j < len(right):
+            arr[k] = right[j]
+            j = j + 1
+            k = k + 1
+
+arr = [38, 27, 43, 3, 9, 82, 10]
+merge_sort(arr)
+print("Sorted Array:", arr)`,
+
       stackDS: `# CBSE Class 12 CS: Stack Implementation (LIFO)
 # Last In, First Out using Python List
 stack = []

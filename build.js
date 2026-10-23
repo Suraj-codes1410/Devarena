@@ -139,7 +139,7 @@ JS_FILES.forEach(f => {
 console.log('   Running GoldenTestRunner on raw source:');
 window.GoldenTestRunner.runTests();
 
-console.log('   Testing all 15 Presets:');
+console.log('   Testing all presets:');
 const presetKeys = Object.keys(window.PRESETS);
 presetKeys.forEach(pk => {
   const res = window.Interpreter.interpret(window.PRESETS[pk]);
@@ -176,7 +176,7 @@ global.window = obfuscatedMock.win;
 global.document = obfuscatedMock.doc;
 eval(protectedJs);
 window.GoldenTestRunner.runTests();
-console.log('   ✓ 13/13 Golden Tests PASS on Obfuscated Payload.');
+console.log('   ✓ 17/17 Golden Tests PASS on Obfuscated Payload.');
 
 // Create dist directory
 if (!fs.existsSync(DIST_DIR)) {
