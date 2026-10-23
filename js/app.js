@@ -4,6 +4,53 @@
 (function() {
   'use strict';
 
+  function initSecurityGuards() {
+    try {
+      console.log(
+        '%c🔒 DevArena Studio Security Warning\n%cThis application, its AST execution engine, flowchart generator, and curriculum visualizers are protected intellectual property. Unauthorized reproduction, scraping, downloading, or reverse engineering is strictly prohibited.',
+        'color: #ef4444; font-size: 15px; font-weight: 800; font-family: monospace;',
+        'color: #94a3b8; font-size: 12px; font-family: sans-serif;'
+      );
+    } catch (e) {}
+
+    // Prevent casual right-click download on application canvas & blackboard
+    document.addEventListener('contextmenu', (e) => {
+      // Allow context menu only inside the editable code textarea
+      if (e.target && e.target.id === 'code-input') return;
+      e.preventDefault();
+    });
+
+    // Prevent casual save/view-source shortcuts (Ctrl+S, Ctrl+U, Ctrl+P, F12, Ctrl+Shift+I)
+    window.addEventListener('keydown', (e) => {
+      const isCtrlOrMeta = e.ctrlKey || e.metaKey;
+      const key = (e.key || '').toLowerCase();
+
+      // Prevent Ctrl+S / Cmd+S (Save Page / Download)
+      if (isCtrlOrMeta && key === 's') {
+        e.preventDefault();
+        return false;
+      }
+
+      // Prevent Ctrl+U / Cmd+U (View Source)
+      if (isCtrlOrMeta && key === 'u') {
+        e.preventDefault();
+        return false;
+      }
+
+      // Prevent Ctrl+P / Cmd+P (Print to PDF / Save)
+      if (isCtrlOrMeta && key === 'p') {
+        e.preventDefault();
+        return false;
+      }
+
+      // Prevent F12 and Ctrl+Shift+I / Cmd+Option+I (DevTools inspector deterrence)
+      if (e.key === 'F12' || (isCtrlOrMeta && e.shiftKey && (key === 'i' || key === 'j' || key === 'c'))) {
+        e.preventDefault();
+        return false;
+      }
+    });
+  }
+
   function initApp() {
     if (typeof Terminology !== 'undefined') {
       if (Terminology.renderGlossary) Terminology.renderGlossary();
@@ -43,6 +90,9 @@
         btnExpandDryrun.title = isExpanded ? 'Switch back to standard two-column view' : 'Expand blackboard dry-run workspace';
       });
     }
+
+    // Security Guards & Anti-Download Protection
+    initSecurityGuards();
 
     const btnFriendly = document.getElementById('btn-mode-friendly');
     if (btnFriendly) btnFriendly.addEventListener('click', () => Terminology.setMode('friendly'));
