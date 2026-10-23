@@ -85,28 +85,88 @@
 
     <!-- LEFT PANE: CODE EDITOR & PRESETS -->
     <section class="left-pane" aria-label="Python Code Editor">
-      <div class="card">
-        <!-- Preset Chips -->
-        <div class="preset-chip-list" role="toolbar" aria-label="Code Presets">
-          <button class="chip" data-preset="baseTax">Variables &amp; Math</button>
-          <button class="chip" data-preset="starPattern">Star Pattern</button>
-          <button class="chip active" data-preset="nestedLoops">Nested Loops (i, j)</button>
-          <button class="chip" data-preset="ifElse">If / Elif / Else</button>
-          <button class="chip" data-preset="aliasing">List Aliasing (Trap)</button>
-          <button class="chip" data-preset="funcCall">Functions &amp; Scope</button>
-          <button class="chip" data-preset="recursion">Recursion fact(4)</button>
-          <button class="chip" data-preset="whileLoop">While Countdown</button>
-          <button class="chip" data-preset="linearSearch">Linear Search</button>
-          <button class="chip" data-preset="binarySearch">Binary Search</button>
-          <button class="chip" data-preset="bubbleSort">Bubble Sort</button>
-          <button class="chip" data-preset="selectionSort">Selection Sort</button>
-          <button class="chip" data-preset="insertionSort">Insertion Sort</button>
-          <button class="chip" data-preset="quickSort">Quick Sort</button>
-          <button class="chip" data-preset="mergeSort">Merge Sort</button>
-          <button class="chip" data-preset="stackDS">Stack (LIFO)</button>
-          <button class="chip" data-preset="queueDS">Queue (FIFO)</button>
-          <button class="chip" data-preset="graphBFS">Graph BFS</button>
-          <button class="chip" data-preset="graphDFS">Graph DFS</button>
+      <div class="card editor-card">
+
+        <!-- EDITOR TOP HEADER BAR -->
+        <div class="editor-header-bar">
+          <div class="editor-tab-meta">
+            <span class="editor-tab-dot" aria-hidden="true"></span>
+            <span class="editor-filename">main.py</span>
+            <span class="editor-line-badge" id="editor-lines-badge">1 line</span>
+          </div>
+
+          <div class="editor-header-actions">
+            <!-- Preset Dropdown Selector -->
+            <div class="preset-dropdown-container">
+              <label for="preset-select" class="preset-select-label" title="Select Python Preset">📁 Preset:</label>
+              <select id="preset-select" class="preset-dropdown" aria-label="Choose Python Preset">
+                <optgroup label="🐍 Python Core &amp; Loops">
+                  <option value="nestedLoops" selected>Nested Loops (i, j)</option>
+                  <option value="baseTax">Variables &amp; Math</option>
+                  <option value="starPattern">Star Pattern</option>
+                  <option value="ifElse">If / Elif / Else</option>
+                  <option value="aliasing">List Aliasing (Trap)</option>
+                  <option value="funcCall">Functions &amp; Scope</option>
+                  <option value="recursion">Recursion fact(4)</option>
+                  <option value="whileLoop">While Countdown</option>
+                </optgroup>
+                <optgroup label="📊 Searching &amp; Sorting Algorithms">
+                  <option value="linearSearch">Linear Search</option>
+                  <option value="binarySearch">Binary Search</option>
+                  <option value="bubbleSort">Bubble Sort</option>
+                  <option value="selectionSort">Selection Sort</option>
+                  <option value="insertionSort">Insertion Sort</option>
+                  <option value="quickSort">Quick Sort</option>
+                  <option value="mergeSort">Merge Sort</option>
+                </optgroup>
+                <optgroup label="🥞 Linear &amp; Non-Linear Data Structures">
+                  <option value="stackDS">Stack (LIFO)</option>
+                  <option value="queueDS">Queue (FIFO)</option>
+                  <option value="graphBFS">Graph BFS</option>
+                  <option value="graphDFS">Graph DFS</option>
+                </optgroup>
+              </select>
+            </div>
+
+            <!-- Drawer Toggle Button -->
+            <button id="btn-toggle-presets" class="preset-toggle-btn" title="Toggle Preset Chip Shelf" aria-expanded="true">
+              <span id="preset-toggle-icon">▾</span> Chips
+            </button>
+          </div>
+        </div>
+
+        <!-- COLLAPSIBLE PRESET DRAWER -->
+        <div class="preset-shelf" id="preset-shelf">
+          <!-- Category Filter Pills -->
+          <div class="preset-filter-pills" role="tablist" aria-label="Preset Categories">
+            <button class="preset-pill active" data-category="all">All (19)</button>
+            <button class="preset-pill" data-category="core">🐍 Core (8)</button>
+            <button class="preset-pill" data-category="algo">📊 Algorithms (7)</button>
+            <button class="preset-pill" data-category="ds">🥞 Data Structures (4)</button>
+          </div>
+
+          <!-- Preset Chips -->
+          <div class="preset-chip-list" role="toolbar" aria-label="Code Presets">
+            <button class="chip" data-category="core" data-preset="baseTax">Variables &amp; Math</button>
+            <button class="chip" data-category="core" data-preset="starPattern">Star Pattern</button>
+            <button class="chip active" data-category="core" data-preset="nestedLoops">Nested Loops (i, j)</button>
+            <button class="chip" data-category="core" data-preset="ifElse">If / Elif / Else</button>
+            <button class="chip" data-category="core" data-preset="aliasing">List Aliasing (Trap)</button>
+            <button class="chip" data-category="core" data-preset="funcCall">Functions &amp; Scope</button>
+            <button class="chip" data-category="core" data-preset="recursion">Recursion fact(4)</button>
+            <button class="chip" data-category="core" data-preset="whileLoop">While Countdown</button>
+            <button class="chip" data-category="algo" data-preset="linearSearch">Linear Search</button>
+            <button class="chip" data-category="algo" data-preset="binarySearch">Binary Search</button>
+            <button class="chip" data-category="algo" data-preset="bubbleSort">Bubble Sort</button>
+            <button class="chip" data-category="algo" data-preset="selectionSort">Selection Sort</button>
+            <button class="chip" data-category="algo" data-preset="insertionSort">Insertion Sort</button>
+            <button class="chip" data-category="algo" data-preset="quickSort">Quick Sort</button>
+            <button class="chip" data-category="algo" data-preset="mergeSort">Merge Sort</button>
+            <button class="chip" data-category="ds" data-preset="stackDS">Stack (LIFO)</button>
+            <button class="chip" data-category="ds" data-preset="queueDS">Queue (FIFO)</button>
+            <button class="chip" data-category="ds" data-preset="graphBFS">Graph BFS</button>
+            <button class="chip" data-category="ds" data-preset="graphDFS">Graph DFS</button>
+          </div>
         </div>
 
         <!-- Code Editor -->
@@ -125,9 +185,14 @@
           <div class="status-msg" id="status-indicator">
             <span>● Ready</span>
           </div>
-          <button id="btn-run" class="btn btn-primary" title="Execute and record dry run">
-            ▶ Run &amp; Trace
-          </button>
+          <div class="editor-actions-right">
+            <button id="btn-clear-code" class="btn btn-sm btn-ghost" title="Clear Editor">
+              🗑️ Clear
+            </button>
+            <button id="btn-run" class="btn btn-primary" title="Execute and record dry run (Ctrl+Enter)">
+              ▶ Run &amp; Trace <kbd class="btn-run-kbd">Ctrl+↵</kbd>
+            </button>
+          </div>
         </div>
       </div>
     </section>

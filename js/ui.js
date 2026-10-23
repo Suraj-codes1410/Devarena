@@ -66,6 +66,11 @@
         } else {
           editorHighlight.style.display = 'none';
         }
+
+        const lineCountBadge = document.getElementById('editor-lines-badge');
+        if (lineCountBadge) {
+          lineCountBadge.textContent = `${lines.length} line${lines.length === 1 ? '' : 's'}`;
+        }
       }
 
 
@@ -548,6 +553,10 @@
         if (PRESETS[key]) {
           codeInput.value = PRESETS[key];
           document.querySelectorAll('.chip').forEach(c => c.classList.toggle('active', c.getAttribute('data-preset') === key));
+          const presetSelect = document.getElementById('preset-select');
+          if (presetSelect && presetSelect.value !== key) {
+            presetSelect.value = key;
+          }
           if (['linearSearch', 'binarySearch', 'bubbleSort', 'selectionSort', 'insertionSort', 'quickSort', 'mergeSort', 'stackDS', 'queueDS', 'graphBFS', 'graphDFS'].includes(key)) {
             const dsTabBtn = document.getElementById('tab-btn-ds');
             if (dsTabBtn) dsTabBtn.click();
@@ -601,6 +610,56 @@
             });
           });
 
+          // Preset Select Dropdown listener
+          const presetSelect = document.getElementById('preset-select');
+          if (presetSelect) {
+            presetSelect.addEventListener('change', (e) => {
+              loadPreset(e.target.value);
+            });
+          }
+
+          // Category Filter Pills
+          document.querySelectorAll('.preset-pill').forEach(pill => {
+            pill.addEventListener('click', () => {
+              document.querySelectorAll('.preset-pill').forEach(p => p.classList.remove('active'));
+              pill.classList.add('active');
+              const cat = pill.getAttribute('data-category') || 'all';
+              document.querySelectorAll('.chip').forEach(chip => {
+                if (cat === 'all' || chip.getAttribute('data-category') === cat) {
+                  chip.style.display = '';
+                } else {
+                  chip.style.display = 'none';
+                }
+              });
+            });
+          });
+
+          // Preset Shelf Collapse / Expand Toggle
+          const btnTogglePresets = document.getElementById('btn-toggle-presets');
+          const presetShelf = document.getElementById('preset-shelf');
+          const presetToggleIcon = document.getElementById('preset-toggle-icon');
+          if (btnTogglePresets && presetShelf) {
+            btnTogglePresets.addEventListener('click', () => {
+              const isCollapsed = presetShelf.classList.toggle('collapsed');
+              btnTogglePresets.setAttribute('aria-expanded', !isCollapsed);
+              if (presetToggleIcon) {
+                presetToggleIcon.textContent = isCollapsed ? '▸' : '▾';
+              }
+            });
+          }
+
+          // Clear Code Button
+          const btnClearCode = document.getElementById('btn-clear-code');
+          if (btnClearCode) {
+            btnClearCode.addEventListener('click', () => {
+              codeInput.value = '';
+              updateGutter();
+              codeInput.focus();
+              statusIndicator.className = 'status-msg';
+              statusIndicator.innerHTML = '<span>● Ready (Editor cleared)</span>';
+            });
+          }
+
           // Tabs
           const tabs = [
             { btn: 'tab-btn-story', content: 'tab-content-story' },
@@ -647,6 +706,12 @@
 
           // Keyboard Shortcuts
           window.addEventListener('keydown', (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+              e.preventDefault();
+              runCode();
+              return;
+            }
+
             if (['TEXTAREA', 'INPUT', 'SELECT'].includes(document.activeElement.tagName)) {
               if (e.key === 'Tab' && document.activeElement === codeInput) {
                 e.preventDefault();
