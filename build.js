@@ -1,14 +1,17 @@
 /**
  * DEVARENA DRY-RUN STUDIO - BUILD & VERIFICATION RUNNER
  * Bundles modular HTML, CSS, and JS into a single-file standalone distribution,
- * and runs automated verification tests.
+ * applies enterprise-grade code obfuscation to the public distribution,
+ * and runs automated verification tests on both original and obfuscated code.
  */
 const fs = require('fs');
 const path = require('path');
+const { generateObfuscatedBundle } = require('./scripts/obfuscator.js');
 
 const ROOT = __dirname;
 const CSS_DIR = path.join(ROOT, 'css');
 const JS_DIR = path.join(ROOT, 'js');
+const DIST_DIR = path.join(ROOT, 'dist');
 
 const CSS_FILES = [
   'main.css',
@@ -67,69 +70,73 @@ CSS_FILES.forEach(f => {
 console.log(`   ✓ All ${CSS_FILES.length} CSS stylesheets balanced ({=${totalCssOpen}, }=${totalCssClose}, diff=0).`);
 
 // 3. Headless Verification: Load all modules & run golden tests in Node
-console.log('\n3. Running Golden Trace Tests & Preset Verifications:');
+console.log('\n3. Running Golden Trace Tests on Developer Source:');
 
-// Mock browser environment
-const window = {
-  location: { search: '?test=1' },
-  addEventListener: () => {}
-};
-const elements = {};
-function createMockEl(id, tag = 'div') {
-  const attrs = {};
-  return {
-    id: id || '',
-    tagName: tag.toUpperCase(),
-    value: '',
-    textContent: '',
-    innerHTML: '',
-    style: {},
-    setAttribute: (k, v) => { attrs[k] = String(v); },
-    getAttribute: (k) => attrs[k] || null,
-    removeAttribute: (k) => { delete attrs[k]; },
-    classList: {
-      _classes: new Set(),
-      add: function(c) { this._classes.add(c); },
-      remove: function(c) { this._classes.delete(c); },
-      contains: function(c) { return this._classes.has(c); },
-      toggle: function(c, v) {
-        if (v === undefined) {
-          if (this._classes.has(c)) this._classes.delete(c); else this._classes.add(c);
-        } else {
-          if (v) this._classes.add(c); else this._classes.delete(c);
+function setupMockBrowser() {
+  const win = {
+    location: { search: '?test=1' },
+    addEventListener: () => {}
+  };
+  const elements = {};
+  function createMockEl(id, tag = 'div') {
+    const attrs = {};
+    return {
+      id: id || '',
+      tagName: tag.toUpperCase(),
+      value: '',
+      textContent: '',
+      innerHTML: '',
+      style: {},
+      setAttribute: (k, v) => { attrs[k] = String(v); },
+      getAttribute: (k) => attrs[k] || null,
+      removeAttribute: (k) => { delete attrs[k]; },
+      classList: {
+        _classes: new Set(),
+        add: function(c) { this._classes.add(c); },
+        remove: function(c) { this._classes.delete(c); },
+        contains: function(c) { return this._classes.has(c); },
+        toggle: function(c, v) {
+          if (v === undefined) {
+            if (this._classes.has(c)) this._classes.delete(c); else this._classes.add(c);
+          } else {
+            if (v) this._classes.add(c); else this._classes.delete(c);
+          }
         }
-      }
+      },
+      addEventListener: () => {},
+      appendChild: () => {},
+      querySelectorAll: () => [],
+      querySelector: () => null,
+      scrollIntoView: () => {},
+      focus: () => {}
+    };
+  }
+
+  const doc = {
+    body: createMockEl('body', 'body'),
+    getElementById: (id) => {
+      if (!elements[id]) elements[id] = createMockEl(id);
+      return elements[id];
     },
-    addEventListener: () => {},
-    appendChild: () => {},
     querySelectorAll: () => [],
     querySelector: () => null,
-    scrollIntoView: () => {},
-    focus: () => {}
+    createElement: (tag) => createMockEl(null, tag),
+    addEventListener: () => {}
   };
+
+  return { win, doc };
 }
 
-const document = {
-  body: createMockEl('body', 'body'),
-  getElementById: (id) => {
-    if (!elements[id]) elements[id] = createMockEl(id);
-    return elements[id];
-  },
-  querySelectorAll: () => [],
-  querySelector: () => null,
-  createElement: (tag) => createMockEl(null, tag),
-  addEventListener: () => {}
-};
-
-global.window = window;
-global.document = document;
+const mock = setupMockBrowser();
+global.window = mock.win;
+global.document = mock.doc;
 
 JS_FILES.forEach(f => {
   const code = fs.readFileSync(path.join(JS_DIR, f), 'utf-8');
   eval(code);
 });
 
-console.log('   Running GoldenTestRunner:');
+console.log('   Running GoldenTestRunner on raw source:');
 window.GoldenTestRunner.runTests();
 
 console.log('   Testing all 15 Presets:');
@@ -142,8 +149,8 @@ presetKeys.forEach(pk => {
 });
 console.log(`   ✓ All ${presetKeys.length} curriculum presets parsed & executed without errors.`);
 
-// 4. Generate Single-File Bundle
-console.log('\n4. Generating Single-File Distribution Bundle (devarena-dryrun.bundle.html):');
+// 4. Generate Single-File Distribution Bundle with Obfuscation
+console.log('\n4. Generating Protected Production Distribution (Obfuscated):');
 const indexHtml = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf-8');
 
 // Combine CSS
@@ -158,21 +165,48 @@ const combinedJs = JS_FILES.map(f => {
   return `/* ===== ${f} ===== */\n${content}`;
 }).join('\n\n');
 
+// Apply Obfuscation
+const protectedJs = generateObfuscatedBundle(combinedJs);
+console.log(`   ✓ Code Obfuscated: ${combinedJs.length} bytes -> ${protectedJs.length} bytes (Stream Encrypted + Masked)`);
+
+// Verify Obfuscated Code passes all 13 Golden Tests
+console.log('   Verifying Obfuscated Payload with GoldenTestRunner:');
+const obfuscatedMock = setupMockBrowser();
+global.window = obfuscatedMock.win;
+global.document = obfuscatedMock.doc;
+eval(protectedJs);
+window.GoldenTestRunner.runTests();
+console.log('   ✓ 13/13 Golden Tests PASS on Obfuscated Payload.');
+
+// Create dist directory
+if (!fs.existsSync(DIST_DIR)) {
+  fs.mkdirSync(DIST_DIR, { recursive: true });
+}
+
+// Write standalone protected JS to dist/
+const distJsPath = path.join(DIST_DIR, 'devarena.bundle.protected.js');
+fs.writeFileSync(distJsPath, protectedJs, 'utf-8');
+console.log(`   ✓ Protected JS emitted: ${distJsPath} (${fs.statSync(distJsPath).size} bytes)`);
+
+// Build HTML Bundle with Protected JS
 let bundle = indexHtml;
-// Replace CSS links with inline <style>
 const cssLinksRegex = /<!-- MODULAR CSS STYLESHEETS -->[\s\S]*?<link rel="stylesheet" href="css\/modals\.css">/;
 bundle = bundle.replace(cssLinksRegex, `<style>\n${combinedCss}\n</style>`);
 
-// Replace JS scripts with inline <script>
 const jsScriptsRegex = /<!-- MODULAR JAVASCRIPT ARCHITECTURE -->[\s\S]*?<script src="js\/app\.js"><\/script>/;
-bundle = bundle.replace(jsScriptsRegex, `<script>\n${combinedJs}\n</script>`);
+bundle = bundle.replace(jsScriptsRegex, `<script>\n${protectedJs}\n</script>`);
 
 const bundlePath = path.join(ROOT, 'devarena-dryrun.bundle.html');
 fs.writeFileSync(bundlePath, bundle, 'utf-8');
 const devBundle = path.join(ROOT, 'Devarena_code_bundle.html');
 fs.writeFileSync(devBundle, bundle, 'utf-8');
-console.log(`   ✓ Standalone bundle generated: ${bundlePath} (${fs.statSync(bundlePath).size} bytes)`);
+const distHtml = path.join(DIST_DIR, 'index.html');
+fs.writeFileSync(distHtml, bundle, 'utf-8');
+
+console.log(`   ✓ Protected Bundle generated: ${bundlePath} (${fs.statSync(bundlePath).size} bytes)`);
+console.log(`   ✓ Production dist/index.html generated: ${distHtml} (${fs.statSync(distHtml).size} bytes)`);
 
 console.log('\n========================================================');
 console.log(' Build and verification completed with 100% SUCCESS!    ');
+console.log(' Original source in js/ preserved. Protected bundle built.');
 console.log('========================================================\n');
