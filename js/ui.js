@@ -548,7 +548,7 @@
         if (PRESETS[key]) {
           codeInput.value = PRESETS[key];
           document.querySelectorAll('.chip').forEach(c => c.classList.toggle('active', c.getAttribute('data-preset') === key));
-          if (['linearSearch', 'binarySearch', 'bubbleSort', 'stackDS', 'queueDS', 'graphBFS', 'graphDFS'].includes(key)) {
+          if (['linearSearch', 'binarySearch', 'bubbleSort', 'selectionSort', 'insertionSort', 'quickSort', 'mergeSort', 'stackDS', 'queueDS', 'graphBFS', 'graphDFS'].includes(key)) {
             const dsTabBtn = document.getElementById('tab-btn-ds');
             if (dsTabBtn) dsTabBtn.click();
           }

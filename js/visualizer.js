@@ -88,6 +88,8 @@ var DataStructuresVisualizer = (function() {
         // Find best array candidate
         const listEntry = vars.arr || vars.nums || vars.data || Object.values(vars).find(v => v.type === 'list');
         const items = (listEntry && listEntry.value) ? listEntry.value : [];
+        const codeInput = getCodeInput();
+        const codeText = (codeInput && codeInput.value) ? codeInput.value : (snap && (snap.stmt || snap.code) ? (snap.stmt || snap.code) : '');
 
         // Extract pointers
         const low = vars.low !== undefined ? Number(vars.low.value) : null;
@@ -101,12 +103,12 @@ var DataStructuresVisualizer = (function() {
         const found_idx = vars.found_idx !== undefined ? Number(vars.found_idx.value) : null;
 
         // Detect Algorithm Sub-type
-        const isBinarySearch = low !== null && high !== null && !codeText.includes('quick_sort');
-        const isSelectionSort = !isBinarySearch && (codeText.includes('Selection Sort') || codeText.includes('min_idx') || vars.min_idx !== undefined);
-        const isInsertionSort = !isBinarySearch && !isSelectionSort && (codeText.includes('Insertion Sort') || (codeText.includes('key =') && (vars.key !== undefined || jVal !== null)));
-        const isQuickSort = !isBinarySearch && !isSelectionSort && !isInsertionSort && (codeText.includes('Quick Sort') || codeText.includes('quick_sort') || codeText.includes('partition') || vars.pivot !== undefined);
-        const isMergeSort = !isBinarySearch && !isSelectionSort && !isInsertionSort && !isQuickSort && (codeText.includes('Merge Sort') || codeText.includes('merge_sort') || (vars.left !== undefined && vars.right !== undefined));
-        const isBubbleSort = !isBinarySearch && !isSelectionSort && !isInsertionSort && !isQuickSort && !isMergeSort && (codeText.includes('Bubble Sort') || (jVal !== null && (vars.temp !== undefined || (snap.code && snap.code.includes('arr[j]')))));
+        const isBinarySearch = (target !== null || codeText.includes('Binary Search') || codeText.includes('binary_search')) && low !== null && high !== null && vars.pivot === undefined && !codeText.includes('quick_sort');
+        const isQuickSort = !isBinarySearch && (vars.pivot !== undefined || vars.pi !== undefined || codeText.includes('Quick Sort') || codeText.includes('quick_sort') || codeText.includes('partition'));
+        const isMergeSort = !isBinarySearch && !isQuickSort && ((vars.left !== undefined && vars.right !== undefined) || codeText.includes('Merge Sort') || codeText.includes('merge_sort'));
+        const isSelectionSort = !isBinarySearch && !isQuickSort && !isMergeSort && (vars.min_idx !== undefined || codeText.includes('Selection Sort') || codeText.includes('min_idx'));
+        const isInsertionSort = !isBinarySearch && !isQuickSort && !isMergeSort && !isSelectionSort && (vars.key !== undefined || codeText.includes('Insertion Sort') || (codeText.includes('key =') && jVal !== null));
+        const isBubbleSort = !isBinarySearch && !isSelectionSort && !isInsertionSort && !isQuickSort && !isMergeSort && (codeText.includes('Bubble Sort') || (jVal !== null && (vars.temp !== undefined || (snap.stmt && snap.stmt.includes('arr[j]')))));
         const isLinearSearch = !isBinarySearch && !isBubbleSort && !isSelectionSort && !isInsertionSort && !isQuickSort && !isMergeSort && iVal !== null && target !== null;
 
         if (isBinarySearch) {
