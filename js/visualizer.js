@@ -55,9 +55,11 @@ var DataStructuresVisualizer = (function() {
           } else if (vars.queue && vars.queue.type === 'list') {
             effectiveMode = 'queue';
           } else {
-            const hasList = Object.values(vars).some(v => v.type === 'list');
+            const hasList = Object.values(vars).some(v => v && v.type === 'list');
             if (hasList) effectiveMode = 'array';
-            else effectiveMode = 'empty';
+            else if (codeText.includes('quick_sort') || codeText.includes('Quick Sort') || codeText.includes('merge_sort') || codeText.includes('Merge Sort') || codeText.includes('Selection Sort') || codeText.includes('Insertion Sort') || codeText.includes('Bubble Sort') || codeText.includes('Binary Search') || codeText.includes('Linear Search') || codeText.includes('arr =')) {
+              effectiveMode = 'array';
+            } else effectiveMode = 'empty';
           }
         }
 
@@ -85,8 +87,31 @@ var DataStructuresVisualizer = (function() {
       }
 
       function renderArrayDS(snap, vars, container, statusSummary, badge, complexity) {
-        // Find best array candidate
-        const listEntry = vars.arr || vars.nums || vars.data || Object.values(vars).find(v => v.type === 'list');
+        // Find best array candidate across locals, globals, call stack frames, and snapshots
+        let listEntry = vars.arr || vars.nums || vars.data || Object.values(vars).find(v => v && v.type === 'list');
+        if (!listEntry && snap && snap.globals) {
+          listEntry = snap.globals.arr || snap.globals.nums || snap.globals.data || Object.values(snap.globals).find(v => v && v.type === 'list');
+        }
+        if (!listEntry && snap && snap.callStack && snap.callStack.length > 0) {
+          for (let f = snap.callStack.length - 1; f >= 0; f--) {
+            const frame = snap.callStack[f];
+            if (frame.locals && frame.locals.arr && frame.locals.arr.type === 'list') {
+              listEntry = frame.locals.arr;
+              break;
+            }
+          }
+        }
+        if (!listEntry) {
+          const allSnaps = (typeof getSnapshots === 'function' ? getSnapshots() : null) || [];
+          for (let s of allSnaps) {
+            const sVars = Object.assign({}, s.globals || {}, s.vars || {});
+            const cand = sVars.arr || sVars.nums || Object.values(sVars).find(v => v && v.type === 'list');
+            if (cand && cand.value && cand.value.length > 0) {
+              listEntry = cand;
+              break;
+            }
+          }
+        }
         const items = (listEntry && listEntry.value) ? listEntry.value : [];
         const codeInput = getCodeInput();
         const codeText = (codeInput && codeInput.value) ? codeInput.value : (snap && (snap.stmt || snap.code) ? (snap.stmt || snap.code) : '');
@@ -259,7 +284,7 @@ var DataStructuresVisualizer = (function() {
         const statusMsg = `
           <span>Pass <strong>${iVal !== null ? iVal + 1 : 1}</strong> of ${items.length - 1} | 
           Sorted Prefix: <strong style="color:var(--accent-green);">arr[0..${iVal !== null ? Math.max(0, iVal - 1) : 0}]</strong> | 
-          Current Min: <strong style="color:var(--accent-amber);">${minIdx !== null && items[minIdx] ? items[minIdx].display : '?'} (index ${minIdx})</strong></span>
+          Current Min: <strong style="color:var(--accent-amber);">${minIdx !== null && items[minIdx] ? items[minIdx].display : '?'} (${minIdx !== null ? 'index ' + minIdx : 'initial'})</strong></span>
         `;
 
         container.innerHTML = `

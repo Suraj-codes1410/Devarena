@@ -156,6 +156,8 @@ print("Sorted Array:", arr)`,
 
       quickSort: `# CBSE Class 12 CS: Quick Sort Algorithm
 # Divide & Conquer with pivot element partitioning
+arr = [38, 27, 43, 3, 9, 82, 10]
+
 def partition(arr, low, high):
     pivot = arr[high]
     i = low - 1
@@ -176,12 +178,13 @@ def quick_sort(arr, low, high):
         quick_sort(arr, low, pi - 1)
         quick_sort(arr, pi + 1, high)
 
-arr = [38, 27, 43, 3, 9, 82, 10]
 quick_sort(arr, 0, len(arr) - 1)
 print("Sorted Array:", arr)`,
 
       mergeSort: `# CBSE Class 12 CS: Merge Sort Algorithm
 # Stable Divide & Conquer algorithm with O(n log n) complexity
+arr = [38, 27, 43, 3, 9, 82, 10]
+
 def merge_sort(arr):
     if len(arr) > 1:
         mid = len(arr) // 2
@@ -214,7 +217,6 @@ def merge_sort(arr):
             j = j + 1
             k = k + 1
 
-arr = [38, 27, 43, 3, 9, 82, 10]
 merge_sort(arr)
 print("Sorted Array:", arr)`,
 

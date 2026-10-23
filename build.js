@@ -193,7 +193,7 @@ let bundle = indexHtml;
 const cssLinksRegex = /<!-- MODULAR CSS STYLESHEETS -->[\s\S]*?<link rel="stylesheet" href="css\/modals\.css">/;
 bundle = bundle.replace(cssLinksRegex, `<style>\n${combinedCss}\n</style>`);
 
-const jsScriptsRegex = /<!-- MODULAR JAVASCRIPT ARCHITECTURE -->[\s\S]*?<script src="js\/app\.js"><\/script>/;
+const jsScriptsRegex = /<!-- MODULAR JAVASCRIPT ARCHITECTURE -->[\s\S]*?<script src="js\/app\.js(?:\?[^"]*)?"><\/script>/;
 bundle = bundle.replace(jsScriptsRegex, `<script>\n${protectedJs}\n</script>`);
 
 const bundlePath = path.join(ROOT, 'devarena-dryrun.bundle.html');
