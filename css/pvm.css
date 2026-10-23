@@ -248,7 +248,10 @@
     .table-responsive {
       overflow-x: auto;
       overflow-y: auto;
-      max-height: 400px;
+      min-height: 220px;
+      height: 320px;
+      max-height: 80vh;
+      resize: vertical;
       border: 1px solid var(--border-color);
       border-radius: var(--radius-md);
       margin-top: 10px;
@@ -257,7 +260,7 @@
     .trace-table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.82rem;
+      font-size: 0.88rem;
       text-align: left;
     }
 
@@ -271,6 +274,7 @@
       z-index: 2;
       border-bottom: 1px solid var(--border-color);
       white-space: nowrap;
+      font-size: 0.82rem;
     }
 
     .trace-table td {
@@ -279,6 +283,7 @@
       color: var(--text-main);
       font-family: var(--font-mono);
       white-space: nowrap;
+      font-size: 0.90rem;
     }
 
     .trace-table tr:hover td {

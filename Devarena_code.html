@@ -121,14 +121,6 @@
           </button>
         </div>
       </div>
-
-      <!-- Quick Syntax Reference -->
-      <div class="card" style="font-size: 0.8rem; color: var(--text-muted); line-height: 1.6;">
-        <strong style="color: var(--text-main);">💡 Supported CBSE Subset:</strong>
-        <code>int</code>, <code>float</code>, <code>str</code> (including f-strings <code>f"{var}"</code>), <code>bool</code>, <code>list</code>,
-        <code>+ - * / // % **</code>, <code>if/elif/else</code>, <code>while</code>, <code>for..in range()</code>,
-        <code>def</code>, <code>return</code>, <code>print()</code>, <code>input()</code>, <code>.append()</code>.
-      </div>
     </section>
 
     <!-- RIGHT PANE: STORY, VISUAL AST, UNDER THE HOOD, CONCEPTS -->
@@ -181,6 +173,11 @@
                 <option value="350">2.5x Fast</option>
               </select>
             </div>
+
+            <!-- Expand Dry Run View Button -->
+            <button id="btn-expand-dryrun" class="btn btn-sm btn-ghost" title="Toggle Expanded / Wide Blackboard View">
+              ⛶ Expand View
+            </button>
           </div>
           <div class="player-keyboard-hint">
             <span><kbd class="btn-kbd">Space</kbd> Play / Pause</span>
@@ -305,6 +302,7 @@
               <button class="btn btn-sm btn-ghost" id="flowchart-btn-zoomout" title="Zoom Out">🔍 -</button>
               <button class="btn btn-sm btn-ghost" id="flowchart-btn-reset" title="Reset 100%">⟲ 100%</button>
               <button class="btn btn-sm btn-ghost" id="flowchart-btn-active" title="Focus Current Step">🎯 Current Step</button>
+              <button class="btn btn-sm btn-secondary" id="flowchart-btn-expand" title="Expand / Collapse Flowchart Canvas">⛶ Expand Canvas</button>
               <span style="font-size: 0.76rem; color: var(--text-muted); margin-left: 6px;">Click block to view line</span>
             </div>
           </div>
@@ -470,10 +468,30 @@
       <!-- TAB 4: CBSE CONCEPT MASTER BRIDGE -->
       <div id="tab-content-bridge" class="tab-content" style="display: none; flex-direction: column; gap: 14px;">
         <div class="card" style="background: linear-gradient(135deg, rgba(56, 189, 248, 0.08), rgba(99, 102, 241, 0.05));">
-          <h2 style="font-size: 1.15rem; font-weight: 800; margin-bottom: 6px;">🎓 CBSE Class 11 &amp; 12 Concept Master Bridge</h2>
-          <p style="font-size: 0.84rem; color: var(--text-muted); line-height: 1.5;">
-            Mastering both the intuitive mental model and the exact technical terms required on your CBSE Board Examination papers (CS 083 / IP 065).
-          </p>
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 10px; margin-bottom: 12px;">
+            <div>
+              <h2 style="font-size: 1.2rem; font-weight: 800; margin-bottom: 6px; color: var(--text-main);">
+                🎓 CBSE Class 11 &amp; 12 Concept Master Bridge
+              </h2>
+              <p style="font-size: 0.88rem; color: var(--text-muted); line-height: 1.5; max-width: 780px;">
+                Official CBSE Computer Science (083) &amp; Informatics Practices (065) Handbook Reference.
+                Each topic contains its exact board exam marking criteria, intuitive mental model, and authentic 2–3 mark board exam questions with model answers.
+              </p>
+            </div>
+            <div class="concept-search-wrap">
+              <input type="text" id="concept-search-input" placeholder="🔍 Search CBSE topics..." class="concept-search-input" aria-label="Search CBSE topics">
+            </div>
+          </div>
+
+          <!-- Unit Categories Filter Bar -->
+          <div class="concept-filter-bar">
+            <button class="concept-filter-btn active" data-cat="all">All Topics (16)</button>
+            <button class="concept-filter-btn" data-cat="core">🐍 Python Core &amp; Scope</button>
+            <button class="concept-filter-btn" data-cat="ds">🥞 Stacks &amp; Queues</button>
+            <button class="concept-filter-btn" data-cat="algo">📊 Search &amp; Sort Algorithms</button>
+            <button class="concept-filter-btn" data-cat="system">⚙️ PVM &amp; Virtual Machine</button>
+            <button class="concept-filter-btn" data-cat="method">🗺️ Flowcharts &amp; Tracing</button>
+          </div>
         </div>
 
         <div class="glossary-grid" id="glossary-container">

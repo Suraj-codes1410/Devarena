@@ -5,8 +5,9 @@
   'use strict';
 
   function initApp() {
-    if (typeof Terminology !== 'undefined' && Terminology.renderGlossary) {
-      Terminology.renderGlossary();
+    if (typeof Terminology !== 'undefined') {
+      if (Terminology.renderGlossary) Terminology.renderGlossary();
+      if (Terminology.initFilters) Terminology.initFilters();
     }
     if (typeof UI !== 'undefined' && UI.init) {
       UI.init();
@@ -16,6 +17,31 @@
     }
     if (typeof LabRecordExporter !== 'undefined' && LabRecordExporter.init) {
       LabRecordExporter.init();
+    }
+
+    // Expand / Collapse Flowchart Canvas
+    const btnExpandFlowchart = document.getElementById('flowchart-btn-expand');
+    const flowchartCanvas = document.getElementById('visual-ast-tree');
+    if (btnExpandFlowchart && flowchartCanvas) {
+      btnExpandFlowchart.addEventListener('click', () => {
+        const isExpanded = flowchartCanvas.classList.toggle('canvas-expanded');
+        btnExpandFlowchart.textContent = isExpanded ? '⛶ Contract Canvas' : '⛶ Expand Canvas';
+        btnExpandFlowchart.title = isExpanded ? 'Contract to standard height' : 'Expand to full screen height';
+        if (typeof FlowchartEngine !== 'undefined' && FlowchartEngine.centerActiveFlowNode) {
+          FlowchartEngine.centerActiveFlowNode();
+        }
+      });
+    }
+
+    // Expand / Collapse Dry Run Layout
+    const btnExpandDryrun = document.getElementById('btn-expand-dryrun');
+    const appMain = document.querySelector('.app-main');
+    if (btnExpandDryrun && appMain) {
+      btnExpandDryrun.addEventListener('click', () => {
+        const isExpanded = appMain.classList.toggle('dryrun-expanded');
+        btnExpandDryrun.textContent = isExpanded ? '⛶ Standard View' : '⛶ Expand View';
+        btnExpandDryrun.title = isExpanded ? 'Switch back to standard two-column view' : 'Expand blackboard dry-run workspace';
+      });
     }
 
     const btnFriendly = document.getElementById('btn-mode-friendly');
