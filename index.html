@@ -21,9 +21,18 @@
   <!-- TOP HEADER -->
   <header>
     <div class="brand-group">
-      <div class="brand-icon-box">⚡</div>
+      <div class="brand-icon-box" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="16 18 22 12 16 6"></polyline>
+          <polyline points="8 6 2 12 8 18"></polyline>
+          <line x1="12" y1="2" x2="12" y2="22" stroke-dasharray="2 2" stroke-width="1.5" opacity="0.6"></line>
+        </svg>
+      </div>
       <div>
-        <h1 class="brand-title">DevArena Dry-Run Studio</h1>
+        <div class="brand-title-row">
+          <h1 class="brand-title">DevArena</h1>
+          <span class="brand-badge">STUDIO</span>
+        </div>
         <div class="brand-subtitle">CBSE Class 11 &amp; 12 CS (083) / IP (065) Interactive Execution Visualizer</div>
       </div>
     </div>
@@ -35,7 +44,7 @@
           🌱 Friendly
         </button>
         <button id="btn-mode-exam" class="toggle-btn" title="Official CBSE Board Exam technical terms">
-          🎓 Board Exam
+          🎓 Exam Terms
         </button>
       </div>
 
@@ -46,7 +55,7 @@
 
       <!-- Predictor Challenge -->
       <button id="btn-open-challenge" class="btn btn-special" title="Predict Output Quiz">
-        🎯 Exam Predictor Challenge
+        🎯 Exam Predictor
       </button>
 
       <!-- CBSE Practical Lab Record -->
@@ -61,7 +70,7 @@
 
       <!-- Help & Guide -->
       <button id="btn-open-help" class="btn" title="Supported Features &amp; Guide">
-        ❓ Help
+        ❓ Guide
       </button>
     </div>
   </header>
@@ -74,21 +83,21 @@
       <div class="card">
         <!-- Preset Chips -->
         <div class="preset-chip-list" role="toolbar" aria-label="Code Presets">
-          <button class="chip" data-preset="baseTax">⚡ Variables &amp; Math</button>
-          <button class="chip" data-preset="starPattern">⭐ Star Pattern</button>
-          <button class="chip active" data-preset="nestedLoops">🔁 Nested Loops (i &amp; j)</button>
-          <button class="chip" data-preset="ifElse">🔀 If / Elif / Else</button>
-          <button class="chip" data-preset="aliasing">📦 List Aliasing (CBSE Trap)</button>
-          <button class="chip" data-preset="funcCall">🧩 Functions &amp; Scope</button>
-          <button class="chip" data-preset="recursion">🌀 Recursion fact(4)</button>
-          <button class="chip" data-preset="whileLoop">⏱️ While Countdown</button>
-          <button class="chip" data-preset="linearSearch">🔍 Linear Search</button>
-          <button class="chip" data-preset="binarySearch">⚡ Binary Search</button>
-          <button class="chip" data-preset="bubbleSort">🫧 Bubble Sort</button>
-          <button class="chip" data-preset="stackDS">🥞 Stack (LIFO)</button>
-          <button class="chip" data-preset="queueDS">🚊 Queue (FIFO)</button>
-          <button class="chip" data-preset="graphBFS">🕸️ Graph BFS</button>
-          <button class="chip" data-preset="graphDFS">🌲 Graph DFS</button>
+          <button class="chip" data-preset="baseTax">Variables &amp; Math</button>
+          <button class="chip" data-preset="starPattern">Star Pattern</button>
+          <button class="chip active" data-preset="nestedLoops">Nested Loops (i, j)</button>
+          <button class="chip" data-preset="ifElse">If / Elif / Else</button>
+          <button class="chip" data-preset="aliasing">List Aliasing (Trap)</button>
+          <button class="chip" data-preset="funcCall">Functions &amp; Scope</button>
+          <button class="chip" data-preset="recursion">Recursion fact(4)</button>
+          <button class="chip" data-preset="whileLoop">While Countdown</button>
+          <button class="chip" data-preset="linearSearch">Linear Search</button>
+          <button class="chip" data-preset="binarySearch">Binary Search</button>
+          <button class="chip" data-preset="bubbleSort">Bubble Sort</button>
+          <button class="chip" data-preset="stackDS">Stack (LIFO)</button>
+          <button class="chip" data-preset="queueDS">Queue (FIFO)</button>
+          <button class="chip" data-preset="graphBFS">Graph BFS</button>
+          <button class="chip" data-preset="graphDFS">Graph DFS</button>
         </div>
 
         <!-- Code Editor -->
@@ -167,11 +176,16 @@
             <div style="display: flex; align-items: center; gap: 6px;">
               <label for="speed-select" style="font-size: 0.74rem; color: var(--text-muted); font-weight: 700;">SPEED:</label>
               <select id="speed-select" class="speed-select" aria-label="Execution Speed">
-                <option value="1500">Slow (1.5s)</option>
-                <option value="800" selected>Normal (0.8s)</option>
-                <option value="350">Fast (0.35s)</option>
+                <option value="1500">0.5x Slow</option>
+                <option value="800" selected>1.0x Normal</option>
+                <option value="350">2.5x Fast</option>
               </select>
             </div>
+          </div>
+          <div class="player-keyboard-hint">
+            <span><kbd class="btn-kbd">Space</kbd> Play / Pause</span>
+            <span><kbd class="btn-kbd">←</kbd> Step Back</span>
+            <span><kbd class="btn-kbd">→</kbd> Step Forward</span>
           </div>
         </div>
 
@@ -222,7 +236,12 @@
         <!-- Output Screen -->
         <div class="console-card">
           <div class="console-header">
-            <span>📺 Program Output Screen (stdout)</span>
+            <div class="terminal-dots">
+              <span class="dot dot-red"></span>
+              <span class="dot dot-yellow"></span>
+              <span class="dot dot-green"></span>
+              <span class="terminal-title">PROGRAM OUTPUT (STDOUT)</span>
+            </div>
             <span id="output-lines-count">0 lines</span>
           </div>
           <div id="console-output">

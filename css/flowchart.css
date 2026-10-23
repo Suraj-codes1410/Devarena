@@ -1,156 +1,94 @@
 /* ==========================================================================
-       LIVE CODE FLOWCHART (ISO 5807 & CBSE INDUSTRY STANDARD)
-       ========================================================================== */
-    .flowchart-legend {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 14px;
-      padding: 10px 14px;
-      background: var(--bg-surface-raised);
-      border-radius: var(--radius-md);
-      border: 1px solid var(--border-color);
-      font-size: 0.78rem;
-      margin-bottom: 12px;
-      align-items: center;
-    }
-    .legend-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      color: var(--text-main);
-      font-weight: 500;
-    }
-    .legend-shape {
-      display: inline-block;
-      width: 16px;
-      height: 14px;
-      border-width: 1.8px;
-      border-style: solid;
-      box-sizing: border-box;
-    }
-    .shape-oval {
-      border-radius: 9999px;
-      background: #fbfbfe;
-      border-color: #6366f1;
-    }
-    .shape-parallelogram {
-      transform: skewX(-16deg);
-      border-radius: 2px;
-      background: #f0fdf4;
-      border-color: #10b981;
-    }
-    .shape-rect {
-      border-radius: 3px;
-      background: #f0fdf4;
-      border-color: #10b981;
-    }
-    .shape-diamond {
-      transform: rotate(45deg);
-      border-radius: 1px;
-      width: 12px;
-      height: 12px;
-      background: #f5f3ff;
-      border-color: #6366f1;
-    }
-    .shape-subroutine {
-      border-radius: 2px;
-      background: #f0f9ff;
-      border-color: #0284c7;
-      position: relative;
-    }
-    .shape-subroutine::before {
-      content: '';
-      position: absolute;
-      top: 0; bottom: 0; left: 2px;
-      width: 1.5px;
-      background: #0284c7;
-    }
-    .shape-subroutine::after {
-      content: '';
-      position: absolute;
-      top: 0; bottom: 0; right: 2px;
-      width: 1.5px;
-      background: #0284c7;
-    }
+   LIVE CODE FLOWCHART ENGINE (ISO 5807 / CBSE INDUSTRY STANDARD VECTOR SVG)
+   ========================================================================== */
 
-    .flowchart-controls {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .flowchart-controls .btn {
-      padding: 3px 8px;
-      font-size: 0.74rem;
-      border-radius: var(--radius-sm);
-    }
+.flowchart-controls {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
 
-    .flowchart-canvas {
-      display: flex;
-      justify-content: center;
-      align-items: flex-start;
-      padding: 24px 16px;
-      overflow: auto;
-      max-height: 600px;
-      background: #ffffff;
-      border-radius: var(--radius-md);
-      border: 1px solid var(--border-color);
-      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.05);
-      position: relative;
-    }
+.flowchart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 6px 10px;
+  background: var(--bg-code);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  margin-bottom: 8px;
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}
 
-    .flowchart-svg {
-      display: block;
-      margin: 0 auto;
-      overflow: visible;
-      transform-origin: top center;
-      transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-    }
+.legend-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
 
-    /* Node Groups & Shapes */
-    .flow-node-group {
-      cursor: pointer;
-      transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), filter 0.2s ease;
-    }
-    .flow-node-group:hover {
-      filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.16));
-    }
-    .flow-node-group:hover .flow-shape-pill,
-    .flow-node-group:hover .flow-shape-rect,
-    .flow-node-group:hover .flow-shape-parallelogram,
-    .flow-node-group:hover .flow-shape-diamond,
-    .flow-node-group:hover .flow-shape-subroutine {
-      stroke-width: 3px;
-    }
+.legend-shape {
+  display: inline-block;
+  width: 12px;
+  height: 10px;
+  border: 1.5px solid var(--accent-blue);
+  border-radius: 2px;
+}
 
-    /* Active Step Golden Glow */
-    .flow-node-group.flow-active .flow-shape-pill,
-    .flow-node-group.flow-active .flow-shape-rect,
-    .flow-node-group.flow-active .flow-shape-parallelogram,
-    .flow-node-group.flow-active .flow-shape-diamond,
-    .flow-node-group.flow-active .flow-shape-subroutine {
-      stroke: #f59e0b !important;
-      stroke-width: 3.8px !important;
-      filter: url(#flow-glow-active) !important;
-    }
+.shape-oval { border-radius: 6px; border-color: var(--accent-green); }
+.shape-parallelogram { transform: skewX(-15deg); border-color: var(--accent-cyan); }
+.shape-rect { border-color: var(--accent-blue); }
+.shape-diamond { transform: rotate(45deg); width: 8px; height: 8px; border-color: var(--accent-amber); }
+.shape-subroutine { border-color: var(--accent-purple); }
 
-    .flow-active-badge rect {
-      animation: pulseGlow 1.8s ease-in-out infinite alternate;
-    }
+.flowchart-canvas {
+  width: 100%;
+  height: 520px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background-color: var(--bg-code);
+  background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+  background-size: 16px 16px;
+  overflow: auto;
+  position: relative;
+}
 
-    @keyframes pulseGlow {
-      from { filter: drop-shadow(0 0 3px rgba(245, 158, 11, 0.6)); }
-      to { filter: drop-shadow(0 0 10px rgba(245, 158, 11, 0.95)); }
-    }
+body.light-theme .flowchart-canvas {
+  background-image: radial-gradient(rgba(0, 0, 0, 0.08) 1px, transparent 1px);
+}
 
-    /* Edge Connectors */
-    .flow-edge {
-      transition: stroke-width 0.2s ease, stroke 0.2s ease;
-    }
-    .flow-edge-loop {
-      stroke-dasharray: 6, 4;
-      animation: dashFlow 1.6s linear infinite;
-    }
-    @keyframes dashFlow {
-      from { stroke-dashoffset: 20; }
-      to { stroke-dashoffset: 0; }
-    }
+.flowchart-svg {
+  display: block;
+  min-width: 100%;
+  min-height: 100%;
+}
+
+.flow-node-group {
+  cursor: pointer;
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.flow-node-group:hover {
+  filter: brightness(1.15);
+}
+
+.flow-node-group.flow-active rect,
+.flow-node-group.flow-active path,
+.flow-node-group.flow-active polygon {
+  stroke: var(--accent-green) !important;
+  stroke-width: 2.5px !important;
+  filter: drop-shadow(0 0 6px rgba(16, 185, 129, 0.5));
+}
+
+.flow-edge {
+  fill: none;
+  stroke: var(--border-strong);
+  stroke-width: 1.5px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.flow-edge.flow-edge-active {
+  stroke: var(--accent-green);
+  stroke-width: 2px;
+}
