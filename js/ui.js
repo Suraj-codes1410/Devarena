@@ -101,6 +101,7 @@
         renderVirtualMachine(snap);
         if (window.renderVisualFlowchart) window.renderVisualFlowchart(currentAST, snap.line, snap);
         if (window.renderDataStructures) window.renderDataStructures(snap, snap.line);
+        if (window.updateCodePeek) window.updateCodePeek(snap.line);
         updateGutter();
 
         btnBack.disabled = currentIndex === 0;
@@ -234,6 +235,11 @@
         }
 
         traceTableBody.innerHTML = html;
+
+        const stepBadge = document.getElementById('trace-active-step-badge');
+        if (stepBadge && snapshots && snapshots.length > 0) {
+          stepBadge.textContent = `Step ${curIdx + 1} of ${snapshots.length}`;
+        }
 
         traceTableBody.querySelectorAll('tr').forEach(tr => {
           tr.addEventListener('click', () => {
@@ -666,20 +672,107 @@
             { btn: 'tab-btn-ds', content: 'tab-content-ds' },
             { btn: 'tab-btn-ast', content: 'tab-content-ast' },
             { btn: 'tab-btn-hood', content: 'tab-content-hood' },
-            { btn: 'tab-btn-bridge', content: 'tab-content-bridge' }
+            { btn: 'tab-btn-pyq', content: 'tab-content-pyq' },
+            { btn: 'tab-btn-interview', content: 'tab-content-interview' },
+            { btn: 'tab-btn-case', content: 'tab-content-case' }
           ];
 
           tabs.forEach(t => {
             const btn = document.getElementById(t.btn);
+            const content = document.getElementById(t.content);
+            if (!btn || !content) return;
             btn.addEventListener('click', () => {
+              if (t.btn !== 'tab-btn-story' && window.toggleDryrunFullView) {
+                window.toggleDryrunFullView(false);
+              }
               tabs.forEach(o => {
-                document.getElementById(o.btn).classList.remove('active');
-                document.getElementById(o.content).style.display = 'none';
+                const b = document.getElementById(o.btn);
+                const c = document.getElementById(o.content);
+                if (b) b.classList.remove('active');
+                if (c) c.style.display = 'none';
               });
               btn.classList.add('active');
-              document.getElementById(t.content).style.display = 'flex';
+              content.style.display = 'flex';
             });
           });
+
+          // Code Peek Generator for Full View
+          window.updateCodePeek = function(activeLine) {
+            const peekContent = document.getElementById('dryrun-code-peek-content');
+            if (!peekContent) return;
+
+            let code = '';
+            const codeEl = document.getElementById('code-editor');
+            if (window.monacoEditorInstance && typeof window.monacoEditorInstance.getValue === 'function') {
+              code = window.monacoEditorInstance.getValue();
+            } else if (codeEl) {
+              code = codeEl.value || '';
+            }
+
+            if (!code || !code.trim()) {
+              peekContent.innerHTML = '<div style="color:var(--text-muted);font-style:italic;padding:8px;">No code in editor. Enter or load Python code and press Run &amp; Trace.</div>';
+              return;
+            }
+
+            const lines = code.split('\n');
+            const snap = (snapshots && snapshots[currentIndex]) ? snapshots[currentIndex] : null;
+            const currLine = typeof activeLine === 'number' ? activeLine : (snap ? snap.line : 1);
+
+            function escapeHtml(str) {
+              return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+            }
+
+            peekContent.innerHTML = lines.map((line, idx) => {
+              const lineNum = idx + 1;
+              const isAct = lineNum === currLine;
+              return `
+                <div class="code-peek-line ${isAct ? 'active' : ''}" data-line="${lineNum}">
+                  <span class="code-peek-num">${lineNum}</span>
+                  <span class="code-peek-code">${escapeHtml(line || ' ')}</span>
+                  ${isAct ? '<span class="code-peek-arrow">◀ EXECUTING</span>' : ''}
+                </div>
+              `;
+            }).join('');
+
+            const activeLineEl = peekContent.querySelector('.code-peek-line.active');
+            if (activeLineEl) {
+              activeLineEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+            }
+          };
+
+          // Initialize CBSE PYQs Viewer
+          if (window.PyqViewer && window.PyqViewer.init) {
+            window.PyqViewer.init();
+          }
+
+          // Wire Stream Switcher (CS vs IP)
+          const btnStreamCs = document.getElementById('btn-stream-cs');
+          const btnStreamIp = document.getElementById('btn-stream-ip');
+          if (btnStreamCs && btnStreamIp) {
+            btnStreamCs.addEventListener('click', () => {
+              btnStreamCs.classList.add('active');
+              btnStreamIp.classList.remove('active');
+              if (window.PyqViewer) window.PyqViewer.setSubject('cs');
+            });
+            btnStreamIp.addEventListener('click', () => {
+              btnStreamIp.classList.add('active');
+              btnStreamCs.classList.remove('active');
+              if (window.PyqViewer) window.PyqViewer.setSubject('ip');
+            });
+          }
+
+          // Initialize Technical Interview Tab
+          if (window.InterviewViewer && window.InterviewViewer.init) {
+            window.InterviewViewer.init();
+          }
+
+          // Initialize Case Studies Tab
+          if (window.CaseViewer && window.CaseViewer.init) {
+            window.CaseViewer.init();
+          }
 
           // Sub-mode buttons for Data Structures
           document.querySelectorAll('.ds-submode-btn').forEach(btn => {
@@ -699,9 +792,16 @@
           const gotoConceptsBtn = document.getElementById('ds-goto-concepts-btn');
           if (gotoConceptsBtn) {
             gotoConceptsBtn.addEventListener('click', () => {
-              const bridgeBtn = document.getElementById('tab-btn-bridge');
-              if (bridgeBtn) bridgeBtn.click();
+              const pyqBtn = document.getElementById('tab-btn-pyq');
+              if (pyqBtn) pyqBtn.click();
             });
+          }
+
+          // Concepts Modal wiring
+          const modalConcepts = document.getElementById('modal-concepts');
+          const btnCloseConcepts = document.getElementById('btn-close-concepts');
+          if (btnCloseConcepts && modalConcepts) {
+            btnCloseConcepts.addEventListener('click', () => modalConcepts.classList.remove('show'));
           }
 
           // Keyboard Shortcuts

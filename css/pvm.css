@@ -235,7 +235,7 @@
       color: var(--text-main);
     }
 
-    /* BOTTOM TRACE TABLE */
+    /* CBSE BLACKBOARD TRACE TABLE */
     .trace-card {
       background: var(--bg-surface);
       border: 1px solid var(--border-color);
@@ -243,18 +243,228 @@
       padding: 16px;
       margin-top: 16px;
       box-shadow: var(--shadow-sm);
+      transition: all 0.25s ease;
+    }
+
+    .trace-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .trace-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-expand-trace {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-surface-raised);
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+      font-size: 0.76rem;
+      font-weight: 700;
+      border-radius: var(--radius-sm);
+      padding: 5px 12px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-expand-trace:hover {
+      color: var(--text-main);
+      border-color: var(--border-strong);
+    }
+
+    .btn-expand-trace.active {
+      background: var(--accent-blue-subtle);
+      border-color: var(--accent-blue);
+      color: var(--accent-blue);
+      box-shadow: 0 0 0 1px var(--accent-blue);
+    }
+
+    /* Fullscreen / Full View Mode for Trace Table (Fully opened on the screen) */
+    .trace-card.trace-fullscreen {
+      position: fixed !important;
+      top: 0 !important;
+      left: 0 !important;
+      right: 0 !important;
+      bottom: 0 !important;
+      width: 100vw !important;
+      height: 100vh !important;
+      max-width: 100vw !important;
+      max-height: 100vh !important;
+      z-index: 999999 !important;
+      margin: 0 !important;
+      border: none !important;
+      border-radius: 0 !important;
+      padding: 0 !important;
+      background: var(--bg-page) !important;
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 0 !important;
+      overflow: hidden !important;
+    }
+
+    .trace-card.trace-fullscreen .trace-card-header {
+      height: 54px;
+      min-height: 54px;
+      padding: 0 20px;
+      margin: 0;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+      z-index: 20;
+    }
+
+    .trace-card.trace-fullscreen .table-responsive {
+      flex: 1;
+      width: 100vw !important;
+      height: calc(100vh - 54px) !important;
+      max-height: none !important;
+      min-height: 0 !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      border: none !important;
+      border-radius: 0 !important;
+      background: var(--bg-page) !important;
+      overflow-x: auto !important;
+      overflow-y: auto !important;
+      scrollbar-width: thin;
+    }
+
+    .trace-card.trace-fullscreen .trace-table {
+      width: 100%;
+      min-width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 0.92rem;
+    }
+
+    .trace-card.trace-fullscreen .trace-table th {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--bg-surface-raised);
+      border-bottom: 2px solid var(--accent-blue);
+      padding: 12px 18px;
+      font-size: 0.82rem;
+      letter-spacing: 0.05em;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+    }
+
+    .trace-card.trace-fullscreen .trace-table td {
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--border-color);
+      font-size: 0.94rem;
+      line-height: 1.5;
+    }
+
+    .trace-card.trace-fullscreen .trace-table tr:nth-child(even) td {
+      background: rgba(255, 255, 255, 0.015);
+    }
+
+    .trace-card.trace-fullscreen .trace-table tr.active-row td {
+      background: rgba(59, 130, 246, 0.18) !important;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .trace-card.trace-fullscreen .trace-table tr.active-row td:first-child {
+      border-left: 4px solid var(--accent-blue);
     }
 
     .table-responsive {
       overflow-x: auto;
       overflow-y: auto;
-      min-height: 220px;
-      height: 320px;
+      min-height: 200px;
+      height: 280px;
       max-height: 80vh;
       resize: vertical;
       border: 1px solid var(--border-color);
       border-radius: var(--radius-md);
       margin-top: 10px;
+      background: var(--bg-page);
+    }
+
+    /* Full View Blackboard Trace Table (Front & Center on screen, fully opened, no sliding) */
+    .app-main.dryrun-fullview .trace-card {
+      flex: 1 1 52% !important;
+      min-height: 0 !important;
+      max-height: 54% !important;
+      display: flex !important;
+      flex-direction: column !important;
+      margin: 0 !important;
+      padding: 8px 14px !important;
+      background: linear-gradient(135deg, rgba(15, 20, 32, 0.98), rgba(21, 28, 44, 0.95)) !important;
+      border: 1px solid var(--accent-blue) !important;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4) !important;
+      overflow: hidden !important;
+    }
+
+    .app-main.dryrun-fullview .trace-card .trace-card-header {
+      flex-shrink: 0 !important;
+      margin-bottom: 4px !important;
+    }
+
+    .app-main.dryrun-fullview .trace-card .table-responsive {
+      flex: 1 1 auto !important;
+      height: calc(100% - 34px) !important;
+      min-height: 0 !important;
+      max-height: none !important;
+      overflow-y: auto !important;
+      overflow-x: auto !important;
+      margin: 0 !important;
+      border: 1px solid rgba(59, 130, 246, 0.35) !important;
+      box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.4) !important;
+      resize: none !important;
+    }
+
+    .app-main.dryrun-fullview .trace-table th {
+      padding: 8px 14px !important;
+      font-size: 0.8rem !important;
+      letter-spacing: 0.04em !important;
+      background: var(--bg-surface-raised) !important;
+      border-bottom: 2px solid var(--accent-blue) !important;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4) !important;
+      position: sticky !important;
+      top: 0 !important;
+      z-index: 10 !important;
+    }
+
+    .app-main.dryrun-fullview .trace-table td {
+      padding: 6px 14px !important;
+      font-size: 0.86rem !important;
+      line-height: 1.35 !important;
+    }
+
+    .app-main.dryrun-fullview .trace-table tr:nth-child(even) td {
+      background: rgba(255, 255, 255, 0.015);
+    }
+
+    .app-main.dryrun-fullview .trace-table tr.active-row td {
+      background: rgba(59, 130, 246, 0.22) !important;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .app-main.dryrun-fullview .trace-table tr.active-row td:first-child {
+      border-left: 4px solid var(--accent-blue);
+    }
+
+    .trace-table th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
     }
 
     .trace-table {

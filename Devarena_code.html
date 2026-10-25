@@ -201,21 +201,32 @@
     <section class="right-pane" aria-label="Dry Run Visualization">
 
       <!-- Navigation Tabs -->
-      <div class="tab-bar" role="tablist">
-        <button id="tab-btn-story" class="tab-btn active" role="tab" aria-selected="true" aria-controls="tab-content-story">
-          📖 Story &amp; Blackboard
-        </button>
-        <button id="tab-btn-ds" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-content-ds">
-          📊 Algorithms &amp; Data Structures
-        </button>
-        <button id="tab-btn-ast" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-content-ast">
-          🗺️ Live Code Flowchart
-        </button>
-        <button id="tab-btn-hood" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-content-hood">
-          ⚙️ Virtual Machine &amp; CPU (PVM)
-        </button>
-        <button id="tab-btn-bridge" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-content-bridge">
-          📚 CBSE Concept Master Bridge
+      <div class="tab-bar-wrap">
+        <div class="tab-bar" role="tablist">
+          <button id="tab-btn-story" class="tab-btn active" role="tab" aria-selected="true" aria-controls="tab-content-story">
+            📖 Story &amp; Blackboard
+          </button>
+          <button id="tab-btn-ds" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-content-ds">
+            📊 Algorithms &amp; Data Structures
+          </button>
+          <button id="tab-btn-ast" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-content-ast">
+            🗺️ Live Code Flowchart
+          </button>
+          <button id="tab-btn-hood" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-content-hood">
+            ⚙️ Virtual Machine &amp; CPU (PVM)
+          </button>
+          <button id="tab-btn-pyq" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-content-pyq">
+            📝 CBSE PYQs
+          </button>
+          <button id="tab-btn-interview" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-content-interview">
+            💼 Interview Questions
+          </button>
+          <button id="tab-btn-case" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-content-case">
+            🧩 Case-Based Questions
+          </button>
+        </div>
+        <button id="btn-tab-expand" class="tab-expand-btn" title="Expand Dry Run Explainer to Full View (Esc to exit)" aria-pressed="false">
+          <span class="expand-icon">⛶</span> <span class="expand-text">Full View</span>
         </button>
       </div>
 
@@ -248,15 +259,24 @@
               </select>
             </div>
 
-            <!-- Expand Dry Run View Button -->
-            <button id="btn-expand-dryrun" class="btn btn-sm btn-ghost" title="Toggle Expanded / Wide Blackboard View">
-              ⛶ Expand View
-            </button>
+            <!-- Expand Dry Run View & Code Peek Buttons -->
+            <div style="display: flex; align-items: center; gap: 6px;">
+              <button id="btn-open-trace-full" class="btn btn-sm btn-ghost" title="Open Blackboard Trace Table fully on the screen">
+                📊 Trace Table
+              </button>
+              <button id="btn-toggle-code-peek" class="btn btn-sm btn-ghost" title="Toggle Code Peek panel in Full View" style="display: none;">
+                📄 Code Peek
+              </button>
+              <button id="btn-expand-dryrun" class="btn btn-sm btn-expand-dryrun" title="Toggle Full View (Esc to exit)" aria-pressed="false">
+                <span class="expand-icon">⛶</span> <span class="expand-text">Full View</span>
+              </button>
+            </div>
           </div>
           <div class="player-keyboard-hint">
             <span><kbd class="btn-kbd">Space</kbd> Play / Pause</span>
             <span><kbd class="btn-kbd">←</kbd> Step Back</span>
             <span><kbd class="btn-kbd">→</kbd> Step Forward</span>
+            <span class="fullview-esc-pill"><kbd class="btn-kbd">Esc</kbd> Exit Full View</span>
           </div>
         </div>
 
@@ -274,49 +294,69 @@
           </div>
         </div>
 
-        <!-- Call Stack (Helper Clones) Section -->
-        <div class="memory-section" id="call-stack-section" style="display: none;">
-          <div class="section-header">
-            <div class="section-title">
-              <span data-term="helperClone">Helper Clones</span>
-              <span class="term-badge" data-badge="helperClone">🎓 Call Frames</span>
-              <button class="info-icon-btn" data-concept="helperClone" title="Explain Call Frames">ℹ️</button>
-            </div>
+        <!-- CODE PEEK PANEL (available in Full View) -->
+        <div class="dryrun-code-peek-panel" id="dryrun-code-peek-panel">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; border-bottom: 1px solid var(--border-color); padding-bottom: 6px;">
+            <span style="font-size: 0.76rem; font-weight: 700; color: var(--accent-blue);">📄 Python Source Peek (Active Step)</span>
+            <span style="font-size: 0.72rem; color: var(--text-dim);">Live executing line sync</span>
           </div>
-          <div class="call-stack-list" id="call-stack-container"></div>
+          <div id="dryrun-code-peek-content"></div>
         </div>
 
-        <!-- Memory Boxes / Symbol Table -->
-        <div class="memory-section">
-          <div class="section-header">
-            <div class="section-title">
-              <span data-term="memoryBoxes">Memory Boxes</span>
-              <span class="term-badge" data-badge="memoryBoxes">🎓 Symbol Table</span>
-              <button class="info-icon-btn" data-concept="memoryBoxes" title="Explain Symbol Table">ℹ️</button>
+        <!-- FULLVIEW TRACE MOUNT ANCHOR (Mounted here only during Full Screen View) -->
+        <div id="trace-card-fullview-anchor" style="display: none;"></div>
+
+        <!-- DRY RUN PANELS GRID (Responsive side-by-side in Full View) -->
+        <div class="dryrun-panels-grid">
+          <!-- Column 1: Call Stack & Memory Boxes -->
+          <div style="display: flex; flex-direction: column; gap: 14px;">
+            <!-- Call Stack (Helper Clones) Section -->
+            <div class="memory-section" id="call-stack-section" style="display: none;">
+              <div class="section-header">
+                <div class="section-title">
+                  <span data-term="helperClone">Helper Clones</span>
+                  <span class="term-badge" data-badge="helperClone">🎓 Call Frames</span>
+                  <button class="info-icon-btn" data-concept="helperClone" title="Explain Call Frames">ℹ️</button>
+                </div>
+              </div>
+              <div class="call-stack-list" id="call-stack-container"></div>
             </div>
-            <span style="font-size: 0.75rem; color: var(--text-muted);" id="var-count-label">0 variables in memory</span>
+
+            <!-- Memory Boxes / Symbol Table -->
+            <div class="memory-section">
+              <div class="section-header">
+                <div class="section-title">
+                  <span data-term="memoryBoxes">Memory Boxes</span>
+                  <span class="term-badge" data-badge="memoryBoxes">🎓 Symbol Table</span>
+                  <button class="info-icon-btn" data-concept="memoryBoxes" title="Explain Symbol Table">ℹ️</button>
+                </div>
+                <span style="font-size: 0.75rem; color: var(--text-muted);" id="var-count-label">0 variables in memory</span>
+              </div>
+
+              <div class="memory-grid" id="memory-boxes-container">
+                <div style="color: var(--text-muted); font-size: 0.82rem; font-style: italic; grid-column: 1/-1;">
+                  No variables allocated yet. Step forward to observe memory changes.
+                </div>
+              </div>
+            </div>
           </div>
 
-          <div class="memory-grid" id="memory-boxes-container">
-            <div style="color: var(--text-muted); font-size: 0.82rem; font-style: italic; grid-column: 1/-1;">
-              No variables allocated yet. Step forward to observe memory changes.
+          <!-- Column 2: Program Output (STDOUT) -->
+          <div>
+            <div class="console-card">
+              <div class="console-header">
+                <div class="terminal-dots">
+                  <span class="dot dot-red"></span>
+                  <span class="dot dot-yellow"></span>
+                  <span class="dot dot-green"></span>
+                  <span class="terminal-title">PROGRAM OUTPUT (STDOUT)</span>
+                </div>
+                <span id="output-lines-count">0 lines</span>
+              </div>
+              <div id="console-output">
+                <div class="console-empty">Output will appear here as print() statements execute...</div>
+              </div>
             </div>
-          </div>
-        </div>
-
-        <!-- Output Screen -->
-        <div class="console-card">
-          <div class="console-header">
-            <div class="terminal-dots">
-              <span class="dot dot-red"></span>
-              <span class="dot dot-yellow"></span>
-              <span class="dot dot-green"></span>
-              <span class="terminal-title">PROGRAM OUTPUT (STDOUT)</span>
-            </div>
-            <span id="output-lines-count">0 lines</span>
-          </div>
-          <div id="console-output">
-            <div class="console-empty">Output will appear here as print() statements execute...</div>
           </div>
         </div>
 
@@ -539,37 +579,144 @@
 
       </div>
 
-      <!-- TAB 4: CBSE CONCEPT MASTER BRIDGE -->
-      <div id="tab-content-bridge" class="tab-content" style="display: none; flex-direction: column; gap: 14px;">
-        <div class="card" style="background: linear-gradient(135deg, rgba(56, 189, 248, 0.08), rgba(99, 102, 241, 0.05));">
-          <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 10px; margin-bottom: 12px;">
+      <!-- TAB 5: CBSE PYQS (DIRECT BOARD PAPERS & OFFICIAL MARKING SCHEMES) -->
+      <div id="tab-content-pyq" class="tab-content" style="display: none; flex-direction: column; gap: 14px;">
+        <div class="pyq-hero-banner">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 10px;">
             <div>
-              <h2 style="font-size: 1.2rem; font-weight: 800; margin-bottom: 6px; color: var(--text-main);">
-                🎓 CBSE Class 11 &amp; 12 Concept Master Bridge
+              <h2 style="font-size: 1.15rem; font-weight: 800; margin-bottom: 4px; color: var(--text-main);">
+                📝 CBSE Official Class 12 Previous Year Question Papers &amp; Solutions
               </h2>
-              <p style="font-size: 0.88rem; color: var(--text-muted); line-height: 1.5; max-width: 780px;">
-                Official CBSE Computer Science (083) &amp; Informatics Practices (065) Handbook Reference.
-                Each topic contains its exact board exam marking criteria, intuitive mental model, and authentic 2–3 mark board exam questions with model answers.
+              <p style="font-size: 0.84rem; color: var(--text-muted); line-height: 1.45; margin: 0;">
+                Original CBSE Board Exam Question Papers with full official Examiner Marking Scheme answers and step-by-step scoring solutions.
               </p>
             </div>
-            <div class="concept-search-wrap">
-              <input type="text" id="concept-search-input" placeholder="🔍 Search CBSE topics..." class="concept-search-input" aria-label="Search CBSE topics">
+            <!-- Stream Switcher: CS vs IP -->
+            <div class="pyq-stream-bar" id="pyq-stream-filters">
+              <button class="pyq-stream-btn active" id="btn-stream-cs" data-stream="cs">
+                🐍 Computer Science (083)
+              </button>
+              <button class="pyq-stream-btn" id="btn-stream-ip" data-stream="ip">
+                📊 Informatics Practices (065)
+              </button>
             </div>
           </div>
 
-          <!-- Unit Categories Filter Bar -->
-          <div class="concept-filter-bar">
-            <button class="concept-filter-btn active" data-cat="all">All Topics (16)</button>
-            <button class="concept-filter-btn" data-cat="core">🐍 Python Core &amp; Scope</button>
-            <button class="concept-filter-btn" data-cat="ds">🥞 Stacks &amp; Queues</button>
-            <button class="concept-filter-btn" data-cat="algo">📊 Search &amp; Sort Algorithms</button>
-            <button class="concept-filter-btn" data-cat="system">⚙️ PVM &amp; Virtual Machine</button>
-            <button class="concept-filter-btn" data-cat="method">🗺️ Flowcharts &amp; Tracing</button>
+          <!-- Paper Selector Chips Bar -->
+          <div style="display: flex; flex-direction: column; gap: 4px;">
+            <div style="font-size: 0.72rem; font-weight: 700; color: var(--text-dim); text-transform: uppercase;">
+              SELECT QUESTION PAPER:
+            </div>
+            <div class="pyq-papers-shelf" id="pyq-papers-chips">
+              <!-- Dynamically rendered paper chips -->
+            </div>
           </div>
         </div>
 
-        <div class="glossary-grid" id="glossary-container">
-          <!-- Dynamically populated concept cards -->
+        <!-- Active Paper Details & Quick Jump Actions -->
+        <div class="pyq-active-bar">
+          <div class="pyq-active-header-row">
+            <div class="pyq-active-title-group">
+              <h3 class="pyq-active-title" id="pyq-active-title">CBSE Class 12 Computer Science 2026 (Set 4)</h3>
+              <span class="badge" id="pyq-active-badge">Q.P. Code: 91 | 59 Pages</span>
+            </div>
+            <div class="pyq-nav-actions">
+              <button class="pyq-jump-btn" id="pyq-btn-jump-qp" title="Jump to start of Question Paper">
+                📄 Question Paper (p. 1)
+              </button>
+              <button class="pyq-jump-btn btn-marking" id="pyq-btn-jump-ms" title="Jump directly to official CBSE Marking Scheme & Answers">
+                💡 Marking Scheme &amp; Answers
+              </button>
+              <a class="pyq-jump-btn" id="pyq-btn-download" href="#" download title="Download official PDF to device">
+                📥 Download PDF
+              </a>
+              <a class="pyq-jump-btn" id="pyq-btn-open-tab" href="#" target="_blank" title="Open PDF in Full Browser Window / Tab">
+                ⛶ Open New Tab
+              </a>
+            </div>
+          </div>
+          <p class="pyq-active-desc" id="pyq-active-desc">
+            Loading official CBSE paper and marking scheme...
+          </p>
+        </div>
+
+        <!-- High-Performance Embedded PDF Viewer -->
+        <div class="pyq-frame-container">
+          <iframe id="pyq-pdf-viewer" class="pyq-pdf-frame" src="pyqs/class12set42026Pyqs.pdf#page=1" title="CBSE Official Question Paper and Marking Scheme Viewer">
+            <p>Your browser does not support embedded PDF frames. <a id="pyq-pdf-fallback-link" href="pyqs/class12set42026Pyqs.pdf" target="_blank">Click here to view or download the paper.</a></p>
+          </iframe>
+        </div>
+      </div>
+
+      <!-- TAB 6: TECHNICAL INTERVIEW QUESTIONS -->
+      <div id="tab-content-interview" class="tab-content" style="display: none; flex-direction: column; gap: 14px;">
+        <div class="interview-toolbar">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+            <div>
+              <h2 style="font-size: 1.15rem; font-weight: 800; color: var(--text-main); margin: 0 0 4px 0;">
+                💼 Technical &amp; Algorithmic Interview Questions
+              </h2>
+              <p style="font-size: 0.84rem; color: var(--text-muted); margin: 0;">
+                Curated patterns, time/space complexity analysis, intuition mental models, and live IDE dry-run.
+              </p>
+            </div>
+            <div style="flex-grow: 1; max-width: 320px;">
+              <input type="text" id="interview-search-input" placeholder="🔍 Search questions, companies..." class="interview-search-input" aria-label="Search interview questions">
+            </div>
+          </div>
+
+          <!-- Category and Difficulty Filter Rows -->
+          <div style="display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--border-color); padding-top: 8px;">
+            <div class="interview-filter-row">
+              <span class="interview-filter-label">Pattern:</span>
+              <button class="interview-filter-btn active" data-cat="all">All Topics (6)</button>
+              <button class="interview-filter-btn" data-cat="stack">🥞 Monotonic Stack</button>
+              <button class="interview-filter-btn" data-cat="pointers">⚡ Two Pointers</button>
+              <button class="interview-filter-btn" data-cat="search">🔍 Binary Search</button>
+              <button class="interview-filter-btn" data-cat="graph">🌲 Graph / BFS</button>
+              <button class="interview-filter-btn" data-cat="internals">🐍 Python Internals</button>
+            </div>
+
+            <div class="interview-filter-row">
+              <span class="interview-filter-label">Difficulty:</span>
+              <button class="interview-filter-btn active" data-diff="all">All</button>
+              <button class="interview-filter-btn" data-diff="easy">🟢 Easy</button>
+              <button class="interview-filter-btn" data-diff="medium">🟡 Medium</button>
+              <button class="interview-filter-btn" data-diff="hard">🔴 Hard</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="interview-grid" id="interview-cards-container">
+          <!-- Dynamically populated interview cards -->
+        </div>
+      </div>
+
+      <!-- TAB 7: CASE-BASED QUESTIONS -->
+      <div id="tab-content-case" class="tab-content" style="display: none; flex-direction: column; gap: 14px;">
+        <div class="card" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+          <div>
+            <h2 style="font-size: 1.15rem; font-weight: 800; color: var(--text-main); margin: 0 0 4px 0;">
+              🧩 Case-Based Real-World Questions
+            </h2>
+            <p style="font-size: 0.84rem; color: var(--text-muted); margin: 0;">
+              Multi-part contextual scenario problems with marking rubrics and runnable studio code.
+            </p>
+          </div>
+
+          <!-- Persona Switcher -->
+          <div class="case-persona-switch">
+            <button class="persona-toggle-btn active" data-persona="cbse" id="btn-persona-cbse">
+              🎓 CBSE Class 12 (4–5 Marks)
+            </button>
+            <button class="persona-toggle-btn" data-persona="interview" id="btn-persona-interview">
+              💼 Technical Architecture
+            </button>
+          </div>
+        </div>
+
+        <div id="case-studies-container" style="display: flex; flex-direction: column; gap: 14px;">
+          <!-- Dynamically populated case study cards -->
         </div>
       </div>
 
@@ -577,15 +724,33 @@
 
   </main>
 
-  <!-- BOTTOM TRACE TABLE -->
-  <section class="trace-card" aria-label="CBSE Trace Table">
-    <div class="section-header">
+  <!-- BOTTOM TRACE TABLE ANCHOR (Standard View Placement) -->
+  <div id="trace-card-bottom-anchor" style="display: none;"></div>
+
+  <!-- CBSE BLACKBOARD TRACE TABLE (Initially at bottom; moves to Blackboard studio in Full Screen View) -->
+  <section class="trace-card" id="trace-card-section" aria-label="CBSE Trace Table">
+    <div class="section-header trace-card-header">
       <div class="section-title">
         <span>📊 CBSE Blackboard Trace Table</span>
         <span class="term-badge">Standard Exam Format</span>
+        <span id="trace-active-step-badge" class="step-pill" style="font-size: 0.72rem; display: none;">Step 1 of 1</span>
       </div>
-      <div style="font-size: 0.78rem; color: var(--text-muted);">
-        Click any row to jump directly to that step
+      <div class="trace-header-actions">
+        <!-- In Full View Stepping Toolbar -->
+        <div class="trace-playback-group" id="trace-playback-controls" style="display: none; align-items: center; gap: 4px;">
+          <button id="btn-trace-prev" class="player-btn" title="Step Back (←)" aria-label="Step Back">◀</button>
+          <button id="btn-trace-play" class="player-btn play-btn" title="Play / Pause (Space)" aria-label="Play or Pause">▶</button>
+          <button id="btn-trace-next" class="player-btn" title="Step Forward (→)" aria-label="Step Forward">▶</button>
+        </div>
+        <button id="btn-jump-active-trace" class="btn btn-sm btn-ghost" title="Scroll to active step in trace table" style="display: none;">
+          🎯 Active Step
+        </button>
+        <span class="trace-hint-text" style="font-size: 0.78rem; color: var(--text-muted);">
+          Click any row to jump directly to that step
+        </span>
+        <button id="btn-expand-trace" class="btn btn-sm btn-expand-trace" title="Toggle Full Screen View (Esc to exit)" aria-pressed="false">
+          <span class="expand-icon">⛶</span> <span class="expand-text">Full Screen View</span>
+        </button>
       </div>
     </div>
 
@@ -613,6 +778,7 @@
       </table>
     </div>
   </section>
+
 
   <!-- MODAL: PREDICTOR CHALLENGE -->
   <div class="modal-backdrop" id="modal-challenge" role="dialog" aria-modal="true" aria-labelledby="challenge-title">
@@ -676,6 +842,31 @@
     </div>
   </div>
 
+  <!-- MODAL: CBSE CONCEPTS & GLOSSARY -->
+  <div class="modal-backdrop" id="modal-concepts" role="dialog" aria-modal="true" aria-labelledby="concepts-title">
+    <div class="modal-card" style="max-width: 900px; max-height: 85vh; overflow-y: auto;">
+      <button class="modal-close" id="btn-close-concepts" aria-label="Close Concepts">&times;</button>
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 10px;">
+        <div>
+          <h2 id="concepts-title" style="font-size: 1.25rem;">🎓 CBSE Class 11 &amp; 12 Concept Reference Dictionary</h2>
+          <div style="font-size: 0.78rem; color: var(--text-muted);">Examiner Marking Criteria &amp; Quick Lookups</div>
+        </div>
+        <div class="concept-search-wrap">
+          <input type="text" id="concept-search-input" placeholder="🔍 Search CBSE topics..." class="concept-search-input" aria-label="Search CBSE topics">
+        </div>
+      </div>
+      <div class="concept-filter-bar" style="margin-bottom: 12px;">
+        <button class="concept-filter-btn active" data-cat="all">All Topics (16)</button>
+        <button class="concept-filter-btn" data-cat="core">🐍 Python Core</button>
+        <button class="concept-filter-btn" data-cat="ds">🥞 Stacks &amp; Queues</button>
+        <button class="concept-filter-btn" data-cat="algo">📊 Search &amp; Sort</button>
+        <button class="concept-filter-btn" data-cat="system">⚙️ PVM</button>
+        <button class="concept-filter-btn" data-cat="method">🗺️ Flowcharts</button>
+      </div>
+      <div class="glossary-grid" id="glossary-container"></div>
+    </div>
+  </div>
+
   <!-- FLOATING TEST BANNER (?test=1) -->
   <div id="test-banner" role="status" aria-live="polite">
     <div style="font-weight: 800; color: var(--accent-green);" id="test-banner-title">Golden Tests Running...</div>
@@ -695,6 +886,9 @@
   <script src="js/ui.js?v=2.2"></script>
   <script src="js/challenge.js?v=2.2"></script>
   <script src="js/lab-record.js?v=2.2"></script>
+  <script src="js/pyq-data.js?v=2.2"></script>
+  <script src="js/interview-data.js?v=2.2"></script>
+  <script src="js/case-data.js?v=2.2"></script>
   <script src="js/tests.js?v=2.2"></script>
   <script src="js/app.js?v=2.2"></script>
 </body>

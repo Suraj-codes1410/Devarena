@@ -33,6 +33,9 @@ const JS_FILES = [
   'ui.js',
   'challenge.js',
   'lab-record.js',
+  'pyq-data.js',
+  'interview-data.js',
+  'case-data.js',
   'tests.js',
   'app.js'
 ];
