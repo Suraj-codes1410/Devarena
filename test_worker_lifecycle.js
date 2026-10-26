@@ -206,6 +206,119 @@ async function runTests() {
   }
 
   // ===========================================================================
+  // TEST A2: Bare except: swallowing step limit in loop is killed at 3.0s
+  // ===========================================================================
+  try {
+    global.window = { location: { protocol: 'http:' } };
+    let mockWorkerInstance = null;
+    global.Worker = class extends MockWorker {
+      constructor() {
+        super();
+        mockWorkerInstance = this;
+      }
+    };
+
+    delete require.cache[require.resolve('./js/engine-real-python.js')];
+    const { RealPythonEngine } = require('./js/engine-real-python.js');
+
+    let onTimeoutCalled = false;
+    let timeoutPayload = null;
+
+    const codeA2 = `while True:\n    try:\n        x = 1\n    except:\n        pass`;
+    RealPythonEngine.run(codeA2, [], {
+      onTimeout: (payload) => {
+        onTimeoutCalled = true;
+        timeoutPayload = payload;
+      }
+    });
+
+    mockWorkerInstance.emitMessage({ type: 'READY' });
+    await new Promise(r => setTimeout(r, 10));
+
+    const runningWorker = mockWorkerInstance;
+
+    // Worker emits partial chunks during loop before it runs indefinitely
+    mockWorkerInstance.emitMessage({
+      type: 'CHUNK',
+      snapshots: [
+        { step: 1, line: 1, stmt: 'while True:', event: 'branch', vars: { x: { value: 0 } } },
+        { step: 2, line: 3, stmt: 'x = 1', event: 'assign', vars: { x: { value: 1 } } },
+        { step: 3, line: 1, stmt: 'while True:', event: 'branch', vars: { x: { value: 1 } } }
+      ]
+    });
+
+    console.log('   Waiting for 3000ms watchdog timeout verification (Test A2)...');
+    await new Promise(r => setTimeout(r, 3100));
+
+    assert.strictEqual(onTimeoutCalled, true, 'Watchdog timeout callback must be called at 3.0s for bare except');
+    assert.strictEqual(runningWorker.terminated, true, 'Frozen worker must be terminated on timeout');
+    assert.strictEqual(timeoutPayload.partial, true, 'Partial execution flag must be set');
+    assert.strictEqual(timeoutPayload.snapshots.length, 3, 'All snapshots prior to watchdog timeout preserved');
+
+    tests.push({ name: '(a2) Bare except: swallowing step limit killed at 3.0s, partial trace kept', pass: true });
+    passedCount++;
+  } catch (e) {
+    tests.push({ name: '(a2) Bare except swallowing step limit', pass: false, error: e.message });
+  }
+
+  // ===========================================================================
+  // TEST A3: C-level hang without trace events (x = 10**100000000 / sum(range(10**12)))
+  // ===========================================================================
+  try {
+    global.window = { location: { protocol: 'http:' } };
+    let mockWorkerInstance = null;
+    global.Worker = class extends MockWorker {
+      constructor() {
+        super();
+        mockWorkerInstance = this;
+      }
+    };
+
+    delete require.cache[require.resolve('./js/engine-real-python.js')];
+    const { RealPythonEngine } = require('./js/engine-real-python.js');
+
+    let onTimeoutCalled = false;
+    let timeoutPayload = null;
+
+    const codeA3 = `ans = 42\nx = 10 ** 100000000\ns = sum(range(10**12))`;
+    RealPythonEngine.run(codeA3, [], {
+      onTimeout: (payload) => {
+        onTimeoutCalled = true;
+        timeoutPayload = payload;
+      }
+    });
+
+    mockWorkerInstance.emitMessage({ type: 'READY' });
+    await new Promise(r => setTimeout(r, 10));
+
+    const runningWorker = mockWorkerInstance;
+
+    // Line 1 completes normally; line 2 starts and hangs in C without emitting any further events
+    mockWorkerInstance.emitMessage({
+      type: 'CHUNK',
+      snapshots: [
+        { step: 1, line: 1, stmt: 'ans = 42', event: 'assign', vars: { ans: { type: 'int', value: 42, display: '42' } } },
+        { step: 2, line: 2, stmt: 'x = 10 ** 100000000', event: 'assign', vars: {} } // unfinished C-hang
+      ]
+    });
+
+    console.log('   Waiting for 3000ms watchdog timeout verification (Test A3)...');
+    await new Promise(r => setTimeout(r, 3100));
+
+    assert.strictEqual(onTimeoutCalled, true, 'Watchdog timeout callback must be called at 3.0s for C-level hang');
+    assert.strictEqual(runningWorker.terminated, true, 'Worker stuck in C-level loop must be terminated');
+    assert.strictEqual(timeoutPayload.partial, true, 'Partial execution flag must be set');
+    assert.strictEqual(timeoutPayload.snapshots.length, 2, 'Trace prior to C-hang preserved');
+    assert.strictEqual(timeoutPayload.snapshots[0].vars.ans.value, 42, 'Completed statements before hang intact');
+    assert.strictEqual(timeoutPayload.snapshots[1].incomplete, true, 'Frozen C-statement marked incomplete: true');
+
+    tests.push({ name: '(a3) Non-tracing C-hang (10**100000000, sum(range(10**12))) killed at 3.0s, partial trace kept', pass: true });
+    passedCount++;
+  } catch (e) {
+    tests.push({ name: '(a3) Non-tracing C-hang watchdog', pass: false, error: e.message });
+  }
+
+  // ===========================================================================
   // TEST C: Normal run immediately after a killed run produces clean trace
   // ===========================================================================
   try {

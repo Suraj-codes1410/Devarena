@@ -563,7 +563,12 @@
           if (presetSelect && presetSelect.value !== key) {
             presetSelect.value = key;
           }
-          if (['linearSearch', 'binarySearch', 'bubbleSort', 'selectionSort', 'insertionSort', 'quickSort', 'mergeSort', 'stackDS', 'queueDS', 'graphBFS', 'graphDFS'].includes(key)) {
+          const loadedTag = document.getElementById('editor-loaded-tag');
+          if (loadedTag && presetSelect) {
+            const opt = presetSelect.querySelector(`option[value="${key}"]`);
+            loadedTag.textContent = 'Loaded: ' + (opt ? opt.textContent.trim() : key);
+          }
+          if (['linearSearch', 'binarySearch', 'bubbleSort', 'selectionSort', 'insertionSort', 'quickSort', 'mergeSort', 'stackDS', 'nextGreater', 'queueDS', 'graphBFS', 'graphDFS'].includes(key)) {
             const dsTabBtn = document.getElementById('tab-btn-ds');
             if (dsTabBtn) dsTabBtn.click();
           }
@@ -586,7 +591,11 @@
 
       return {
         init() {
-          codeInput.addEventListener('input', () => updateGutter());
+          codeInput.addEventListener('input', () => {
+            updateGutter();
+            const loadedTag = document.getElementById('editor-loaded-tag');
+            if (loadedTag) loadedTag.textContent = 'Loaded: Custom Program';
+          });
           codeInput.addEventListener('scroll', () => {
             editorGutter.scrollTop = codeInput.scrollTop;
           });
@@ -669,6 +678,8 @@
           // Tabs
           const tabs = [
             { btn: 'tab-btn-story', content: 'tab-content-story' },
+            { btn: 'tab-btn-practice', content: 'tab-content-practice' },
+            { btn: 'tab-btn-examtools', content: 'tab-content-examtools' },
             { btn: 'tab-btn-ds', content: 'tab-content-ds' },
             { btn: 'tab-btn-ast', content: 'tab-content-ast' },
             { btn: 'tab-btn-hood', content: 'tab-content-hood' },
@@ -676,6 +687,46 @@
             { btn: 'tab-btn-interview', content: 'tab-content-interview' },
             { btn: 'tab-btn-case', content: 'tab-content-case' }
           ];
+
+          // Header Nav Pills synchronization (from designSite.png)
+          const headerPills = [
+            { pill: 'nav-pill-visualize', tab: 'tab-btn-story' },
+            { pill: 'nav-pill-practice', tab: 'tab-btn-practice' },
+            { pill: 'nav-pill-examtools', tab: 'tab-btn-examtools' }
+          ];
+
+          function syncHeaderPills(activeTabId) {
+            headerPills.forEach(hp => {
+              const pillEl = document.getElementById(hp.pill);
+              if (!pillEl) return;
+              if (hp.tab === activeTabId) {
+                pillEl.classList.add('active');
+              } else {
+                pillEl.classList.remove('active');
+              }
+            });
+          }
+
+          headerPills.forEach(hp => {
+            const pillEl = document.getElementById(hp.pill);
+            if (!pillEl) return;
+            pillEl.addEventListener('click', () => {
+              const targetTabBtn = document.getElementById(hp.tab);
+              if (targetTabBtn) targetTabBtn.click();
+            });
+          });
+
+          // Present / Fullscreen Mode Button
+          const btnPresent = document.getElementById('btn-present-mode');
+          if (btnPresent) {
+            btnPresent.addEventListener('click', () => {
+              if (document.fullscreenElement) {
+                document.exitFullscreen().catch(() => {});
+              } else {
+                document.documentElement.requestFullscreen().catch(() => {});
+              }
+            });
+          }
 
           tabs.forEach(t => {
             const btn = document.getElementById(t.btn);
@@ -693,8 +744,199 @@
               });
               btn.classList.add('active');
               content.style.display = 'flex';
+              syncHeaderPills(t.btn);
+              if (typeof btn.scrollIntoView === 'function') {
+                btn.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' });
+              }
             });
           });
+
+          // ================================================================
+          // PRACTICE ARENA: PROGRESSIVE DISCLOSURE LAYERS
+          // Questions open one layer at a time. Try it before you reveal.
+          // ================================================================
+          const practiceProblems = {
+            nge: {
+              maxLayers: 4,
+              btnNextLabels: [
+                '🔓 Reveal Layer 2: Intuition & Stack Strategy ▾',
+                '🔓 Reveal Layer 3: Algorithm Step-by-Step ▾',
+                '🔓 Reveal Layer 4: Verified Python Code & Live Trace ▾'
+              ],
+              code: `# Practice: Next Greater Element (Monotonic Stack)
+# Given nums = [2, 1, 2, 4, 3], find first greater element to right
+nums = [2, 1, 2, 4, 3]
+res = [-1, -1, -1, -1, -1]
+st = []
+
+for i in range(4, -1, -1):
+    while len(st) > 0 and st[-1] <= nums[i]:
+        st.pop()
+    if len(st) > 0:
+        res[i] = st[-1]
+    st.append(nums[i])
+
+print("Nums:", nums)
+print("Next Greater:", res)`
+            },
+            parens: {
+              maxLayers: 4,
+              btnNextLabels: [
+                '🔓 Reveal Layer 2: LIFO Intuition ▾',
+                '🔓 Reveal Layer 3: Algorithm Steps ▾',
+                '🔓 Reveal Layer 4: Verified Python Code & Live Trace ▾'
+              ],
+              code: `# Practice: Balanced Parentheses (Stack Matching)
+chars = ["{", "[", "(", ")", "]", "}"]
+stack = []
+is_valid = True
+
+for ch in chars:
+    if ch == "{" or ch == "[" or ch == "(":
+        stack.append(ch)
+    else:
+        if len(stack) == 0:
+            is_valid = False
+            break
+        top = stack.pop()
+        if ch == "}" and top != "{":
+            is_valid = False
+            break
+        if ch == "]" and top != "[":
+            is_valid = False
+            break
+        if ch == ")" and top != "(":
+            is_valid = False
+            break
+
+if len(stack) > 0:
+    is_valid = False
+
+print("Input brackets:", chars)
+print("Is Balanced:", is_valid)`
+            }
+          };
+
+          // Progressive layer reveal buttons
+          ['nge', 'parens'].forEach(probKey => {
+            const btnReveal = document.getElementById(`btn-reveal-${probKey}`);
+            const pill = document.getElementById(`${probKey}-progress-pill`);
+            const prob = practiceProblems[probKey];
+            if (!btnReveal || !prob) return;
+
+            btnReveal.addEventListener('click', () => {
+              let cur = parseInt(btnReveal.getAttribute('data-current-layer') || '1', 10);
+              const next = cur + 1;
+              if (next <= prob.maxLayers) {
+                const nextEl = document.getElementById(`${probKey}-layer-${next}`);
+                if (nextEl) {
+                  nextEl.style.display = 'block';
+                }
+                btnReveal.setAttribute('data-current-layer', String(next));
+                if (pill) {
+                  pill.textContent = next === prob.maxLayers 
+                    ? 'All 4 Layers Unlocked ✓' 
+                    : `Layer ${next} of 4 Unlocked`;
+                  if (next === prob.maxLayers) {
+                    pill.style.background = 'rgba(16, 185, 129, 0.2)';
+                    pill.style.color = 'var(--accent-green)';
+                  }
+                }
+                if (next < prob.maxLayers) {
+                  btnReveal.innerHTML = prob.btnNextLabels[next - 1];
+                } else {
+                  btnReveal.style.display = 'none';
+                }
+              }
+            });
+          });
+
+          // Load in Studio & Run Trace buttons in Practice tab
+          document.querySelectorAll('.btn-load-practice').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const probKey = btn.getAttribute('data-problem');
+              const prob = practiceProblems[probKey];
+              if (prob && prob.code) {
+                codeInput.value = prob.code;
+                const loadedTag = document.getElementById('editor-loaded-tag');
+                if (loadedTag) {
+                  loadedTag.textContent = 'Loaded: Practice — ' + (probKey === 'nge' ? 'Next Greater Element' : 'Balanced Parentheses');
+                }
+                updateGutter();
+                // Switch to Story & Blackboard tab
+                const storyTab = document.getElementById('tab-btn-story');
+                if (storyTab) storyTab.click();
+                runCode();
+              }
+            });
+          });
+
+          // Reset Layers buttons
+          document.querySelectorAll('.btn-reset-practice').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const probKey = btn.getAttribute('data-problem');
+              const prob = practiceProblems[probKey];
+              if (!prob) return;
+              for (let i = 2; i <= prob.maxLayers; i++) {
+                const el = document.getElementById(`${probKey}-layer-${i}`);
+                if (el) el.style.display = 'none';
+              }
+              const btnReveal = document.getElementById(`btn-reveal-${probKey}`);
+              if (btnReveal) {
+                btnReveal.style.display = 'inline-flex';
+                btnReveal.setAttribute('data-current-layer', '1');
+                btnReveal.innerHTML = prob.btnNextLabels[0];
+              }
+              const pill = document.getElementById(`${probKey}-progress-pill`);
+              if (pill) {
+                pill.textContent = 'Layer 1 of 4 Unlocked';
+                pill.style.background = 'rgba(16, 185, 129, 0.12)';
+                pill.style.color = 'var(--accent-green)';
+              }
+            });
+          });
+
+          // Copy Practice Code
+          document.querySelectorAll('.btn-copy-practice').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const probKey = btn.getAttribute('data-problem');
+              const prob = practiceProblems[probKey];
+              if (prob && prob.code) {
+                navigator.clipboard.writeText(prob.code).then(() => {
+                  const orig = btn.innerHTML;
+                  btn.innerHTML = '✓ Copied!';
+                  setTimeout(() => { btn.innerHTML = orig; }, 1500);
+                });
+              }
+            });
+          });
+
+          // ================================================================
+          // EXAM TOOLS ACTIONS
+          // ================================================================
+          const btnLaunchPredictor = document.getElementById('btn-examtool-launch-predictor');
+          if (btnLaunchPredictor) {
+            btnLaunchPredictor.addEventListener('click', () => {
+              const btnChallenge = document.getElementById('btn-open-challenge');
+              if (btnChallenge) btnChallenge.click();
+            });
+          }
+
+          const btnLaunchLab = document.getElementById('btn-examtool-launch-lab');
+          if (btnLaunchLab) {
+            btnLaunchLab.addEventListener('click', () => {
+              const btnLab = document.getElementById('btn-open-labsheet');
+              if (btnLab) btnLab.click();
+            });
+          }
+
+          const btnLaunchConcepts = document.getElementById('btn-examtool-launch-concepts');
+          if (btnLaunchConcepts) {
+            btnLaunchConcepts.addEventListener('click', () => {
+              const btnConcepts = document.getElementById('btn-open-concepts');
+              if (btnConcepts) btnConcepts.click();
+            });
+          }
 
           // Code Peek Generator for Full View
           window.updateCodePeek = function(activeLine) {

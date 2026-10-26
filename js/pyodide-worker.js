@@ -12,6 +12,8 @@ let pyodide = null;
 let isInitialized = false;
 let tracerLoaded = false;
 
+import { loadPyodide } from '../vendor/pyodide/pyodide.mjs';
+
 // Post bridge function called from Python sys.settrace
 function postToMainThread(jsonStr) {
   self.postMessage(jsonStr);
@@ -21,16 +23,12 @@ async function initPyodide() {
   if (isInitialized && pyodide) return pyodide;
 
   try {
-    // 1. Load Pyodide script
-    const pyodidePath = '../vendor/pyodide/pyodide.js';
-    importScripts(pyodidePath);
-
-    // 2. Initialize Pyodide runtime
+    // 1. Initialize Pyodide runtime
     pyodide = await loadPyodide({
       indexURL: '../vendor/pyodide/'
     });
 
-    // 3. Register postMessage bridge in Python
+    // 2. Register postMessage bridge in Python
     pyodide.globals.set('_bridge_post_message', postToMainThread);
 
     // 4. Load tracer.py into virtual filesystem

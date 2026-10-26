@@ -49,7 +49,7 @@ const RealPythonEngine = (function() {
           try { worker.terminate(); } catch (e) {}
         }
 
-        worker = new Worker('js/pyodide-worker.js');
+        worker = new Worker('js/pyodide-worker.js', { type: 'module' });
 
         const onInitMessage = function(event) {
           let msg = event.data;
@@ -206,8 +206,9 @@ const RealPythonEngine = (function() {
     return initWorker().then(() => {
       status = 'running';
 
-      // Arm 3.0-second watchdog timer
-      watchdogTimer = setTimeout(handleWatchdogTimeout, WATCHDOG_TIMEOUT_MS);
+      // Arm 3.0-second watchdog timer (or configurable timeoutMs for test harness)
+      const timeoutDuration = (callbacks && callbacks.timeoutMs) ? callbacks.timeoutMs : WATCHDOG_TIMEOUT_MS;
+      watchdogTimer = setTimeout(handleWatchdogTimeout, timeoutDuration);
 
       // Post execution command to worker
       worker.postMessage({
@@ -236,6 +237,7 @@ const RealPythonEngine = (function() {
 
   return {
     init: initWorker,
+    initWorker: initWorker,
     run: run,
     terminate: terminate,
     reset: reset,

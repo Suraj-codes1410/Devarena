@@ -357,6 +357,7 @@ class AstAnalyzer:
         self.while_nodes = {}
         self.return_lines = set()
         self.multiline_continuation_lines = set()
+        self.multiline_statements = set()
         self.bare_call_lines = set()
         self.else_map = {}
 
@@ -368,15 +369,24 @@ class AstAnalyzer:
                 if isinstance(node, ast.stmt):
                     self.stmt_by_line[node.lineno] = node
 
-                if isinstance(node, (ast.Assign, ast.AugAssign)):
+                if isinstance(node, (ast.Assign, ast.AugAssign, ast.Expr, ast.Assert)):
                     s = node.lineno
                     e = getattr(node, 'end_lineno', s) or s
                     if e > s:
+                        self.multiline_statements.add(s)
                         for l in range(s + 1, e + 1):
                             self.multiline_continuation_lines.add(l)
 
                 elif isinstance(node, ast.If):
                     self.if_nodes[node.lineno] = node
+                    test_s = getattr(node.test, 'lineno', node.lineno)
+                    test_e = getattr(node.test, 'end_lineno', test_s) or test_s
+                    if test_s > node.lineno:
+                        self.stmt_by_line[test_s] = node
+                        self.if_nodes[test_s] = node
+                    if test_e > test_s:
+                        for l in range(test_s + 1, test_e + 1):
+                            self.multiline_continuation_lines.add(l)
                     if node.orelse and not isinstance(node.orelse[0], ast.If):
                         first_orelse = node.orelse[0].lineno
                         body_end = getattr(node.body[-1], 'end_lineno', node.body[-1].lineno) or node.body[-1].lineno
@@ -387,11 +397,26 @@ class AstAnalyzer:
                                 break
                         orelse_end = getattr(node.orelse[-1], 'end_lineno', node.orelse[-1].lineno) or node.orelse[-1].lineno
                         self.else_map[node.lineno] = (el, first_orelse, orelse_end)
+                        if test_s > node.lineno:
+                            self.else_map[test_s] = (el, first_orelse, orelse_end)
 
                 elif isinstance(node, ast.While):
                     self.while_nodes[node.lineno] = node
+                    test_s = getattr(node.test, 'lineno', node.lineno)
+                    test_e = getattr(node.test, 'end_lineno', test_s) or test_s
+                    if test_s > node.lineno:
+                        self.stmt_by_line[test_s] = node
+                        self.while_nodes[test_s] = node
+                    if test_e > test_s:
+                        for l in range(test_s + 1, test_e + 1):
+                            self.multiline_continuation_lines.add(l)
                 elif isinstance(node, ast.Return):
                     self.return_lines.add(node.lineno)
+                    s = node.lineno
+                    e = getattr(node, 'end_lineno', s) or s
+                    if e > s:
+                        for l in range(s + 1, e + 1):
+                            self.multiline_continuation_lines.add(l)
 
             user_funcs = {node.name for node in ast.walk(tree) if isinstance(node, ast.FunctionDef)}
             for node in ast.walk(tree):
@@ -624,14 +649,16 @@ class DevarenaTracer:
             raise DevarenaStepLimit(f"Execution step limit exceeded ({MAX_STEPS} steps).")
 
         self.step_count += 1
-        raw_stmt = self.analyzer.get_line_code(line_no).strip()
+        stmt_node = self.analyzer.stmt_by_line.get(line_no)
+        display_line = getattr(stmt_node, 'lineno', line_no) if stmt_node else line_no
+        raw_stmt = self.analyzer.get_line_code(display_line).strip()
         call_stack = self.get_call_stack_models(frame)
         depth = len(call_stack)  # depth == callStack.length (0 at module level)
         bytecode = disassemble_line(frame.f_code, line_no)
 
         snap = {
             "step": self.step_count,
-            "line": line_no,
+            "line": display_line,
             "stmt": raw_stmt,
             "event": event_kind,
             "vars": {},
@@ -786,6 +813,16 @@ class DevarenaTracer:
             # Skip multiline container continuation lines
             if line_no in self.analyzer.multiline_continuation_lines:
                 return self.trace_dispatch
+
+            # Skip re-entrant line events for multi-line statements (e.g. CPython CALL opcode re-visiting call line)
+            if fid in self.frame_pending:
+                prev_idx = self.frame_pending[fid]
+                prev_snap = self.snapshots[prev_idx]
+                stmt_node = self.analyzer.stmt_by_line.get(line_no)
+                canon_line = getattr(stmt_node, 'lineno', line_no) if stmt_node else line_no
+                if canon_line in self.analyzer.multiline_statements:
+                    if prev_snap['line'] == canon_line and prev_snap.get('stmt') == self.analyzer.get_line_code(canon_line).strip():
+                        return self.trace_dispatch
 
             # Skip bare user function call lines (subsequent 'call' event represents this invocation)
             if line_no in self.analyzer.bare_call_lines:

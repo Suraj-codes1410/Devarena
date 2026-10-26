@@ -6,7 +6,7 @@
         if (val === null) return { type: 'NoneType', value: null, display: 'None' };
         if (typeof val === 'boolean') return { type: 'bool', value: val, display: val ? 'True' : 'False' };
         if (typeof val === 'number') {
-          const isFloat = explicitType === 'float' || (explicitType !== 'int' && !Number.isInteger(val));
+          const isFloat = !Number.isInteger(val) || explicitType === 'float';
           if (isFloat) {
             const displayStr = Number.isInteger(val) ? val.toFixed(1) : String(val);
             return { type: 'float', value: val, display: displayStr };
@@ -217,9 +217,30 @@
           if (name === 'round') {
             if (!args[0]) throw new Error(`Line ${line}: TypeError: round() takes at least 1 argument`);
             const val = Number(args[0].value);
-            const digits = args[1] ? Number(args[1].value) : 0;
-            const factor = Math.pow(10, digits);
-            return createValue(Math.round(val * factor) / factor, heap);
+            const digits = args[1] !== undefined ? Number(args[1].value) : null;
+            if (digits === null) {
+              const isNeg = val < 0;
+              const abs = Math.abs(val);
+              const floor = Math.floor(abs);
+              const diff = abs - floor;
+              let r;
+              if (diff < 0.5) r = floor;
+              else if (diff > 0.5) r = floor + 1;
+              else r = (floor % 2 === 0) ? floor : floor + 1;
+              return createValue(isNeg ? -r : r, heap, 'int');
+            } else {
+              const factor = Math.pow(10, digits);
+              const isNeg = val < 0;
+              const abs = Math.abs(val) * factor;
+              const floor = Math.floor(abs);
+              const diff = abs - floor;
+              let r;
+              if (diff < 0.5) r = floor;
+              else if (diff > 0.5) r = floor + 1;
+              else r = (floor % 2 === 0) ? floor : floor + 1;
+              const res = (isNeg ? -r : r) / factor;
+              return createValue(res, heap, digits === 0 ? 'float' : null);
+            }
           }
           throw new Error(`Line ${line}: NameError: name '${name}' is not defined`);
         }
@@ -340,7 +361,7 @@
               if (op === '*') return createValue(a * b, heap, resType);
               if (op === '//') return createValue(Math.floor(a / b), heap, hasFloat ? 'float' : 'int');
               if (op === '%') return createValue(a % b, heap, resType);
-              if (op === '**') return createValue(Math.pow(a, b), heap, resType);
+              if (op === '**') return createValue(Math.pow(a, b), heap, (hasFloat || b < 0) ? 'float' : 'int');
             }
           }
 
@@ -922,6 +943,7 @@
             const locals = currentLocals();
             let iterNum = 1;
 
+            let brokeEarly = false;
             for (const item of items) {
               locals[stmt.target] = item;
               const loopPrefix = currentLoopLevel > 1 ? `Inner Loop (Level ${currentLoopLevel})` : `Outer Loop`;
@@ -945,16 +967,21 @@
                   if (res._isContinue) { break; }
                 }
               }
-              if (shouldBreak) break;
+              if (shouldBreak) {
+                brokeEarly = true;
+                break;
+              }
               iterNum++;
             }
 
-            const exitPrefix = currentLoopLevel > 1 ? `Inner loop (${stmt.target})` : `Loop (${stmt.target})`;
-            recordSnapshot(stmt, 'loopIter', {
-              story: `The ${exitPrefix} finished all ${items.length} rounds.`,
-              explanation: `Sequence exhausted. Loop exits and execution continues below.`,
-              bytecode: [{ offset: stepCount * 2, op: 'EXIT_LOOP', arg: '', desc: 'Loop completed' }]
-            });
+            if (!brokeEarly) {
+              const exitPrefix = currentLoopLevel > 1 ? `Inner loop (${stmt.target})` : `Loop (${stmt.target})`;
+              recordSnapshot(stmt, 'loopIter', {
+                story: `The ${exitPrefix} finished all ${items.length} rounds.`,
+                explanation: `Sequence exhausted. Loop exits and execution continues below.`,
+                bytecode: [{ offset: stepCount * 2, op: 'EXIT_LOOP', arg: '', desc: 'Loop completed' }]
+              });
+            }
             loopDepth--;
             return;
           }

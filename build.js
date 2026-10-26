@@ -178,8 +178,11 @@ const obfuscatedMock = setupMockBrowser();
 global.window = obfuscatedMock.win;
 global.document = obfuscatedMock.doc;
 eval(protectedJs);
-window.GoldenTestRunner.runTests();
-console.log('   ✓ 18/18 Golden Tests PASS on Obfuscated Payload.');
+const testRes = window.GoldenTestRunner.runTests();
+if (testRes && testRes.passed !== testRes.total) {
+  throw new Error(`Golden tests failed on Obfuscated Payload: ${testRes.passed}/${testRes.total}`);
+}
+console.log(`   ✓ ${testRes ? testRes.passed : 'All'}/${testRes ? testRes.total : 'All'} Golden Tests PASS on Obfuscated Payload.`);
 
 // Create dist directory
 if (!fs.existsSync(DIST_DIR)) {

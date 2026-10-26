@@ -228,7 +228,7 @@
         function parsePower() {
           let expr = parseUnary();
           if (check('OP') && peek().value === '**') {
-            advance();
+            const op = advance().value;
             const right = parsePower();
             expr = { type: 'BinaryExpr', left: expr, op, right, line: expr.line };
           }
