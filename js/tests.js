@@ -7,8 +7,8 @@
         const resultsEl = document.getElementById('test-banner-results');
         banner.style.display = 'flex';
 
-        const _Interpreter = (typeof Interpreter !== 'undefined') ? Interpreter : (typeof window !== 'undefined' && window.Interpreter ? window.Interpreter : global.Interpreter);
-        const _PRESETS = (typeof PRESETS !== 'undefined') ? PRESETS : (typeof window !== 'undefined' && window.PRESETS ? window.PRESETS : global.PRESETS);
+        const _Interpreter = (typeof Interpreter !== 'undefined') ? Interpreter : ((typeof window !== 'undefined' && window.Interpreter) ? window.Interpreter : (typeof global !== 'undefined' ? global.Interpreter : null));
+        const _PRESETS = (typeof PRESETS !== 'undefined') ? PRESETS : ((typeof window !== 'undefined' && window.PRESETS) ? window.PRESETS : (typeof global !== 'undefined' ? global.PRESETS : null));
         const tests = [];
         console.log('=== RUNNING CBSE DEV-ARENA GOLDEN TRACE TESTS ===');
 

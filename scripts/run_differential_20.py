@@ -227,13 +227,15 @@ def main():
             match = (js_steps == py_steps)
 
             rule = "None (Exact Match)"
+            parity_label = "EXACT (100%)" if match else "INTENTIONAL"
             if not match:
                 if "too few args" in name or "too many args" in name:
-                    rule = "Rule 1: CPython checks arg count before frame entry; JS engine enters frame."
+                    parity_label = "JS BUG (KNOWN)"
+                    rule = "JS Engine Known Bug: CPython emits call-site step before TypeError; JS throws directly."
                 elif "multi-line call" in name:
-                    rule = "Rule 2: CPython emits stmt header step before RHS multiline args; JS evals RHS first."
+                    rule = "Rule: CPython emits stmt header step before RHS multiline args; JS evals RHS first."
                 elif "Dict get" in name:
-                    rule = "Rule 3: CPython dict supports .get(); JS engine dict lacks .get() method."
+                    rule = "Rule: CPython dict supports .get(); JS engine dict lacks .get() method."
                 else:
                     rule = f"Count diff: JS={len(js_steps)} vs Py={len(py_steps)}"
 
@@ -241,7 +243,7 @@ def main():
                 "name": name,
                 "js_steps": len(js_steps),
                 "py_steps": len(py_steps),
-                "match": "EXACT (100%)" if match else "INTENTIONAL",
+                "match": parity_label,
                 "rule": rule
             })
 

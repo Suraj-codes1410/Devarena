@@ -12,6 +12,7 @@ const RealPythonEngine = (function() {
   let watchdogTimer = null;
   let currentRunId = 0;
   let initPromise = null;
+  let runStartTime = 0;
 
   // Active execution state
   let currentSnapshots = [];
@@ -19,6 +20,59 @@ const RealPythonEngine = (function() {
   let activeCallbacks = null;
 
   const WATCHDOG_TIMEOUT_MS = 3000;
+
+  /**
+   * Snapshot Adapter: maps CPython tracer output to the DevArena UI contract.
+   * - Rebuilds module-level globals from vars when depth === 0
+   * - Adapts callStack frames (frame.fn <-> frame.name)
+   * - Handles incomplete steps and safe defaults
+   */
+  function adaptSnapshot(snap) {
+    if (!snap) return snap;
+
+    // 1. Rebuild module-level globals from vars when depth == 0
+    const depth = (snap.callStack && snap.callStack.length) || snap.depth || 0;
+    if (depth === 0) {
+      if (!snap.globals || Object.keys(snap.globals).length === 0) {
+        snap.globals = Object.assign({}, snap.vars || {});
+      }
+    } else {
+      snap.globals = snap.globals || {};
+    }
+
+    snap.vars = snap.vars || {};
+    snap.changed = snap.changed || [];
+    snap.output = snap.output || [];
+    snap.condition = snap.condition !== undefined ? snap.condition : null;
+    snap.iteration = snap.iteration !== undefined ? snap.iteration : null;
+    snap.bytecode = snap.bytecode || [];
+    snap.evalStack = snap.evalStack || [];
+    snap.story = snap.story || '';
+    snap.explanation = snap.explanation || '';
+    snap.stmt = snap.stmt || '';
+
+    // 2. Map CallStack model: ensure frame.fn is populated for UI
+    if (Array.isArray(snap.callStack)) {
+      snap.callStack.forEach(frame => {
+        if (!frame.fn && frame.name) frame.fn = frame.name;
+        if (!frame.name && frame.fn) frame.name = frame.fn;
+        frame.args = frame.args || {};
+        frame.locals = frame.locals || {};
+      });
+    } else {
+      snap.callStack = [];
+    }
+
+    // 3. Incomplete step handling
+    if (snap.incomplete) {
+      snap.incomplete = true;
+      if (!snap.story) {
+        snap.story = '⚠️ Execution timed out before this statement finished.';
+      }
+    }
+
+    return snap;
+  }
 
   function isAvailable() {
     // Web Workers and WASM fetching are blocked under file:// in Chrome/Edge
@@ -105,6 +159,7 @@ const RealPythonEngine = (function() {
     if (msg.type === 'CHUNK') {
       const chunk = msg.snapshots || [];
       const startIdx = currentSnapshots.length;
+      chunk.forEach(s => adaptSnapshot(s));
       currentSnapshots.push(...chunk);
 
       // Check if any pending patches match newly received snapshots
@@ -112,6 +167,7 @@ const RealPythonEngine = (function() {
         if (pendingPatches.has(i)) {
           const patch = pendingPatches.get(i);
           Object.assign(currentSnapshots[i], patch);
+          adaptSnapshot(currentSnapshots[i]);
           pendingPatches.delete(i);
         }
       }
@@ -127,6 +183,7 @@ const RealPythonEngine = (function() {
 
       if (msg.idx !== undefined && currentSnapshots[msg.idx]) {
         Object.assign(currentSnapshots[msg.idx], patchData);
+        adaptSnapshot(currentSnapshots[msg.idx]);
       } else if (msg.idx !== undefined) {
         // Queue patch until chunk containing this index arrives
         pendingPatches.set(msg.idx, patchData);
@@ -146,12 +203,15 @@ const RealPythonEngine = (function() {
         }
       }
       pendingPatches.clear();
+      currentSnapshots.forEach(s => adaptSnapshot(s));
 
+      const elapsed = runStartTime > 0 ? (performance.now() - runStartTime) : 0;
       if (activeCallbacks && typeof activeCallbacks.onDone === 'function') {
         activeCallbacks.onDone({
           snapshots: currentSnapshots,
           status: msg.status || 'SUCCESS',
-          totalSteps: msg.total_steps || currentSnapshots.length
+          totalSteps: msg.total_steps || currentSnapshots.length,
+          executionDurationMs: elapsed
         });
       }
     } else if (msg.type === 'ERROR') {
@@ -183,22 +243,25 @@ const RealPythonEngine = (function() {
     status = 'uninitialized';
     initPromise = null;
 
-    // Mark any uncompleted snapshots as incomplete
+    // Mark any uncompleted snapshots as incomplete and adapt
     currentSnapshots.forEach(s => {
       if (!s.vars || Object.keys(s.vars).length === 0) {
         s.incomplete = true;
         s.story = '⚠️ Execution timed out before this statement finished.';
       }
+      adaptSnapshot(s);
     });
 
     // Recreate worker in background for subsequent executions
     initWorker().catch(() => {});
 
+    const elapsed = runStartTime > 0 ? (performance.now() - runStartTime) : WATCHDOG_TIMEOUT_MS;
     if (activeCallbacks && typeof activeCallbacks.onTimeout === 'function') {
       activeCallbacks.onTimeout({
         snapshots: currentSnapshots,
         message: 'Execution time limit exceeded (3.0 seconds). Program stopped to keep your browser responsive.',
-        partial: true
+        partial: true,
+        executionDurationMs: elapsed
       });
     }
   }
@@ -217,6 +280,7 @@ const RealPythonEngine = (function() {
 
     return initWorker().then(() => {
       status = 'running';
+      runStartTime = performance.now();
 
       // Arm 3.0-second watchdog timer (or configurable timeoutMs for test harness)
       const timeoutDuration = (callbacks && callbacks.timeoutMs) ? callbacks.timeoutMs : WATCHDOG_TIMEOUT_MS;
@@ -255,7 +319,8 @@ const RealPythonEngine = (function() {
     terminate: terminate,
     reset: reset,
     getStatus: getStatus,
-    isAvailable: isAvailable
+    isAvailable: isAvailable,
+    adaptSnapshot: adaptSnapshot
   };
 })();
 

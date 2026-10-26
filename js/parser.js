@@ -2,6 +2,10 @@
        MODULE 3: PYTHON AST PARSER
        ========================================================================== */
     const Parser = (function() {
+      const EngineLimitationClass = typeof EngineLimitation !== 'undefined'
+        ? EngineLimitation
+        : (typeof global !== 'undefined' && global.EngineLimitation ? global.EngineLimitation : (typeof window !== 'undefined' && window.EngineLimitation ? window.EngineLimitation : Error));
+
       function parse(tokens, sourceCode) {
         let cur = 0;
         const lines = sourceCode.replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n');
@@ -94,6 +98,9 @@
           if (match('while')) {
             const cond = parseExpression();
             const body = parseBlock();
+            if (check('else')) {
+              throw new EngineLimitationClass(`Line ${peek().line}: Instant Engine does not support 'while...else'. Please run with Real Python.`, 'while-else', peek().line);
+            }
             return { type: 'WhileStmt', cond, body, line, raw: rawText };
           }
 
@@ -102,6 +109,9 @@
             consume('in', "expected 'in' keyword in for loop");
             const iter = parseExpression();
             const body = parseBlock();
+            if (check('else')) {
+              throw new EngineLimitationClass(`Line ${peek().line}: Instant Engine does not support 'for...else'. Please run with Real Python.`, 'for-else', peek().line);
+            }
             return { type: 'ForStmt', target, iter, body, line, raw: rawText };
           }
 
@@ -144,6 +154,10 @@
           }
 
           const expr = parseExpression();
+
+          if (match(',')) {
+            throw new EngineLimitationClass(`Line ${expr.line}: Instant Engine does not support tuple unpacking assignments. Please run with Real Python.`, 'tuple-unpacking', expr.line);
+          }
 
           if (match('ASSIGN', 'AUGASSIGN')) {
             const op = prev().value;
@@ -332,6 +346,9 @@
               do {
                 if (check(']')) break;
                 elements.push(parseExpression());
+                if (check('for')) {
+                  throw new EngineLimitationClass(`Line ${peek().line}: Instant Engine does not support list comprehensions. Please run with Real Python.`, 'listcomp', peek().line);
+                }
               } while (match(','));
             }
             consume(']', "expected ']' to close list");

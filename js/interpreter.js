@@ -2,6 +2,10 @@
        MODULE 4: TREE-WALKING INTERPRETER & SNAPSHOT GENERATOR
        ========================================================================== */
     const Interpreter = (function() {
+      const EngineLimitationClass = typeof EngineLimitation !== 'undefined'
+        ? EngineLimitation
+        : (typeof global !== 'undefined' && global.EngineLimitation ? global.EngineLimitation : (typeof window !== 'undefined' && window.EngineLimitation ? window.EngineLimitation : Error));
+
       function createValue(val, heap, explicitType = null) {
         if (val === null) return { type: 'NoneType', value: null, display: 'None' };
         if (typeof val === 'boolean') return { type: 'bool', value: val, display: val ? 'True' : 'False' };
@@ -430,6 +434,22 @@
               throw err;
             }
 
+            // Python argument validation before creating function frame (matching CPython call-site check)
+            if (evaluatedArgs.length < fn.params.length) {
+              const missingCount = fn.params.length - evaluatedArgs.length;
+              const missingParams = fn.params.slice(evaluatedArgs.length);
+              const err = new Error(`Line ${expr.line}: TypeError: ${calleeName}() missing ${missingCount} required positional argument${missingCount > 1 ? 's' : ''}: '${missingParams.join("', '")}'`);
+              err.line = expr.line;
+              err.name = 'TypeError';
+              throw err;
+            }
+            if (evaluatedArgs.length > fn.params.length) {
+              const err = new Error(`Line ${expr.line}: TypeError: ${calleeName}() takes ${fn.params.length} positional argument${fn.params.length === 1 ? '' : 's'} but ${evaluatedArgs.length} were given`);
+              err.line = expr.line;
+              err.name = 'TypeError';
+              throw err;
+            }
+
             const frameArgs = {};
             const frameLocals = {};
             fn.params.forEach((param, i) => {
@@ -550,7 +570,12 @@
 
           if (expr.type === 'MethodCallExpr') {
             const target = evalExpr(expr.target);
-            if (target.type !== 'list') throw new Error(`Line ${expr.line}: AttributeError: '${target.type}' object has no attribute '${expr.method}'`);
+            if (target.type === 'dict') {
+              throw new EngineLimitationClass(`Line ${expr.line}: Instant Engine does not support dict.${expr.method}(). Please run with Real Python.`, `dict.${expr.method}`, expr.line);
+            }
+            if (target.type !== 'list') {
+              throw new EngineLimitationClass(`Line ${expr.line}: Instant Engine does not support methods on '${target.type}'. Please run with Real Python.`, `${target.type}.${expr.method}`, expr.line);
+            }
             const list = heap.objects[target.id] || target.value;
 
             if (expr.method === 'append') {
@@ -610,7 +635,7 @@
               if (idx === -1) throw new Error(`Line ${expr.line}: ValueError: '${val}' is not in list`);
               return createValue(idx, heap);
             }
-            throw new Error(`Line ${expr.line}: AttributeError: unsupported method '${expr.method}'`);
+            throw new EngineLimitationClass(`Line ${expr.line}: Instant Engine does not support list.${expr.method}(). Please run with Real Python.`, `list.${expr.method}`, expr.line);
           }
 
           return createValue(null, heap);
@@ -992,6 +1017,9 @@
             execStmt(s);
           }
         } catch (e) {
+          if (e.isEngineLimitation || e.name === 'EngineLimitation') {
+            throw e;
+          }
           if (!e.isSafetyHalt) {
             recordSnapshot({ line: e.line || 1, raw: '' }, 'error', {
               story: `⚠️ Runtime Error: ${e.message}`,

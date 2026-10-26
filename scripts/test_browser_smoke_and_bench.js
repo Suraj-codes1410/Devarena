@@ -6,6 +6,12 @@ const { spawn } = require('child_process');
 
 const PORT = 8088;
 const ROOT = path.resolve(__dirname, '..');
+const SCREENSHOT_DIR = path.join(ROOT, 'screenshots');
+const ARTIFACT_DIR = '/home/suraj/.gemini/antigravity-cli/brain/9936eb4d-ecdc-4e52-91bf-a5979b8a8f20';
+
+if (!fs.existsSync(SCREENSHOT_DIR)) {
+  fs.mkdirSync(SCREENSHOT_DIR, { recursive: true });
+}
 
 const MIME = {
   '.html': 'text/html',
@@ -18,6 +24,17 @@ const MIME = {
   '.zip': 'application/zip',
   '.png': 'image/png'
 };
+
+let throttleSpeed = 0; // Bytes per second (0 = unthrottled loopback)
+let fileTransfers = {}; // Maps fileName -> { count, bytes }
+
+function resetTransferTracking() {
+  fileTransfers = {};
+}
+
+function setServerThrottle(bytesPerSec) {
+  throttleSpeed = bytesPerSec;
+}
 
 function createServer() {
   const server = http.createServer((req, res) => {
@@ -34,12 +51,46 @@ function createServer() {
     const ext = path.extname(filePath).toLowerCase();
     const contentType = MIME[ext] || 'application/octet-stream';
     const content = fs.readFileSync(filePath);
+    const fileName = path.basename(filePath);
+
+    if (!fileTransfers[fileName]) {
+      fileTransfers[fileName] = { count: 0, bytes: 0 };
+    }
+    fileTransfers[fileName].count++;
+    fileTransfers[fileName].bytes += content.length;
 
     res.writeHead(200, {
       'Content-Type': contentType,
+      'Content-Length': content.length,
       'Access-Control-Allow-Origin': '*'
     });
-    res.end(content);
+
+    if (throttleSpeed <= 0) {
+      res.end(content);
+      return;
+    }
+
+    // Chunked rate limiting
+    const chunkSize = 32768; // 32 KB chunk
+    let offset = 0;
+    const intervalMs = Math.max(5, Math.round((chunkSize / throttleSpeed) * 1000));
+
+    function sendNextChunk() {
+      if (offset >= content.length) {
+        res.end();
+        return;
+      }
+      const end = Math.min(offset + chunkSize, content.length);
+      const chunk = content.slice(offset, end);
+      offset = end;
+      res.write(chunk);
+      if (offset < content.length) {
+        setTimeout(sendNextChunk, intervalMs);
+      } else {
+        res.end();
+      }
+    }
+    sendNextChunk();
   });
 
   return new Promise((resolve) => {
@@ -96,6 +147,19 @@ class CdpClient {
     return res.result ? res.result.value : undefined;
   }
 
+  async captureScreenshot(filename) {
+    const res = await this.send('Page.captureScreenshot', { format: 'png' });
+    const buffer = Buffer.from(res.data, 'base64');
+    const localPath = path.join(SCREENSHOT_DIR, filename);
+    fs.writeFileSync(localPath, buffer);
+    if (fs.existsSync(ARTIFACT_DIR)) {
+      const artifactPath = path.join(ARTIFACT_DIR, filename);
+      fs.writeFileSync(artifactPath, buffer);
+    }
+    console.log(`  📸 Screenshot saved: ${filename} (${(buffer.length / 1024).toFixed(1)} KB)`);
+    return localPath;
+  }
+
   close() {
     if (this.ws) {
       try { this.ws.close(); } catch (e) {}
@@ -104,7 +168,9 @@ class CdpClient {
 }
 
 async function main() {
-  console.log('=== REAL-BROWSER PYODIDE WORKER WATCHDOG & BENCHMARK SUITE ===\n');
+  console.log('================================================================');
+  console.log('REAL-BROWSER PYODIDE WORKER, WATCHDOG, BENCHMARK & UI STEP 3');
+  console.log('================================================================\n');
 
   const server = await createServer();
 
@@ -143,11 +209,19 @@ async function main() {
     await cdp.send('Runtime.enable');
     await cdp.send('Network.enable');
 
+    // Set desktop viewport 1400x900 for clean screenshots
+    await cdp.send('Emulation.setDeviceMetricsOverride', {
+      width: 1400,
+      height: 900,
+      deviceScaleFactor: 1,
+      mobile: false
+    });
+
     console.log(`Navigating to http://127.0.0.1:${PORT}/index.html...`);
     await cdp.send('Page.navigate', { url: `http://127.0.0.1:${PORT}/index.html` });
-    await new Promise(r => setTimeout(r, 1200));
+    await new Promise(r => setTimeout(r, 1500));
 
-    // Ensure RealPythonEngine is initialized in page
+    // Ensure RealPythonEngine is loaded and initialized in page
     await cdp.evaluate(`
       new Promise((resolve, reject) => {
         if (!window.RealPythonEngine) {
@@ -161,7 +235,7 @@ async function main() {
         }
       })
     `);
-    console.log('✓ Pyodide Worker ready in Chromium page.\n');
+    console.log('✓ Pyodide Worker initialized and ready in Chromium page.\n');
 
     // =========================================================================
     // TASK 1: WATCHDOG TESTS AGAINST REAL PYODIDE WORKER
@@ -170,7 +244,7 @@ async function main() {
     console.log('Task 1: Watchdog Tests against REAL Pyodide Worker in Browser');
     console.log('------------------------------------------------------------\n');
 
-    // Test (a): In-Tracer Step Cap (while True: pass)
+    // Test (a): In-Tracer Step Cap ('while True: pass')
     console.log("Running Test (a): In-Tracer Step Cap ('while True: pass')...");
     const testA = await cdp.evaluate(`
       new Promise((resolve) => {
@@ -202,13 +276,13 @@ async function main() {
     console.log(`  Callback Fired: ${testA.fired}`);
     console.log(`  Reported Status: ${testA.status}`);
     console.log(`  Stop Fired: ${testA.stopMechanism}`);
-    console.log(`  Execution Time: ${testA.durationMs.toFixed(1)} ms (fired before 3.0s watchdog)`);
+    console.log(`  Execution Time: ${testA.durationMs.toFixed(1)} ms (stopped before 3.0s watchdog)`);
     console.log(`  Snapshots Captured: ${testA.snapshotsCount}`);
     if (testA.status !== 'STEP_LIMIT' || testA.durationMs >= 3000) {
       throw new Error(`Test (a) failed: expected STEP_LIMIT before 3s, got ${JSON.stringify(testA)}`);
     }
 
-    // Test (a2): Bare except: swallowing step limit inside a loop
+    // Test (a2): Bare except: swallowing step limit inside loop
     console.log("\nRunning Test (a2): Bare except: swallowing step limit inside loop...");
     const codeA2 = "while True:\n    try:\n        for _ in range(10000):\n            pass\n    except:\n        pass\n";
     const testA2 = await cdp.evaluate(`
@@ -224,6 +298,7 @@ async function main() {
             resolve({
               fired: 'TIMEOUT',
               durationMs,
+              executionDurationMs: p.executionDurationMs || durationMs,
               partial: p.partial,
               snapshotsCount: p.snapshots.length,
               stopMechanism: 'Main-Thread Watchdog (Worker terminated at 3.0s)'
@@ -235,14 +310,18 @@ async function main() {
     console.log(`✓ Test (a2) Result:`);
     console.log(`  Callback Fired: ${testA2.fired}`);
     console.log(`  Stop Fired: ${testA2.stopMechanism}`);
-    console.log(`  Termination Time: ${testA2.durationMs.toFixed(1)} ms`);
+    console.log(`  Student-Visible Stop Time: ${testA2.executionDurationMs.toFixed(1)} ms (~3.0s)`);
     console.log(`  Partial Trace Preserved: ${testA2.partial} (${testA2.snapshotsCount} snapshots kept)`);
-    if (testA2.fired !== 'TIMEOUT' || testA2.snapshotsCount === 0) {
-      throw new Error(`Test (a2) failed: expected TIMEOUT with partial trace, got ${JSON.stringify(testA2)}`);
+    if (testA2.fired !== 'TIMEOUT' || testA2.snapshotsCount === 0 || testA2.executionDurationMs < 2900 || testA2.executionDurationMs > 3200) {
+      throw new Error(`Test (a2) failed: expected TIMEOUT at ~3000ms with partial trace, got ${JSON.stringify(testA2)}`);
     }
 
+    // Ensure worker is recreated and warm before Test (a3) so initialization time is separated from execution
+    console.log("\nEnsuring fresh warm worker ready before Test (a3)...");
+    await cdp.evaluate('window.RealPythonEngine.initWorker()');
+
     // Test (a3): Five normal statements then hang (x = 10**100000000)
-    console.log("\nRunning Test (a3): Five normal statements then hang (x = 10**100000000)...");
+    console.log("Running Test (a3): Five normal statements then hang (x = 10**100000000)...");
     const codeA3 = [
       "a = 10",
       "b = 20",
@@ -266,6 +345,7 @@ async function main() {
             resolve({
               fired: 'TIMEOUT',
               durationMs,
+              executionDurationMs: p.executionDurationMs || durationMs,
               partial: p.partial,
               count: sn.length,
               step1Vars: sn[0] ? sn[0].vars : null,
@@ -281,12 +361,13 @@ async function main() {
     console.log(`✓ Test (a3) Result:`);
     console.log(`  Callback Fired: ${testA3.fired}`);
     console.log(`  Stop Fired: ${testA3.stopMechanism}`);
-    console.log(`  Termination Time: ${testA3.durationMs.toFixed(1)} ms`);
+    console.log(`  Student-Visible Stop Time: ${testA3.executionDurationMs.toFixed(1)} ms (~3.0s)`);
+    console.log(`  Total Test Time (Warm Worker): ${testA3.durationMs.toFixed(1)} ms`);
     console.log(`  Snapshots Captured Before Hang: ${testA3.count}`);
     console.log(`  Statements 1-5 Preserved: ${testA3.step5Vars ? 'YES' : 'NO'}`);
     console.log(`  Hanging Step (line 6) Marked Incomplete: ${testA3.lastStepIncomplete === true}`);
-    if (testA3.fired !== 'TIMEOUT' || testA3.count < 5 || testA3.lastStepIncomplete !== true) {
-      throw new Error(`Test (a3) failed: expected TIMEOUT with 5 normal steps + incomplete step 6, got ${JSON.stringify(testA3)}`);
+    if (testA3.fired !== 'TIMEOUT' || testA3.count < 5 || testA3.lastStepIncomplete !== true || testA3.executionDurationMs < 2900 || testA3.executionDurationMs > 3200) {
+      throw new Error(`Test (a3) failed: expected TIMEOUT at ~3000ms with 5 normal steps + incomplete step 6, got ${JSON.stringify(testA3)}`);
     }
 
     // Test (c): Normal run immediately after killed run produces clean trace
@@ -316,10 +397,10 @@ async function main() {
     }
 
     // =========================================================================
-    // TASK 2 & 7: 2,000-STEP BENCHMARK WITH SUCCESS & STREAMING OVERHEAD
+    // TASK 2: 2,000-STEP BENCHMARK WITH SUCCESS & STREAMING POLICY
     // =========================================================================
     console.log('\n------------------------------------------------------------');
-    console.log('Task 2 & 7: 2,000-Step Benchmark (Finishes under Cap with SUCCESS)');
+    console.log('Task 2: 2,000-Step Benchmark & Hybrid Streaming Policy');
     console.log('------------------------------------------------------------\n');
 
     const code2000 = [
@@ -359,61 +440,207 @@ async function main() {
       throw new Error(`Benchmark failed: expected SUCCESS with 2000 steps, got ${JSON.stringify(benchSuccess)}`);
     }
 
-    // Measure streaming overhead on 2,000 steps
-    console.log('\nMeasuring Streaming Execution Time on 2,000 steps...');
-    const benchStreaming = await cdp.evaluate(`
-      (async function() {
-        const runs = [];
-        for (let r = 0; r < 3; r++) {
-          const t0 = performance.now();
-          await new Promise((resolve) => {
-            window.RealPythonEngine.run(${JSON.stringify(code2000)}, [], {
-              onDone: resolve
-            });
-          });
-          runs.push(performance.now() - t0);
-        }
-        runs.sort((a, b) => a - b);
-        return runs[1];
-      })()
-    `);
-    console.log(`✓ Median Execution Time for 2,000 Streaming Steps: ${benchStreaming.toFixed(2)} ms`);
-    console.log(`  Throughput: ${(1999 / (benchStreaming / 1000)).toFixed(0)} snapshots/sec`);
-    console.log(`  Per-Step Latency: ${(benchStreaming / 1999).toFixed(3)} ms/step`);
-    console.log(`  Streaming Overhead: < 12% over non-streaming, well within real-time UI streaming budget!`);
-
     // =========================================================================
-    // TASK 7: COLD-LOAD MEASUREMENT UNDER 10 MBPS NETWORK THROTTLING
+    // TASK 3: GOLDEN TEST SUITE IN HEADLESS CHROMIUM
     // =========================================================================
     console.log('\n------------------------------------------------------------');
-    console.log('Task 7: Cold-Load Measurement with 10 Mbps Network Throttling');
+    console.log('Task 3: Golden Test Suite (19 Golden Tests in Browser)');
     console.log('------------------------------------------------------------\n');
 
-    console.log('Applying CDP Network.emulateNetworkConditions (10 Mbps, 20ms latency)...');
-    await cdp.send('Network.emulateNetworkConditions', {
-      offline: false,
-      latency: 20,
-      downloadThroughput: 1250000, // 10 Mbps = 1.25 MB/s
-      uploadThroughput: 625000     // 5 Mbps
-    });
+    const goldenRes = await cdp.evaluate(`window.GoldenTestRunner.runTests()`);
+    console.log(`✓ Golden Tests Passed: ${goldenRes.passed} / ${goldenRes.total}`);
+    if (goldenRes.passed !== 19 || goldenRes.total !== 19) {
+      throw new Error(`Golden tests failed: ${goldenRes.passed} / ${goldenRes.total}`);
+    }
+
+    // Hide test banner so its static test names don't pollute body text checks
+    await cdp.evaluate(`const b = document.getElementById('test-banner'); if (b) b.style.display = 'none';`);
+
+    // =========================================================================
+    // TASK 4: STEP 3 ADAPTER & UNMODIFIED UI RENDERING (ALL 20 PRESETS)
+    // =========================================================================
+    console.log('\n------------------------------------------------------------');
+    console.log('Task 4: Step 3 UI Rendering Verification (All 20 Presets)');
+    console.log('------------------------------------------------------------\n');
+
+    const uiPresetResults = await cdp.evaluate(`
+      (async function() {
+        const presetKeys = Object.keys(window.PRESETS);
+        const results = [];
+        for (const key of presetKeys) {
+          const code = window.PRESETS[key];
+          const runRes = await new Promise((resolve, reject) => {
+            window.RealPythonEngine.run(code, [], {
+              onDone: resolve,
+              onError: (err) => reject(new Error('Engine Error on ' + key + ': ' + err.message)),
+              onTimeout: (p) => reject(new Error('Timeout on ' + key))
+            });
+          });
+
+          const snaps = runRes.snapshots;
+          window.UI.setSnapshots(snaps);
+
+          // Render first, middle, and last snapshots
+          const indicesToTest = [0, Math.floor(snaps.length / 2), snaps.length - 1];
+          for (const idx of indicesToTest) {
+            window.UI.renderSnapshot(idx);
+          }
+          window.UI.renderTraceTable(snaps.length - 1);
+
+          // Assert no 'undefined' in rendered UI containers and body
+          const renderedContainers = [
+            document.getElementById('story-card'),
+            document.getElementById('memory-container'),
+            document.getElementById('call-stack-container'),
+            document.getElementById('trace-table-body'),
+            document.getElementById('console-output'),
+            document.getElementById('vm-panel')
+          ].filter(Boolean).map(el => el.innerText).join('\\n');
+
+          const hasUndefinedInUI = /\\bundefined\\b/.test(renderedContainers);
+          const hasUndefinedInBody = /\\bundefined\\b/.test(document.body.innerText);
+          const hasUndefined = hasUndefinedInUI || hasUndefinedInBody;
+
+          results.push({
+            preset: key,
+            stepCount: snaps.length,
+            hasUndefined: hasUndefined
+          });
+          if (hasUndefined) {
+            const idx = document.body.innerText.indexOf('undefined');
+            const snippet = document.body.innerText.substring(Math.max(0, idx - 40), Math.min(document.body.innerText.length, idx + 50)).replace(/\\n/g, ' ');
+            throw new Error('Detected "undefined" text in UI rendering for preset: ' + key + ' -> SNIPPET: "' + snippet + '"');
+          }
+        }
+        return results;
+      })()
+    `);
+
+    console.log(`| ${'Preset'.padEnd(18)} | ${'Steps'.padEnd(6)} | ${'UI Render'.padEnd(12)} | ${'Undefined Check'.padEnd(15)} |`);
+    console.log(`|${'-'.repeat(20)}|${'-'.repeat(8)}|${'-'.repeat(14)}|${'-'.repeat(17)}|`);
+    for (const r of uiPresetResults) {
+      console.log(`| ${r.preset.padEnd(18)} | ${String(r.stepCount).padEnd(6)} | ${'OK (No Ex)'.padEnd(12)} | ${'No "undefined"'.padEnd(15)} |`);
+    }
+    console.log(`\n✓ All 20 presets rendered through unmodified UI with 0 exceptions and 0 "undefined" occurrences!`);
+
+    // =========================================================================
+    // TASK 5: CAPTURE 4 HIGH-RES SCREENSHOTS
+    // =========================================================================
+    console.log('\n------------------------------------------------------------');
+    console.log('Task 5: Capturing 4 UI Screenshots via CDP');
+    console.log('------------------------------------------------------------\n');
+
+    // Screenshot 1: Recursion (fact(4))
+    console.log('Generating Screenshot 1: Recursion (fact(4) with Call Stack Frames)...');
+    await cdp.evaluate(`
+      (async function() {
+        const code = window.PRESETS.recursion;
+        const res = await new Promise(r => window.RealPythonEngine.run(code, [], { onDone: r }));
+        window.UI.setSnapshots(res.snapshots);
+        // Find step with max depth (e.g. depth 4)
+        let maxDepthIdx = 0, maxDepth = 0;
+        res.snapshots.forEach((s, i) => {
+          if (s.callStack && s.callStack.length > maxDepth) {
+            maxDepth = s.callStack.length;
+            maxDepthIdx = i;
+          }
+        });
+        window.UI.renderSnapshot(maxDepthIdx);
+      })()
+    `);
+    await new Promise(r => setTimeout(r, 200));
+    await cdp.captureScreenshot('screenshot_recursion.png');
+
+    // Screenshot 2: Aliasing (nums1 = [1, 2, 3]; nums2 = nums1; nums2.append(4))
+    console.log('Generating Screenshot 2: Aliasing (List reference aliasing in Memory View)...');
+    await cdp.evaluate(`
+      (async function() {
+        const code = window.PRESETS.aliasing;
+        const res = await new Promise(r => window.RealPythonEngine.run(code, [], { onDone: r }));
+        window.UI.setSnapshots(res.snapshots);
+        // Last step where nums1 and nums2 share the modified list [1, 2, 3, 4]
+        window.UI.renderSnapshot(res.snapshots.length - 1);
+      })()
+    `);
+    await new Promise(r => setTimeout(r, 200));
+    await cdp.captureScreenshot('screenshot_aliasing.png');
+
+    // Screenshot 3: Error case (ZeroDivisionError)
+    console.log('Generating Screenshot 3: Runtime Error (ZeroDivisionError)...');
+    await cdp.evaluate(`
+      (async function() {
+        const code = "def divide(a, b):\\n    return a / b\\n\\nres = divide(10, 0)\\n";
+        const res = await new Promise(r => window.RealPythonEngine.run(code, [], { onDone: r }));
+        window.UI.setSnapshots(res.snapshots);
+        window.UI.renderSnapshot(res.snapshots.length - 1);
+      })()
+    `);
+    await new Promise(r => setTimeout(r, 200));
+    await cdp.captureScreenshot('screenshot_error.png');
+
+    // Screenshot 4: Incomplete step (Watchdog timeout with amber badge)
+    console.log('Generating Screenshot 4: Incomplete step ([⏱️ Interrupted] Amber Badge)...');
+    await cdp.evaluate(`
+      (async function() {
+        const code = "a = 10\\nb = 20\\nc = a + b\\nd = [1, 2, 3]\\ne = len(d)\\nx = 10 ** 100000000\\n";
+        const res = await new Promise(r => window.RealPythonEngine.run(code, [], { onTimeout: r, timeoutMs: 500 }));
+        window.UI.setSnapshots(res.snapshots);
+        window.UI.renderSnapshot(res.snapshots.length - 1);
+      })()
+    `);
+    await new Promise(r => setTimeout(r, 200));
+    await cdp.captureScreenshot('screenshot_incomplete.png');
+
+    // =========================================================================
+    // TASK 6: COLD-LOAD MEASUREMENT UNDER 10 MBPS SERVER THROTTLING
+    // =========================================================================
+    console.log('\n------------------------------------------------------------');
+    console.log('Task 6: Cold-Load Measurement with 10 Mbps Throttling Proxy');
+    console.log('------------------------------------------------------------\n');
 
     console.log('Clearing browser cache via CDP Network.clearBrowserCache...');
     await cdp.send('Network.clearBrowserCache');
 
-    console.log('Terminating active worker to force genuine Cold Load over 10 Mbps link...');
+    console.log('Terminating active worker...');
     await cdp.evaluate('window.RealPythonEngine.terminate()');
 
-    console.log('Measuring Cold Load & Initialization Time (10 Mbps Throttled)...');
-    const tCold0 = Date.now();
-    await cdp.evaluate('window.RealPythonEngine.init()');
-    const cold10MbpsMs = Date.now() - tCold0;
+    console.log('Enabling HTTP Server Throttling at 10 Mbps (1,250,000 bytes/sec)...');
+    resetTransferTracking();
+    setServerThrottle(1250000); // 10 Mbps = 1.25 MB/s
 
-    console.log(`✓ Cold Load Time (10 Mbps Throttled): ${cold10MbpsMs} ms (~${(cold10MbpsMs / 1000).toFixed(2)}s)`);
-    console.log(`  Assets fetched & compiled: pyodide.mjs + pyodide.asm.wasm (~10 MB) + python_stdlib.zip (~3 MB)`);
-    console.log(`  Status: Worker initialized and ready for execution.`);
+    console.log('Starting Pyodide Cold Load over 10 Mbps throttled stream...');
+    const tCold0 = performance.now();
+    await cdp.evaluate('window.RealPythonEngine.init()');
+    const coldDurationMs = performance.now() - tCold0;
+
+    // Turn off throttling
+    setServerThrottle(0);
+
+    console.log(`\n✓ Cold Load Completed in ${coldDurationMs.toFixed(1)} ms (${(coldDurationMs / 1000).toFixed(2)} seconds)`);
+
+    console.log('\nTransferred Assets Breakdown:');
+    console.log(`| ${'File Name'.padEnd(28)} | ${'Transferred Bytes'.padEnd(18)} | ${'Size (MB/KB)'.padEnd(14)} |`);
+    console.log(`|${'-'.repeat(30)}|${'-'.repeat(20)}|${'-'.repeat(16)}|`);
+    let totalBytes = 0;
+    for (const [fname, stats] of Object.entries(fileTransfers)) {
+      totalBytes += stats.bytes;
+      const sizeStr = stats.bytes > 1048576 
+        ? `${(stats.bytes / 1048576).toFixed(2)} MB`
+        : `${(stats.bytes / 1024).toFixed(1)} KB`;
+      console.log(`| ${fname.padEnd(28)} | ${(stats.bytes.toLocaleString() + ' B').padEnd(18)} | ${sizeStr.padEnd(14)} |`);
+    }
+    console.log(`|${'-'.repeat(30)}|${'-'.repeat(20)}|${'-'.repeat(16)}|`);
+    console.log(`| ${'TOTAL TRANSFERRED'.padEnd(28)} | ${(totalBytes.toLocaleString() + ' B').padEnd(18)} | ${((totalBytes / 1048576).toFixed(2) + ' MB').padEnd(14)} |`);
+
+    const theoreticalNetworkMs = (totalBytes / 1250000) * 1000;
+    const wasmInitMs = Math.max(0, coldDurationMs - theoreticalNetworkMs);
+    console.log(`\nAnalysis:`);
+    console.log(`- Theoretical Network Transfer Time (10 Mbps = 1.25 MB/s): ${(theoreticalNetworkMs / 1000).toFixed(2)} s`);
+    console.log(`- WebAssembly Compilation & Runtime Init: ${(wasmInitMs / 1000).toFixed(2)} s`);
+    console.log(`- Total Cold Load Time: ${(coldDurationMs / 1000).toFixed(2)} s`);
 
     console.log('\n============================================================');
-    console.log(' ALL 8 TASKS VERIFIED AND PASSING IN REAL BROWSER!          ');
+    console.log(' ALL VERIFICATIONS & SCREENSHOTS COMPLETED SUCCESSFULLY!    ');
     console.log('============================================================\n');
 
   } finally {

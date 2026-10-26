@@ -83,7 +83,11 @@
         stepLabel.textContent = `Step ${currentIndex + 1} of ${snapshots.length}`;
 
         storyEventType.textContent = snap.event.toUpperCase();
-        storyStepInfo.textContent = `Line ${snap.line} • Step ${snap.step}`;
+        if (snap.incomplete) {
+          storyStepInfo.innerHTML = `Line ${snap.line} • Step ${snap.step} <span class="badge-incomplete" style="display: inline-block; background: #f59e0b; color: #111827; font-weight: 700; padding: 2px 6px; border-radius: 4px; font-size: 0.72rem; margin-left: 6px;">⏱️ Interrupted</span>`;
+        } else {
+          storyStepInfo.textContent = `Line ${snap.line} • Step ${snap.step}`;
+        }
         storyBody.textContent = snap.story;
         storyDetail.textContent = snap.stmt ? `Code: ${snap.stmt}` : snap.explanation;
 
@@ -1143,6 +1147,12 @@ print("Is Balanced:", is_valid)`
               g.classList.toggle("active", i + 1 === lineNum);
             });
           }
+        },
+        renderSnapshot: (idx) => renderSnapshot(idx),
+        renderTraceTable: (curIdx) => renderTraceTable(curIdx),
+        setSnapshots: (snaps) => {
+          snapshots = snaps;
+          if (scrubber) scrubber.max = snapshots.length;
         },
         stepForward,
         stepBackward

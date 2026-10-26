@@ -33,8 +33,9 @@ MAX_OUTPUT_LINES = 200
 MAX_BYTECODE_PER_LINE = 4
 MAX_CONTAINER_ITEMS = 50
 FINGERPRINT_THRESHOLD = 10000
-STREAM_STEP_THRESHOLD = 5
-STREAM_TIME_THRESHOLD = 0.020
+STREAM_EARLY_STEP_LIMIT = 100
+STREAM_BATCH_STEP_THRESHOLD = 20
+STREAM_BATCH_TIME_THRESHOLD = 0.020
 
 # Safe CBSE curriculum standard library allowlist
 SAFE_CURRICULUM_MODULES = {
@@ -710,7 +711,10 @@ class DevarenaTracer:
         self.snapshots.append(snap)
         self.chunk_buffer.append(snap)
         if self.stream_flush_on_line:
-            self.check_flush_chunk(force=True)
+            if self.step_count <= STREAM_EARLY_STEP_LIMIT:
+                self.check_flush_chunk(force=True)
+            else:
+                self.check_flush_chunk()
         else:
             self.check_flush_chunk()
         return snap_idx
@@ -806,7 +810,9 @@ class DevarenaTracer:
             return
         import time
         now = time.perf_counter()
-        if force or len(self.chunk_buffer) >= STREAM_STEP_THRESHOLD or (now - self.last_flush_time) >= STREAM_TIME_THRESHOLD:
+        threshold = 1 if (self.stream_flush_on_line and self.step_count <= STREAM_EARLY_STEP_LIMIT) else (STREAM_BATCH_STEP_THRESHOLD if self.stream_flush_on_line else CHUNK_SIZE)
+        time_threshold = STREAM_BATCH_TIME_THRESHOLD
+        if force or len(self.chunk_buffer) >= threshold or (now - self.last_flush_time) >= time_threshold:
             msg = {
                 "type": "CHUNK",
                 "snapshots": self.chunk_buffer
