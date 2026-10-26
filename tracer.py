@@ -602,6 +602,7 @@ class DevarenaTracer:
         self.posted_chunk_count = 0  # number of snapshots already posted to main thread
         self.frame_pending = {}      # frame_id -> snapshot_index
         self.frame_prev_vars = {}    # frame_id -> frozen serialized vars dict
+        self.module_frame_id = None
         self.active_exception_id = None
         self.last_exception_snap_idx = None
         self.is_terminated = False
@@ -617,6 +618,7 @@ class DevarenaTracer:
         self.posted_chunk_count = 0
         self.frame_pending.clear()
         self.frame_prev_vars.clear()
+        self.module_frame_id = None
         self.active_exception_id = None
         self.last_exception_snap_idx = None
         self.is_terminated = False
@@ -719,7 +721,7 @@ class DevarenaTracer:
             self.check_flush_chunk()
         return snap_idx
 
-    def backfill_step(self, snap_idx, frame=None, next_line_no=None, return_val_obj=None, explicit_vars=None):
+    def backfill_step(self, snap_idx, frame=None, next_line_no=None, return_val_obj=None, explicit_vars=None, fid=None):
         """
         Back-fills dynamic fields into snapshot at snap_idx.
         Path A: If snapshot is still in chunk_buffer, mutate in-place.
@@ -743,7 +745,8 @@ class DevarenaTracer:
         # Task 8: Omit duplicate globals dict at module level where vars === globals
         payload_globals = {} if is_module else serialized_globals
 
-        fid = id(frame) if frame is not None else snap_idx
+        if fid is None:
+            fid = id(frame) if frame is not None else (self.module_frame_id if is_module else snap_idx)
         prev_vars = self.frame_prev_vars.get(fid, {})
         changed_vars = diff_scope(prev_vars, final_vars)
         self.frame_prev_vars[fid] = final_vars.copy()
@@ -847,13 +850,15 @@ class DevarenaTracer:
         # Back-fill any remaining pending snapshots (e.g. module level that completed)
         for fid, pending_idx in list(self.frame_pending.items()):
             self.frame_pending.pop(fid, None)
-            self.backfill_step(pending_idx)
+            self.backfill_step(pending_idx, fid=fid)
 
     def trace_dispatch(self, frame, event, arg):
         if not self.should_trace_frame(frame):
             return None
 
         fid = id(frame)
+        if frame.f_code.co_name == '<module>':
+            self.module_frame_id = fid
         line_no = frame.f_lineno
 
         # 1. LINE EVENT
@@ -875,6 +880,9 @@ class DevarenaTracer:
 
             # Skip duplicate return statement line step to match JS engine
             if line_no in self.analyzer.return_lines:
+                if fid in self.frame_pending:
+                    pending_idx = self.frame_pending.pop(fid)
+                    self.backfill_step(pending_idx, frame, next_line_no=line_no)
                 return self.trace_dispatch
 
             # Synthetic else step handling (matching JS engine parity)
@@ -967,12 +975,12 @@ class DevarenaTracer:
             ret_val_obj = serialize_val(arg)
             if fid in self.frame_pending:
                 pending_idx = self.frame_pending.pop(fid)
-                self.backfill_step(pending_idx, frame, return_val_obj=ret_val_obj)
+                self.backfill_step(pending_idx, frame, next_line_no=frame.f_lineno, return_val_obj=ret_val_obj)
 
             # Emit single return snapshot matching JS engine at caller line
             snap_idx = self.emit_static_snapshot(caller_frame or frame, caller_line, 'return')
             self.snapshots[snap_idx]["return_value"] = ret_val_obj
-            self.backfill_step(snap_idx, frame, return_val_obj=ret_val_obj)
+            self.backfill_step(snap_idx, caller_frame or frame, return_val_obj=ret_val_obj)
 
             # If caller line was an assignment with a function call (e.g. bill = compute_bill(...)),
             # emit the completed assign step at caller line
@@ -1116,11 +1124,13 @@ class DevarenaTracer:
                     err_snap["globals"] = {} if is_mod else serialize_scope(self.user_globals)
                     err_snap["callStack"] = self.get_call_stack_models(final_frame)
                     err_snap["depth"] = len(err_snap["callStack"])
+                err_snap["changed"] = []
                 if self.last_exception_snap_idx < self.posted_chunk_count:
                     self.post_message(json.dumps({
                         "type": "PATCH",
                         "idx": self.last_exception_snap_idx,
                         "event": "error",
+                        "changed": [],
                         "story": err_snap["story"],
                         "explanation": err_snap["explanation"],
                         "error": err_snap["error"],

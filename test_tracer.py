@@ -549,5 +549,44 @@ class TestDevarenaTracer(unittest.TestCase):
         self.assertEqual(len(err_snaps), 0)
 
 
+    # --------------------------------------------------------------------------
+    # 26. test_if_cond_return_taken
+    # --------------------------------------------------------------------------
+    def test_if_cond_return_taken(self):
+        """Branch condition evaluates to True when body returns immediately."""
+        code = (
+            "def check_pos(x):\n"
+            "    if x > 0:\n"
+            "        return True\n"
+            "    return False\n"
+            "\n"
+            "ans = check_pos(5)\n"
+        )
+        snaps = self.tracer.run(code)
+        branch_snap = next(s for s in snaps if "if x > 0:" in s["stmt"])
+        self.assertIsNotNone(branch_snap["condition"])
+        self.assertTrue(branch_snap["condition"]["result"])
+        self.assertIn("True", branch_snap["story"])
+
+    # --------------------------------------------------------------------------
+    # 27. test_if_cond_return_not_taken
+    # --------------------------------------------------------------------------
+    def test_if_cond_return_not_taken(self):
+        """Branch condition evaluates to False when body is skipped and fallthrough returns."""
+        code = (
+            "def check_pos(x):\n"
+            "    if x > 0:\n"
+            "        return True\n"
+            "    return False\n"
+            "\n"
+            "ans = check_pos(-5)\n"
+        )
+        snaps = self.tracer.run(code)
+        branch_snap = next(s for s in snaps if "if x > 0:" in s["stmt"])
+        self.assertIsNotNone(branch_snap["condition"])
+        self.assertFalse(branch_snap["condition"]["result"])
+        self.assertIn("False", branch_snap["story"])
+
+
 if __name__ == "__main__":
     unittest.main()

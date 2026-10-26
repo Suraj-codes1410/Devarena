@@ -82,10 +82,17 @@
         scrubber.value = currentIndex + 1;
         stepLabel.textContent = `Step ${currentIndex + 1} of ${snapshots.length}`;
 
-        storyEventType.textContent = snap.event.toUpperCase();
-        if (snap.incomplete) {
+        if (snap.event === 'error') {
+          storyEventType.textContent = 'RUNTIME ERROR';
+          storyEventType.style.color = 'var(--accent-red)';
+          storyStepInfo.innerHTML = `Line ${snap.line} • Step ${snap.step} <span class="badge-error" style="display: inline-block; background: var(--accent-red, #ef4444); color: #fff; font-weight: 700; padding: 2px 6px; border-radius: 4px; font-size: 0.72rem; margin-left: 6px;">💥 Error</span>`;
+        } else if (snap.incomplete) {
+          storyEventType.textContent = snap.event.toUpperCase();
+          storyEventType.style.color = '';
           storyStepInfo.innerHTML = `Line ${snap.line} • Step ${snap.step} <span class="badge-incomplete" style="display: inline-block; background: #f59e0b; color: #111827; font-weight: 700; padding: 2px 6px; border-radius: 4px; font-size: 0.72rem; margin-left: 6px;">⏱️ Interrupted</span>`;
         } else {
+          storyEventType.textContent = snap.event.toUpperCase();
+          storyEventType.style.color = '';
           storyStepInfo.textContent = `Line ${snap.line} • Step ${snap.step}`;
         }
         storyBody.textContent = snap.story;
