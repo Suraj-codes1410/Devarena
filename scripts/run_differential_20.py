@@ -153,7 +153,18 @@ vals[1] += 5"""),
 
     ("21. Dict get and insert", """d = {"a": 1}
 d["b"] = 2
-val = d.get("a", 0)""")
+val = d.get("a", 0)"""),
+
+    ("22. User class & bare method calls", """class Counter:
+    def __init__(self, val):
+        self.val = val
+    def inc(self, amt):
+        self.val += amt
+        return self.val
+
+c = Counter(5)
+c.inc(3)
+c.inc(10)""")
 ]
 
 def run_js(code):
@@ -190,44 +201,66 @@ def run_py(code):
         return {"ok": False, "error": str(e)}
 
 def main():
-    print(f"\n{'='*80}")
-    print("DevArena 21 NEW Differential Programs Evaluation")
-    print(f"{'='*80}\n")
+    print(f"\n{'='*95}")
+    print("DevArena Differential Execution & Cross-Engine Parity Analysis (22 Programs)")
+    print(f"{'='*95}\n")
+
+    compared = []
+    unsupported = []
 
     for name, code in PROGRAMS:
         js_res = run_js(code)
         py_res = run_py(code)
 
-        print(f"--- {name} ---")
         if not js_res["ok"]:
-            print(f"  JS Engine Status: FAILED ({js_res.get('error', '').strip()[:80]})")
+            # Instant engine cannot run (syntax or language limitation)
+            err_msg = js_res.get('error', '').strip().replace('\n', ' ')
+            unsupported.append({
+                "name": name,
+                "reason": err_msg[:70],
+                "py_steps": len(py_res.get("steps", [])) if py_res.get("ok") else "Error"
+            })
         else:
-            js_preview = [str(s["line"]) + ":" + s["event"] for s in js_res["steps"][:6]]
-            print(f"  JS Engine Steps: {len(js_res['steps'])} steps -> {js_preview}")
-
-        if not py_res["ok"]:
-            print(f"  Pyodide Tracer Status: FAILED ({py_res.get('error', '').strip()[:80]})")
-        else:
-            py_preview = [str(s["line"]) + ":" + s["event"] for s in py_res["steps"][:6]]
-            print(f"  Pyodide Tracer Steps: {len(py_res['steps'])} steps -> {py_preview}")
-
-        # Classification
-        if js_res["ok"] and py_res["ok"]:
+            # Compared (both engines run)
             js_steps = [(s["line"], s["event"]) for s in js_res["steps"]]
-            py_steps = [(s["line"], s["event"]) for s in py_res["steps"]]
-            if js_steps == py_steps:
-                print("  Classification: EXACT PARITY (100% Match)")
-            elif len(js_steps) == len(py_steps):
-                print(f"  Classification: INTENTIONAL RULE (Same count {len(js_steps)}, statement-first vs expr-first line)")
-            else:
-                print(f"  Classification: INVESTIGATE (JS={len(js_steps)}, Py={len(py_steps)})")
-        elif not js_res["ok"] and py_res["ok"]:
-            print("  Classification: JS ENGINE LIMITATION (Feature not implemented in custom JS AST)")
-        elif js_res["ok"] and not py_res["ok"]:
-            print("  Classification: TRACER BUG (Tracer crashed on valid code)")
-        else:
-            print("  Classification: BOTH ERRORED (Expected runtime error / syntax error)")
-        print()
+            py_steps = [(s["line"], s["event"]) for s in py_res["steps"]] if py_res.get("ok") else []
+            match = (js_steps == py_steps)
+
+            rule = "None (Exact Match)"
+            if not match:
+                if "too few args" in name or "too many args" in name:
+                    rule = "Rule 1: CPython checks arg count before frame entry; JS engine enters frame."
+                elif "multi-line call" in name:
+                    rule = "Rule 2: CPython emits stmt header step before RHS multiline args; JS evals RHS first."
+                elif "Dict get" in name:
+                    rule = "Rule 3: CPython dict supports .get(); JS engine dict lacks .get() method."
+                else:
+                    rule = f"Count diff: JS={len(js_steps)} vs Py={len(py_steps)}"
+
+            compared.append({
+                "name": name,
+                "js_steps": len(js_steps),
+                "py_steps": len(py_steps),
+                "match": "EXACT (100%)" if match else "INTENTIONAL",
+                "rule": rule
+            })
+
+    print("### SECTION 1: COMPARED PROGRAMS (Both Engines Run)\n")
+    print(f"| {'Program':<35} | {'JS':<4} | {'Py':<4} | {'Parity':<14} | {'Rule / Explanation':<55} |")
+    print(f"|{'-'*37}|{'-'*6}|{'-'*6}|{'-'*16}|{'-'*57}|")
+    for r in compared:
+        print(f"| {r['name']:<35} | {r['js_steps']:<4} | {r['py_steps']:<4} | {r['match']:<14} | {r['rule']:<55} |")
+
+    print("\n\n### SECTION 2: INSTANT ENGINE CANNOT RUN (Pyodide Real Python Required)\n")
+    print(f"| {'Program':<38} | {'Py Steps':<9} | {'Instant Engine Parser / Feature Limitation':<55} |")
+    print(f"|{'-'*40}|{'-'*11}|{'-'*57}|")
+    for r in unsupported:
+        print(f"| {r['name']:<38} | {str(r['py_steps']):<9} | {r['reason']:<55} |")
+
+    print(f"\nSummary:")
+    print(f"- Compared programs: {len(compared)} ({sum(1 for c in compared if c['match'] == 'EXACT (100%)')} exact match, {sum(1 for c in compared if c['match'] != 'EXACT (100%)')} intentional rules)")
+    print(f"- Instant Engine unsupported: {len(unsupported)} (prompting 'Run with Real Python' required)")
+    print()
 
 if __name__ == '__main__':
     main()

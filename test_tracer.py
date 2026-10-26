@@ -57,7 +57,7 @@ class TestDevarenaTracer(unittest.TestCase):
             "ans = fact(5)\n"
         )
         snaps = self.tracer.run(code)
-        ans_snap = next(s for s in snaps if "ans = fact(5)" in s["stmt"])
+        ans_snap = [s for s in snaps if "ans = fact(5)" in s["stmt"] and s["event"] == "assign"][0]
         self.assertEqual(ans_snap["vars"]["ans"]["value"], 120)
         max_depth = max(s["depth"] for s in snaps)
         self.assertEqual(max_depth, 5)
@@ -174,9 +174,12 @@ class TestDevarenaTracer(unittest.TestCase):
         done_msg = next((m for m in self.posted_messages if m.get("type") == "DONE"), None)
         self.assertEqual(done_msg["status"], "ERROR")
 
-        # Verify exactly one informational exception step is emitted (unwinding collapsed)
+        # Task 5: Verify unhandled exception step is merged into the single terminal error snapshot
         exc_steps = [s for s in snaps if s["event"] == "exception"]
-        self.assertEqual(len(exc_steps), 1)
+        self.assertEqual(len(exc_steps), 0)
+
+        err_steps = [s for s in snaps if s["event"] == "error"]
+        self.assertEqual(len(err_steps), 1)
 
         # Terminal snapshot is the unhandled error snapshot
         last = snaps[-1]
@@ -189,8 +192,12 @@ class TestDevarenaTracer(unittest.TestCase):
     # --------------------------------------------------------------------------
     def test_backfill_in_chunk_buffer_vs_patch(self):
         """Verifies Path A (in-buffer mutation) vs Path B (PATCH message across chunk boundary)."""
+        # Test with stream_flush_on_line=False to verify chunk-boundary thresholding
+        tracer_buffered = DevarenaTracer(post_message_fn=self.tracer.post_message, stream_flush_on_line=False)
+
         # Path A: short run within single chunk (< 50 steps)
-        self.tracer.run("x = 1\ny = 2\nz = x + y\n")
+        self.posted_messages.clear()
+        tracer_buffered.run("x = 1\ny = 2\nz = x + y\n")
         patch_msgs_short = [m for m in self.posted_messages if m.get("type") == "PATCH"]
         self.assertEqual(len(patch_msgs_short), 0)
 
@@ -204,7 +211,7 @@ class TestDevarenaTracer(unittest.TestCase):
             "    return s\n"
             "ans = compute()\n"
         )
-        self.tracer.run(code_long)
+        tracer_buffered.run(code_long)
         patch_msgs_long = [m for m in self.posted_messages if m.get("type") == "PATCH"]
         self.assertGreater(len(patch_msgs_long), 0)
 
@@ -399,7 +406,7 @@ class TestDevarenaTracer(unittest.TestCase):
         snaps = self.tracer.run(code)
         done_msg = next((m for m in self.posted_messages if m.get("type") == "DONE"), None)
         self.assertEqual(done_msg["status"], "SUCCESS")
-        s1_snap = next(s for s in snaps if "s1 = Student" in s["stmt"])
+        s1_snap = [s for s in snaps if "s1 = Student" in s["stmt"] and s["event"] == "assign"][0]
         s1_obj = s1_snap["vars"]["s1"]
         self.assertEqual(s1_obj["type"], "Student")
         self.assertIn("name", s1_obj["value"])
@@ -461,7 +468,7 @@ class TestDevarenaTracer(unittest.TestCase):
             "res = is_even(4)\n"
         )
         snaps = self.tracer.run(code)
-        res_snap = next(s for s in snaps if "res = is_even" in s["stmt"])
+        res_snap = [s for s in snaps if "res = is_even" in s["stmt"] and s["event"] == "assign"][0]
         self.assertEqual(res_snap["vars"]["res"]["value"], True)
 
     # --------------------------------------------------------------------------
@@ -495,6 +502,51 @@ class TestDevarenaTracer(unittest.TestCase):
         return_snaps = [s for s in snaps if s["event"] == "return"]
         self.assertEqual(len(return_snaps), 1)
         self.assertEqual(return_snaps[0]["return_value"]["value"], 5)
+
+    # --------------------------------------------------------------------------
+    # 23. test_changed_fingerprint_at_index_70
+    # --------------------------------------------------------------------------
+    def test_changed_fingerprint_at_index_70(self):
+        """Replaces element at index 70 in a 100-element list. Full fingerprint detects change in-place."""
+        code = (
+            "arr = list(range(100))\n"
+            "arr[70] = 999\n"
+        )
+        snaps = self.tracer.run(code)
+        mutate_snap = next(s for s in snaps if "arr[70] = 999" in s["stmt"])
+        self.assertIn("arr", mutate_snap["changed"])
+
+    # --------------------------------------------------------------------------
+    # 24. test_unhandled_exception_single_error_snapshot
+    # --------------------------------------------------------------------------
+    def test_unhandled_exception_single_error_snapshot(self):
+        """Top-level unhandled exception produces exactly 1 terminal error snapshot (no extra exception step)."""
+        code = "1 / 0\n"
+        snaps = self.tracer.run(code)
+        exc_snaps = [s for s in snaps if s["event"] == "exception"]
+        err_snaps = [s for s in snaps if s["event"] == "error"]
+        self.assertEqual(len(exc_snaps), 0)
+        self.assertEqual(len(err_snaps), 1)
+        self.assertEqual(err_snaps[0]["error"]["type"], "ZeroDivisionError")
+
+    # --------------------------------------------------------------------------
+    # 25. test_handled_exception_retains_informational_step
+    # --------------------------------------------------------------------------
+    def test_handled_exception_retains_informational_step(self):
+        """Handled exception retains informational exception step and finishes with SUCCESS."""
+        code = (
+            "try:\n"
+            "    x = 1 / 0\n"
+            "except ZeroDivisionError:\n"
+            "    handled = True\n"
+        )
+        snaps = self.tracer.run(code)
+        done_msg = next((m for m in self.posted_messages if m.get("type") == "DONE"), None)
+        self.assertEqual(done_msg["status"], "SUCCESS")
+        exc_snaps = [s for s in snaps if s["event"] == "exception"]
+        err_snaps = [s for s in snaps if s["event"] == "error"]
+        self.assertEqual(len(exc_snaps), 1)
+        self.assertEqual(len(err_snaps), 0)
 
 
 if __name__ == "__main__":

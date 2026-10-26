@@ -11,6 +11,7 @@ const RealPythonEngine = (function() {
   let status = 'uninitialized'; // 'uninitialized' | 'loading' | 'ready' | 'running' | 'error' | 'unavailable'
   let watchdogTimer = null;
   let currentRunId = 0;
+  let initPromise = null;
 
   // Active execution state
   let currentSnapshots = [];
@@ -41,9 +42,13 @@ const RealPythonEngine = (function() {
       return Promise.resolve();
     }
 
+    if (initPromise) {
+      return initPromise;
+    }
+
     status = 'loading';
 
-    return new Promise((resolve, reject) => {
+    initPromise = new Promise((resolve, reject) => {
       try {
         if (worker) {
           try { worker.terminate(); } catch (e) {}
@@ -59,11 +64,13 @@ const RealPythonEngine = (function() {
 
           if (msg.type === 'READY') {
             status = 'ready';
+            initPromise = null;
             worker.removeEventListener('message', onInitMessage);
             worker.addEventListener('message', handleWorkerMessage);
             resolve();
           } else if (msg.type === 'INIT_ERROR') {
             status = 'error';
+            initPromise = null;
             worker.removeEventListener('message', onInitMessage);
             reject(new Error(msg.message || 'Failed to initialize Pyodide worker.'));
           }
@@ -72,15 +79,19 @@ const RealPythonEngine = (function() {
         worker.addEventListener('message', onInitMessage);
         worker.addEventListener('error', function(err) {
           status = 'error';
+          initPromise = null;
           reject(err);
         });
 
         worker.postMessage({ type: 'INIT' });
       } catch (err) {
         status = 'error';
+        initPromise = null;
         reject(err);
       }
     });
+
+    return initPromise;
   }
 
   function handleWorkerMessage(event) {
@@ -169,7 +180,8 @@ const RealPythonEngine = (function() {
       worker = null;
     }
 
-    status = 'ready';
+    status = 'uninitialized';
+    initPromise = null;
 
     // Mark any uncompleted snapshots as incomplete
     currentSnapshots.forEach(s => {
@@ -226,6 +238,7 @@ const RealPythonEngine = (function() {
       try { worker.terminate(); } catch (e) {}
       worker = null;
     }
+    initPromise = null;
     status = 'uninitialized';
   }
 

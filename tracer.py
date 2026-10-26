@@ -31,6 +31,10 @@ MAX_STEPS = 2000
 CHUNK_SIZE = 50
 MAX_OUTPUT_LINES = 200
 MAX_BYTECODE_PER_LINE = 4
+MAX_CONTAINER_ITEMS = 50
+FINGERPRINT_THRESHOLD = 10000
+STREAM_STEP_THRESHOLD = 5
+STREAM_TIME_THRESHOLD = 0.020
 
 # Safe CBSE curriculum standard library allowlist
 SAFE_CURRICULUM_MODULES = {
@@ -112,7 +116,10 @@ def serialize_val(val, seen_memo=None, depth=0):
         displays = [c["display"] for c in children]
         if truncated:
             displays.append("…")
-        content_hash = hash((total_len, tuple(id(x) for x in sliced), tuple(id(x) for x in items[-10:] if total_len > MAX_CONTAINER_ITEMS)))
+        if total_len <= FINGERPRINT_THRESHOLD:
+            content_hash = hash((total_len, tuple(map(id, items))))
+        else:
+            content_hash = hash((total_len, tuple(map(id, items[:MAX_CONTAINER_ITEMS])), tuple(map(id, items[-10:]))))
         return {
             "type": "list",
             "id": obj_id,
@@ -136,7 +143,10 @@ def serialize_val(val, seen_memo=None, depth=0):
             display_str = f"({displays[0]},)"
         else:
             display_str = f"({', '.join(displays)})"
-        content_hash = hash((total_len, tuple(id(x) for x in sliced), tuple(id(x) for x in items[-10:] if total_len > MAX_CONTAINER_ITEMS)))
+        if total_len <= FINGERPRINT_THRESHOLD:
+            content_hash = hash((total_len, tuple(map(id, items))))
+        else:
+            content_hash = hash((total_len, tuple(map(id, items[:MAX_CONTAINER_ITEMS])), tuple(map(id, items[-10:]))))
         return {
             "type": "tuple",
             "id": obj_id,
@@ -157,7 +167,10 @@ def serialize_val(val, seen_memo=None, depth=0):
         if truncated:
             displays.append("…")
         display_str = "set()" if total_len == 0 else f"{{{', '.join(displays)}}}"
-        content_hash = hash((total_len, tuple(id(x) for x in sliced)))
+        if total_len <= FINGERPRINT_THRESHOLD:
+            content_hash = hash((total_len, frozenset(map(id, items))))
+        else:
+            content_hash = hash((total_len, tuple(map(id, sliced))))
         return {
             "type": "set",
             "id": obj_id,
@@ -184,7 +197,10 @@ def serialize_val(val, seen_memo=None, depth=0):
             pair_displays.append(f"{k_serialized['display']}: {v_serialized['display']}")
         if truncated:
             pair_displays.append("…")
-        content_hash = hash((total_len, tuple((id(k), id(v)) for k, v in pairs)))
+        if total_len <= FINGERPRINT_THRESHOLD:
+            content_hash = hash((total_len, tuple((k, id(v)) for k, v in val.items())))
+        else:
+            content_hash = hash((total_len, tuple((id(k), id(v)) for k, v in pairs)))
         return {
             "type": "dict",
             "id": obj_id,
@@ -359,10 +375,12 @@ class AstAnalyzer:
         self.multiline_continuation_lines = set()
         self.multiline_statements = set()
         self.bare_call_lines = set()
+        self.assign_call_lines = set()
         self.else_map = {}
 
         try:
             tree = ast.parse(source_code)
+            user_funcs = {node.name for node in ast.walk(tree) if isinstance(node, ast.FunctionDef)}
             for node in ast.walk(tree):
                 if hasattr(node, 'lineno'):
                     self.node_by_line[node.lineno] = node
@@ -376,6 +394,10 @@ class AstAnalyzer:
                         self.multiline_statements.add(s)
                         for l in range(s + 1, e + 1):
                             self.multiline_continuation_lines.add(l)
+                    if isinstance(node, (ast.Assign, ast.AugAssign)):
+                        val_node = getattr(node, 'value', None)
+                        if val_node and any(isinstance(desc, ast.Call) for desc in ast.walk(val_node)):
+                            self.assign_call_lines.add(node.lineno)
 
                 elif isinstance(node, ast.If):
                     self.if_nodes[node.lineno] = node
@@ -411,14 +433,17 @@ class AstAnalyzer:
                         for l in range(test_s + 1, test_e + 1):
                             self.multiline_continuation_lines.add(l)
                 elif isinstance(node, ast.Return):
-                    self.return_lines.add(node.lineno)
+                    val_node = getattr(node, 'value', None)
+                    calls = [desc for desc in ast.walk(val_node) if isinstance(desc, ast.Call)] if val_node else []
+                    has_call = any(getattr(c.func, 'id', '') in user_funcs or isinstance(c.func, ast.Attribute) for c in calls)
+                    if not has_call:
+                        self.return_lines.add(node.lineno)
                     s = node.lineno
                     e = getattr(node, 'end_lineno', s) or s
                     if e > s:
                         for l in range(s + 1, e + 1):
                             self.multiline_continuation_lines.add(l)
 
-            user_funcs = {node.name for node in ast.walk(tree) if isinstance(node, ast.FunctionDef)}
             for node in ast.walk(tree):
                 if isinstance(node, ast.Expr) and isinstance(node.value, ast.Call):
                     func_id = getattr(node.value.func, 'id', None)
@@ -558,8 +583,9 @@ class DevarenaTracer:
     Tracing harness implementing the DevArena Engine-Agnostic Snapshot Contract.
     """
 
-    def __init__(self, post_message_fn=None):
+    def __init__(self, post_message_fn=None, stream_flush_on_line=True):
         self.post_message = post_message_fn or (lambda s: None)
+        self.stream_flush_on_line = stream_flush_on_line
         self.code_str = ""
         self.code_obj = None
         self.analyzer = None
@@ -576,7 +602,9 @@ class DevarenaTracer:
         self.frame_pending = {}      # frame_id -> snapshot_index
         self.frame_prev_vars = {}    # frame_id -> frozen serialized vars dict
         self.active_exception_id = None
+        self.last_exception_snap_idx = None
         self.is_terminated = False
+        self.last_flush_time = 0.0
 
     def reset(self, code_str="", stdin_queue=None):
         """Warm worker per-run reset."""
@@ -589,7 +617,10 @@ class DevarenaTracer:
         self.frame_pending.clear()
         self.frame_prev_vars.clear()
         self.active_exception_id = None
+        self.last_exception_snap_idx = None
         self.is_terminated = False
+        import time
+        self.last_flush_time = time.perf_counter()
 
         self.stdout_io = io.StringIO()
         self.stderr_io = io.StringIO()
@@ -678,7 +709,10 @@ class DevarenaTracer:
         snap_idx = len(self.snapshots)
         self.snapshots.append(snap)
         self.chunk_buffer.append(snap)
-        self.check_flush_chunk()
+        if self.stream_flush_on_line:
+            self.check_flush_chunk(force=True)
+        else:
+            self.check_flush_chunk()
         return snap_idx
 
     def backfill_step(self, snap_idx, frame=None, next_line_no=None, return_val_obj=None, explicit_vars=None):
@@ -691,16 +725,19 @@ class DevarenaTracer:
             return
 
         snap = self.snapshots[snap_idx]
+        is_module = (frame.f_code.co_name == '<module>') if frame is not None else (not snap.get("callStack"))
         serialized_globals = serialize_scope(self.user_globals)
 
         if explicit_vars is not None:
             final_vars = explicit_vars
         elif frame is not None:
-            is_module = (frame.f_code.co_name == '<module>')
             serialized_locals = serialize_scope(frame.f_locals)
             final_vars = serialized_locals if not is_module else serialized_globals
         else:
-            final_vars = serialized_globals if not snap.get("callStack") else (snap.get("vars") or serialized_globals)
+            final_vars = serialized_globals if is_module else (snap.get("vars") or serialized_globals)
+
+        # Task 8: Omit duplicate globals dict at module level where vars === globals
+        payload_globals = {} if is_module else serialized_globals
 
         fid = id(frame) if frame is not None else snap_idx
         prev_vars = self.frame_prev_vars.get(fid, {})
@@ -728,7 +765,7 @@ class DevarenaTracer:
 
         patch_data = {
             "vars": final_vars,
-            "globals": serialized_globals,
+            "globals": payload_globals,
             "changed": changed_vars,
             "output": all_output,
             "condition": condition_info,
@@ -753,7 +790,7 @@ class DevarenaTracer:
                 "type": "PATCH",
                 "idx": snap_idx,
                 "vars": final_vars,
-                "globals": serialized_globals,
+                "globals": payload_globals,
                 "changed": changed_vars,
                 "output": all_output,
                 "condition": condition_info,
@@ -763,9 +800,13 @@ class DevarenaTracer:
             }
             self.post_message(json.dumps(msg))
 
-    def check_flush_chunk(self):
-        """Flushes chunk_buffer if batch threshold reached."""
-        if len(self.chunk_buffer) >= CHUNK_SIZE:
+    def check_flush_chunk(self, force=False):
+        """Flushes chunk_buffer if batch threshold or time interval reached, or if forced."""
+        if not self.chunk_buffer:
+            return
+        import time
+        now = time.perf_counter()
+        if force or len(self.chunk_buffer) >= STREAM_STEP_THRESHOLD or (now - self.last_flush_time) >= STREAM_TIME_THRESHOLD:
             msg = {
                 "type": "CHUNK",
                 "snapshots": self.chunk_buffer
@@ -773,6 +814,7 @@ class DevarenaTracer:
             self.post_message(json.dumps(msg))
             self.posted_chunk_count += len(self.chunk_buffer)
             self.chunk_buffer = []
+            self.last_flush_time = now
 
     def flush_remaining_chunks(self):
         """Flushes any remaining snapshots in chunk_buffer before DONE."""
@@ -810,6 +852,7 @@ class DevarenaTracer:
 
         # 1. LINE EVENT
         if event == 'line':
+            self.active_exception_id = None
             # Skip multiline container continuation lines
             if line_no in self.analyzer.multiline_continuation_lines:
                 return self.trace_dispatch
@@ -823,10 +866,6 @@ class DevarenaTracer:
                 if canon_line in self.analyzer.multiline_statements:
                     if prev_snap['line'] == canon_line and prev_snap.get('stmt') == self.analyzer.get_line_code(canon_line).strip():
                         return self.trace_dispatch
-
-            # Skip bare user function call lines (subsequent 'call' event represents this invocation)
-            if line_no in self.analyzer.bare_call_lines:
-                return self.trace_dispatch
 
             # Skip duplicate return statement line step to match JS engine
             if line_no in self.analyzer.return_lines:
@@ -882,16 +921,41 @@ class DevarenaTracer:
             if frame.f_code.co_name == '<module>':
                 return self.trace_dispatch
 
-            # Emit dedicated call snapshot
-            snap_idx = self.emit_static_snapshot(frame, line_no, 'call')
-            # Immediate back-fill for call event (parameter bindings)
+            caller_frame = frame.f_back
+            caller_line = caller_frame.f_lineno if caller_frame else line_no
+            caller_fid = id(caller_frame) if caller_frame else None
+
+            # Retag call-site pending line step as 'call' if caller is pending at this line
+            if caller_fid and caller_fid in self.frame_pending:
+                pending_idx = self.frame_pending[caller_fid]
+                snap = self.snapshots[pending_idx]
+                snap['line'] = caller_line
+                snap['event'] = 'call'
+                snap['stmt'] = self.analyzer.get_line_code(caller_line).strip()
+                snap['callStack'] = self.get_call_stack_models(frame)
+                snap['depth'] = len(snap['callStack'])
+                self.backfill_step(pending_idx, frame)
+                return self.trace_dispatch
+
+            # Dedicated call snapshot with caller's line
+            snap_idx = self.emit_static_snapshot(caller_frame or frame, caller_line, 'call')
+            snap = self.snapshots[snap_idx]
+            snap['callStack'] = self.get_call_stack_models(frame)
+            snap['depth'] = len(snap['callStack'])
             self.backfill_step(snap_idx, frame)
             return self.trace_dispatch
 
         # 3. RETURN EVENT
         elif event == 'return':
+            if self.active_exception_id is not None:
+                # Frame popped due to unwinding exception, do not emit return snapshot
+                return self.trace_dispatch
+
             if frame.f_code.co_name == '<module>':
                 return self.trace_dispatch
+
+            caller_frame = frame.f_back
+            caller_line = caller_frame.f_lineno if caller_frame else line_no
 
             # Back-fill any pending line in this frame before returning
             ret_val_obj = serialize_val(arg)
@@ -899,11 +963,16 @@ class DevarenaTracer:
                 pending_idx = self.frame_pending.pop(fid)
                 self.backfill_step(pending_idx, frame, return_val_obj=ret_val_obj)
 
-            # Emit single return snapshot matching JS engine
-            call_stack = self.get_call_stack_models(frame)
-            snap_idx = self.emit_static_snapshot(frame, line_no, 'return')
+            # Emit single return snapshot matching JS engine at caller line
+            snap_idx = self.emit_static_snapshot(caller_frame or frame, caller_line, 'return')
             self.snapshots[snap_idx]["return_value"] = ret_val_obj
             self.backfill_step(snap_idx, frame, return_val_obj=ret_val_obj)
+
+            # If caller line was an assignment with a function call (e.g. bill = compute_bill(...)),
+            # emit the completed assign step at caller line
+            if caller_line in self.analyzer.assign_call_lines and caller_frame is not None:
+                assign_idx = self.emit_static_snapshot(caller_frame, caller_line, 'assign')
+                self.frame_pending[id(caller_frame)] = assign_idx
             return self.trace_dispatch
 
         # 4. EXCEPTION EVENT
@@ -918,6 +987,7 @@ class DevarenaTracer:
 
             # Emit informational exception step
             snap_idx = self.emit_static_snapshot(frame, line_no, 'exception')
+            self.last_exception_snap_idx = snap_idx
             self.snapshots[snap_idx]["story"] = f"⚠️ Exception {exc_type.__name__} raised on line {line_no}."
             self.snapshots[snap_idx]["explanation"] = f"Exception signal: {exc_type.__name__}: {exc_val}"
             self.backfill_step(snap_idx, frame)
@@ -1026,28 +1096,56 @@ class DevarenaTracer:
             if final_frame:
                 self.backfill_all_pending(final_frame)
 
-            err_snap = {
-                "step": self.step_count + 1,
-                "line": err_line,
-                "stmt": self.analyzer.get_line_code(err_line).strip(),
-                "event": "error",
-                "vars": serialize_scope(final_frame.f_locals) if final_frame else {},
-                "globals": serialize_scope(self.user_globals),
-                "callStack": self.get_call_stack_models(final_frame) if final_frame else [],
-                "depth": 0,
-                "changed": [],
-                "output": self.get_stdout_lines(),
-                "condition": None,
-                "iteration": None,
-                "story": f"⚠️ Runtime Error: {type(e).__name__}: {str(e)}",
-                "explanation": f"Execution halted: {type(e).__name__}: {str(e)}",
-                "bytecode": [],
-                "evalStack": [],
-                "error": {"type": type(e).__name__, "message": str(e), "line": err_line}
-            }
-            self.step_count += 1
-            self.snapshots.append(err_snap)
-            self.chunk_buffer.append(err_snap)
+            # Task 5: Merge unhandled exception step into single terminal error snapshot
+            if self.last_exception_snap_idx is not None and self.last_exception_snap_idx < len(self.snapshots):
+                err_snap = self.snapshots[self.last_exception_snap_idx]
+                err_snap["event"] = "error"
+                err_snap["story"] = f"⚠️ Runtime Error: {type(e).__name__}: {str(e)}"
+                err_snap["explanation"] = f"Execution halted: {type(e).__name__}: {str(e)}"
+                err_snap["error"] = {"type": type(e).__name__, "message": str(e), "line": err_line}
+                err_snap["output"] = self.get_stdout_lines()
+                if final_frame:
+                    is_mod = (final_frame.f_code.co_name == '<module>')
+                    err_snap["vars"] = serialize_scope(final_frame.f_locals)
+                    err_snap["globals"] = {} if is_mod else serialize_scope(self.user_globals)
+                    err_snap["callStack"] = self.get_call_stack_models(final_frame)
+                    err_snap["depth"] = len(err_snap["callStack"])
+                if self.last_exception_snap_idx < self.posted_chunk_count:
+                    self.post_message(json.dumps({
+                        "type": "PATCH",
+                        "idx": self.last_exception_snap_idx,
+                        "event": "error",
+                        "story": err_snap["story"],
+                        "explanation": err_snap["explanation"],
+                        "error": err_snap["error"],
+                        "vars": err_snap.get("vars", {}),
+                        "globals": err_snap.get("globals", {}),
+                        "output": err_snap.get("output", [])
+                    }))
+            else:
+                is_mod = (final_frame.f_code.co_name == '<module>') if final_frame else True
+                err_snap = {
+                    "step": self.step_count + 1,
+                    "line": err_line,
+                    "stmt": self.analyzer.get_line_code(err_line).strip(),
+                    "event": "error",
+                    "vars": serialize_scope(final_frame.f_locals) if final_frame else {},
+                    "globals": {} if is_mod else serialize_scope(self.user_globals),
+                    "callStack": self.get_call_stack_models(final_frame) if final_frame else [],
+                    "depth": len(self.get_call_stack_models(final_frame)) if final_frame else 0,
+                    "changed": [],
+                    "output": self.get_stdout_lines(),
+                    "condition": None,
+                    "iteration": None,
+                    "story": f"⚠️ Runtime Error: {type(e).__name__}: {str(e)}",
+                    "explanation": f"Execution halted: {type(e).__name__}: {str(e)}",
+                    "bytecode": [],
+                    "evalStack": [],
+                    "error": {"type": type(e).__name__, "message": str(e), "line": err_line}
+                }
+                self.step_count += 1
+                self.snapshots.append(err_snap)
+                self.chunk_buffer.append(err_snap)
             self.flush_remaining_chunks()
             self.post_message(json.dumps({
                 "type": "DONE",

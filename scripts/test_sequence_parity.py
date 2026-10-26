@@ -73,7 +73,7 @@ def main():
     print(f"| {'Preset':<15} | {'JS Steps':<9} | {'Py Steps':<9} | {'Sequence Match':<15} | {'First Mismatch':<25} |")
     print(f"|{'-'*17}|{'-'*11}|{'-'*11}|{'-'*17}|{'-'*27}|")
     for r in results:
-        m_str = "MATCH (100%)" if r["match"] else "DIFF"
+        m_str = "MATCH (100%)" if r["match"] else "FAIL"
         d_str = r["diff"] if r["diff"] else "None"
         preset_name = r["preset"]
         js_l = r["js_len"]
