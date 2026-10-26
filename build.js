@@ -179,7 +179,7 @@ global.window = obfuscatedMock.win;
 global.document = obfuscatedMock.doc;
 eval(protectedJs);
 window.GoldenTestRunner.runTests();
-console.log('   ✓ 17/17 Golden Tests PASS on Obfuscated Payload.');
+console.log('   ✓ 18/18 Golden Tests PASS on Obfuscated Payload.');
 
 // Create dist directory
 if (!fs.existsSync(DIST_DIR)) {

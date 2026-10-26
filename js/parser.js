@@ -314,7 +314,10 @@
         }
 
         function parsePrimary() {
-          if (match('NUMBER')) return { type: 'LiteralExpr', value: prev().value, raw: prev().raw, line: prev().line };
+          if (match('NUMBER')) {
+            const p = prev();
+            return { type: 'LiteralExpr', value: p.value, raw: p.raw, line: p.line, isFloat: Boolean(p.isFloat) };
+          }
           if (match('STRING')) return { type: 'LiteralExpr', value: prev().value, raw: prev().raw, line: prev().line };
           if (match('FSTRING')) return { type: 'FStringExpr', rawText: prev().value, raw: prev().raw, line: prev().line };
           if (match('True')) return { type: 'LiteralExpr', value: true, raw: 'True', line: prev().line };

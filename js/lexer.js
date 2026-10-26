@@ -123,7 +123,8 @@
                 type: 'NUMBER',
                 value: hasDot ? parseFloat(numStr) : parseInt(numStr, 10),
                 raw: numStr,
-                line: lineNum
+                line: lineNum,
+                isFloat: hasDot
               });
               continue;
             }

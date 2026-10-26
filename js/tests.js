@@ -147,6 +147,19 @@
           tests.push({ name: '17. Merge Sort sorts [38, 27, 43, 3, 9, 82, 10] -> [3, 9, 10, 27, 38, 43, 82]', pass: matches17 });
         } catch(e) { tests.push({ name: '17. Merge Sort', pass: false, err: e.message }); }
 
+        try {
+          const codeFloat = 'bill = 500 * 0.18 + 500\ndiv_res = 4 / 2\nmsg = f"Bill: {bill}"';
+          const res18 = _Interpreter.interpret(codeFloat);
+          const last18 = res18.snapshots[res18.snapshots.length - 1];
+          const b = last18.vars.bill;
+          const d = last18.vars.div_res;
+          const m = last18.vars.msg;
+          const passFloat = b && b.type === 'float' && b.display === '590.0' &&
+                            d && d.type === 'float' && d.display === '2.0' &&
+                            m && m.value === 'Bill: 590.0';
+          tests.push({ name: '18. Float formatting fidelity (590.0, 4/2=2.0, f-string)', pass: passFloat });
+        } catch(e) { tests.push({ name: '18. Float formatting fidelity', pass: false, err: e.message }); }
+
         const passedCount = tests.filter(t => t.pass).length;
         console.table(tests);
         console.log(`Summary: ${passedCount} / ${tests.length} passed.`);

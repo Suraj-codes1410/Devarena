@@ -2,11 +2,16 @@
        MODULE 4: TREE-WALKING INTERPRETER & SNAPSHOT GENERATOR
        ========================================================================== */
     const Interpreter = (function() {
-      function createValue(val, heap) {
+      function createValue(val, heap, explicitType = null) {
         if (val === null) return { type: 'NoneType', value: null, display: 'None' };
         if (typeof val === 'boolean') return { type: 'bool', value: val, display: val ? 'True' : 'False' };
         if (typeof val === 'number') {
-          return { type: Number.isInteger(val) ? 'int' : 'float', value: val, display: String(val) };
+          const isFloat = explicitType === 'float' || (explicitType !== 'int' && !Number.isInteger(val));
+          if (isFloat) {
+            const displayStr = Number.isInteger(val) ? val.toFixed(1) : String(val);
+            return { type: 'float', value: val, display: displayStr };
+          }
+          return { type: 'int', value: val, display: String(val) };
         }
         if (typeof val === 'string') return { type: 'str', value: val, display: `'${val}'` };
         if (Array.isArray(val)) {
@@ -223,7 +228,7 @@
           if (!expr) return createValue(null, heap);
 
           if (expr.type === 'LiteralExpr') {
-            return createValue(expr.value, heap);
+            return createValue(expr.value, heap, expr.isFloat ? 'float' : null);
           }
 
           if (expr.type === 'FStringExpr') {
@@ -269,8 +274,9 @@
 
           if (expr.type === 'UnaryExpr') {
             const v = evalExpr(expr.expr);
-            if (expr.op === '-') return createValue(-v.value, heap);
-            if (expr.op === '+') return createValue(+v.value, heap);
+            const targetType = v.type === 'float' ? 'float' : null;
+            if (expr.op === '-') return createValue(-v.value, heap, targetType);
+            if (expr.op === '+') return createValue(+v.value, heap, targetType);
             if (expr.op === 'not') return createValue(!v.value, heap);
           }
 
@@ -324,13 +330,17 @@
                   throw err;
                 }
               }
-              if (op === '+') return createValue(a + b, heap);
-              if (op === '-') return createValue(a - b, heap);
-              if (op === '*') return createValue(a * b, heap);
-              if (op === '/') return createValue(a / b, heap);
-              if (op === '//') return createValue(Math.floor(a / b), heap);
-              if (op === '%') return createValue(a % b, heap);
-              if (op === '**') return createValue(Math.pow(a, b), heap);
+              if (op === '/') return createValue(a / b, heap, 'float');
+
+              const hasFloat = l.type === 'float' || r.type === 'float';
+              const resType = hasFloat ? 'float' : 'int';
+
+              if (op === '+') return createValue(a + b, heap, resType);
+              if (op === '-') return createValue(a - b, heap, resType);
+              if (op === '*') return createValue(a * b, heap, resType);
+              if (op === '//') return createValue(Math.floor(a / b), heap, hasFloat ? 'float' : 'int');
+              if (op === '%') return createValue(a % b, heap, resType);
+              if (op === '**') return createValue(Math.pow(a, b), heap, resType);
             }
           }
 
@@ -704,7 +714,13 @@
               if (!currentVal) throw new Error(`Line ${stmt.line}: NameError: name '${varName}' is not defined`);
               const arithOp = op.replace('=', '');
               const rightVal = evalExpr(stmt.value);
-              const fakeBinary = { type: 'BinaryExpr', left: { type: 'LiteralExpr', value: currentVal.value }, op: arithOp, right: { type: 'LiteralExpr', value: rightVal.value }, line: stmt.line };
+              const fakeBinary = {
+                type: 'BinaryExpr',
+                left: { type: 'LiteralExpr', value: currentVal.value, isFloat: currentVal.type === 'float' },
+                op: arithOp,
+                right: { type: 'LiteralExpr', value: rightVal.value, isFloat: rightVal.type === 'float' },
+                line: stmt.line
+              };
               finalVal = evalExpr(fakeBinary);
             }
 
