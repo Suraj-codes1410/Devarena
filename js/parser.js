@@ -2,6 +2,10 @@
        MODULE 3: PYTHON AST PARSER
        ========================================================================== */
     const Parser = (function() {
+      const EngineLimitationClass = typeof EngineLimitation !== 'undefined'
+        ? EngineLimitation
+        : (typeof global !== 'undefined' && global.EngineLimitation ? global.EngineLimitation : (typeof window !== 'undefined' && window.EngineLimitation ? window.EngineLimitation : Error));
+
       function parse(tokens, sourceCode) {
         let cur = 0;
         const lines = sourceCode.replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n');
@@ -39,6 +43,9 @@
 
         function parseBlock() {
           consume(':', "expected colon ':' at end of line");
+          if (!check('NEWLINE') && !isAtEnd()) {
+            throw new EngineLimitationClass(`Line ${peek().line}: Instant Engine does not support single-line compound statements. Please run with Real Python.`, 'single-line-statement', peek().line);
+          }
           consume('NEWLINE', 'expected newline after colon');
           consume('INDENT', 'expected indented block');
           const stmts = [];
@@ -94,6 +101,9 @@
           if (match('while')) {
             const cond = parseExpression();
             const body = parseBlock();
+            if (check('else')) {
+              throw new EngineLimitationClass(`Line ${peek().line}: Instant Engine does not support 'while...else'. Please run with Real Python.`, 'while-else', peek().line);
+            }
             return { type: 'WhileStmt', cond, body, line, raw: rawText };
           }
 
@@ -102,6 +112,9 @@
             consume('in', "expected 'in' keyword in for loop");
             const iter = parseExpression();
             const body = parseBlock();
+            if (check('else')) {
+              throw new EngineLimitationClass(`Line ${peek().line}: Instant Engine does not support 'for...else'. Please run with Real Python.`, 'for-else', peek().line);
+            }
             return { type: 'ForStmt', target, iter, body, line, raw: rawText };
           }
 
@@ -111,7 +124,11 @@
             const params = [];
             if (!check(')')) {
               do {
-                params.push(consume('NAME', 'expected parameter name').value);
+                const paramName = consume('NAME', 'expected parameter name').value;
+                if (match('ASSIGN')) {
+                  throw new EngineLimitationClass(`Line ${line}: Instant Engine does not support function default argument values. Please run with Real Python.`, 'default-args', line);
+                }
+                params.push(paramName);
               } while (match(','));
             }
             consume(')', "expected ')' after parameters");
@@ -145,6 +162,10 @@
 
           const expr = parseExpression();
 
+          if (match(',')) {
+            throw new EngineLimitationClass(`Line ${expr.line}: Instant Engine does not support tuple unpacking assignments. Please run with Real Python.`, 'tuple-unpacking', expr.line);
+          }
+
           if (match('ASSIGN', 'AUGASSIGN')) {
             const op = prev().value;
             const value = parseExpression();
@@ -156,7 +177,13 @@
           return { type: 'ExprStmt', expr, line, raw: rawText };
         }
 
-        function parseExpression() { return parseOr(); }
+        function parseExpression() {
+          let expr = parseOr();
+          if (match('if')) {
+            throw new EngineLimitationClass(`Line ${expr.line}: Instant Engine does not support ternary expressions ('x if cond else y'). Please run with Real Python.`, 'ternary', expr.line);
+          }
+          return expr;
+        }
 
         function parseOr() {
           let expr = parseAnd();
@@ -228,7 +255,7 @@
         function parsePower() {
           let expr = parseUnary();
           if (check('OP') && peek().value === '**') {
-            advance();
+            const op = advance().value;
             const right = parsePower();
             expr = { type: 'BinaryExpr', left: expr, op, right, line: expr.line };
           }
@@ -270,12 +297,21 @@
               let end = null;
               if (match(':')) {
                 isSlice = true;
+                if (match(':')) {
+                  throw new EngineLimitationClass(`Line ${expr.line}: Instant Engine does not support step slicing ('[::step]'). Please run with Real Python.`, 'step-slicing', expr.line);
+                }
                 if (!check(']')) end = parseExpression();
+                if (match(':')) {
+                  throw new EngineLimitationClass(`Line ${expr.line}: Instant Engine does not support step slicing ('[:end:step]'). Please run with Real Python.`, 'step-slicing', expr.line);
+                }
               } else {
                 start = parseExpression();
                 if (match(':')) {
                   isSlice = true;
                   if (!check(']')) end = parseExpression();
+                  if (match(':')) {
+                    throw new EngineLimitationClass(`Line ${expr.line}: Instant Engine does not support step slicing ('[start:end:step]'). Please run with Real Python.`, 'step-slicing', expr.line);
+                  }
                 }
               }
               consume(']', "expected ']' after index/slice");
@@ -314,7 +350,10 @@
         }
 
         function parsePrimary() {
-          if (match('NUMBER')) return { type: 'LiteralExpr', value: prev().value, raw: prev().raw, line: prev().line };
+          if (match('NUMBER')) {
+            const p = prev();
+            return { type: 'LiteralExpr', value: p.value, raw: p.raw, line: p.line, isFloat: Boolean(p.isFloat) };
+          }
           if (match('STRING')) return { type: 'LiteralExpr', value: prev().value, raw: prev().raw, line: prev().line };
           if (match('FSTRING')) return { type: 'FStringExpr', rawText: prev().value, raw: prev().raw, line: prev().line };
           if (match('True')) return { type: 'LiteralExpr', value: true, raw: 'True', line: prev().line };
@@ -329,6 +368,9 @@
               do {
                 if (check(']')) break;
                 elements.push(parseExpression());
+                if (check('for')) {
+                  throw new EngineLimitationClass(`Line ${peek().line}: Instant Engine does not support list comprehensions. Please run with Real Python.`, 'listcomp', peek().line);
+                }
               } while (match(','));
             }
             consume(']', "expected ']' to close list");

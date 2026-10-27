@@ -405,8 +405,8 @@
       flex-direction: column !important;
       margin: 0 !important;
       padding: 8px 14px !important;
-      background: linear-gradient(135deg, rgba(15, 20, 32, 0.98), rgba(21, 28, 44, 0.95)) !important;
-      border: 1px solid var(--accent-blue) !important;
+      background: linear-gradient(135deg, rgba(30, 33, 36, 0.98), rgba(37, 41, 45, 0.95)) !important;
+      border: 1px solid var(--accent-amber) !important;
       box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4) !important;
       overflow: hidden !important;
     }

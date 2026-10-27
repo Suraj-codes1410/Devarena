@@ -9,6 +9,30 @@
       let currentTokens = [];
       let currentAST = null;
 
+      let currentEngine = 'instant'; // 'instant' | 'real'
+      let updateEngineToggleUI = function() {};
+      let triggerFallbackToRealEngine = function() {};
+
+      function checkEnginePreviewFlag() {
+        let isPreview = false;
+        try {
+          if (typeof localStorage !== 'undefined' && localStorage.getItem('devarena_cpython_preview') === 'true') {
+            isPreview = true;
+          }
+        } catch (e) {}
+
+        try {
+          if (typeof window !== 'undefined' && window.location) {
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.get('engine') === 'real') {
+              isPreview = true;
+            }
+          }
+        } catch (e) {}
+
+        return isPreview;
+      }
+
       // Elements
       const codeInput = document.getElementById('code-input');
       const editorGutter = document.getElementById('editor-gutter');
@@ -82,8 +106,19 @@
         scrubber.value = currentIndex + 1;
         stepLabel.textContent = `Step ${currentIndex + 1} of ${snapshots.length}`;
 
-        storyEventType.textContent = snap.event.toUpperCase();
-        storyStepInfo.textContent = `Line ${snap.line} • Step ${snap.step}`;
+        if (snap.event === 'error') {
+          storyEventType.textContent = 'RUNTIME ERROR';
+          storyEventType.style.color = 'var(--accent-red)';
+          storyStepInfo.innerHTML = `Line ${snap.line} • Step ${snap.step} <span class="badge-error" style="display: inline-block; background: var(--accent-red, #ef4444); color: #fff; font-weight: 700; padding: 2px 6px; border-radius: 4px; font-size: 0.72rem; margin-left: 6px;">💥 Error</span>`;
+        } else if (snap.incomplete) {
+          storyEventType.textContent = snap.event.toUpperCase();
+          storyEventType.style.color = '';
+          storyStepInfo.innerHTML = `Line ${snap.line} • Step ${snap.step} <span class="badge-incomplete" style="display: inline-block; background: #f59e0b; color: #111827; font-weight: 700; padding: 2px 6px; border-radius: 4px; font-size: 0.72rem; margin-left: 6px;">⏱️ Interrupted</span>`;
+        } else {
+          storyEventType.textContent = snap.event.toUpperCase();
+          storyEventType.style.color = '';
+          storyStepInfo.textContent = `Line ${snap.line} • Step ${snap.step}`;
+        }
         storyBody.textContent = snap.story;
         storyDetail.textContent = snap.stmt ? `Code: ${snap.stmt}` : snap.explanation;
 
@@ -492,8 +527,67 @@
       function runCode() {
         pause();
         const code = codeInput.value;
-        statusIndicator.className = 'status-msg';
-        statusIndicator.innerHTML = '<span>● Compiling...</span>';
+        const fallbackBanner = document.getElementById('engine-fallback-banner');
+        if (fallbackBanner) fallbackBanner.style.display = 'none';
+
+        const isFileProtocol = (typeof window !== 'undefined' && window.location && window.location.protocol === 'file:');
+
+        if (currentEngine === 'real') {
+          if (isFileProtocol) {
+            statusIndicator.className = 'status-msg error';
+            statusIndicator.innerHTML = `<span>🔒 Real Python requires an HTTP origin. Run <code>python3 serve.py</code></span>`;
+            return;
+          }
+
+          statusIndicator.className = 'status-msg';
+          statusIndicator.innerHTML = '<span>● Executing in CPython 3.14...</span>';
+
+          if (typeof RealPythonEngine === 'undefined') {
+            statusIndicator.className = 'status-msg error';
+            statusIndicator.innerHTML = '<span>⚠️ Real Python Engine module not loaded.</span>';
+            return;
+          }
+
+          RealPythonEngine.run(code, [], {
+            onChunk: (chunk, allSnapshots) => {
+              snapshots = allSnapshots;
+              scrubber.max = snapshots.length;
+            },
+            onDone: (result) => {
+              snapshots = result.snapshots;
+              scrubber.max = snapshots.length;
+              statusIndicator.className = 'status-msg success';
+              statusIndicator.innerHTML = `<span>✓ CPython 3.14 (${snapshots.length} steps)</span>`;
+              renderSnapshot(0);
+            },
+            onTimeout: (result) => {
+              snapshots = result.snapshots;
+              scrubber.max = snapshots.length;
+              statusIndicator.className = 'status-msg error';
+              statusIndicator.innerHTML = `<span>⚠️ ${escapeHtml(result.message)}</span>`;
+              storyEventType.textContent = 'EXECUTION TIMEOUT';
+              storyBody.innerHTML = `
+                <div style="font-weight: 700; color: var(--accent-red); margin-bottom: 6px;">Watchdog Interruption (3.0s limit)</div>
+                <div style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.5;">
+                  Execution was stopped to keep your browser responsive. Steps executed before the timeout are preserved below.
+                </div>
+              `;
+              if (snapshots.length > 0) {
+                renderSnapshot(snapshots.length - 1);
+              }
+            },
+            onError: (err) => {
+              statusIndicator.className = 'status-msg error';
+              statusIndicator.innerHTML = `<span>⚠️ ${escapeHtml(err.message)}</span>`;
+              storyEventType.textContent = 'PYTHON ERROR';
+              storyBody.textContent = err.message;
+            }
+          }).catch(err => {
+            statusIndicator.className = 'status-msg error';
+            statusIndicator.innerHTML = `<span>⚠️ ${escapeHtml(err.message)}</span>`;
+          });
+          return;
+        }
 
         try {
           const res = Interpreter.interpret(code, (promptText) => {
@@ -509,6 +603,36 @@
 
           renderSnapshot(0);
         } catch (err) {
+          if (err.isEngineLimitation) {
+            statusIndicator.className = 'status-msg warning';
+            statusIndicator.innerHTML = `<span>💡 Unsupported Instant Engine feature: ${escapeHtml(err.feature || 'syntax')}. Run with Real Python?</span>`;
+            storyEventType.textContent = 'ENGINE LIMITATION';
+            storyBody.innerHTML = `
+              <div style="font-weight: 700; color: #38bdf8; margin-bottom: 6px;">Unsupported Instant Engine Feature: ${escapeHtml(err.feature || '')}</div>
+              <div style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.5;">${escapeHtml(err.message)}</div>
+              ${!isFileProtocol ? `<button id="btn-fallback-story" class="btn btn-primary" style="margin-top: 10px; font-weight: 700; font-size: 0.82rem; padding: 6px 12px; cursor: pointer;">🐍 Run with Real Python</button>` : `<div style="margin-top: 8px; color: #f59e0b; font-size: 0.8rem;">🔒 Real Python requires an HTTP origin. Run <code>python3 serve.py</code></div>`}
+            `;
+            if (fallbackBanner) {
+              fallbackBanner.style.display = 'flex';
+              const fallbackMsg = document.getElementById('engine-fallback-msg');
+              if (fallbackMsg) {
+                fallbackMsg.textContent = `This code uses '${err.feature || 'unsupported syntax'}' which is not supported by Instant Engine. Run with Real Python?`;
+              }
+            }
+            setTimeout(() => {
+              const bStory = document.getElementById('btn-fallback-story');
+              if (bStory) bStory.onclick = triggerFallbackToRealEngine;
+            }, 50);
+
+            if (err.line) {
+              editorHighlight.style.display = 'block';
+              editorHighlight.style.top = `${(err.line - 1) * 24 + 12}px`;
+              editorHighlight.style.background = 'rgba(56, 189, 248, 0.2)';
+              editorHighlight.style.borderColor = '#38bdf8';
+            }
+            return;
+          }
+
           statusIndicator.className = 'status-msg error';
           const isIndentErr = err.name === 'IndentationError' || err.message.includes('IndentationError');
 
@@ -563,7 +687,12 @@
           if (presetSelect && presetSelect.value !== key) {
             presetSelect.value = key;
           }
-          if (['linearSearch', 'binarySearch', 'bubbleSort', 'selectionSort', 'insertionSort', 'quickSort', 'mergeSort', 'stackDS', 'queueDS', 'graphBFS', 'graphDFS'].includes(key)) {
+          const loadedTag = document.getElementById('editor-loaded-tag');
+          if (loadedTag && presetSelect) {
+            const opt = presetSelect.querySelector(`option[value="${key}"]`);
+            loadedTag.textContent = 'Loaded: ' + (opt ? opt.textContent.trim() : key);
+          }
+          if (['linearSearch', 'binarySearch', 'bubbleSort', 'selectionSort', 'insertionSort', 'quickSort', 'mergeSort', 'stackDS', 'nextGreater', 'queueDS', 'graphBFS', 'graphDFS'].includes(key)) {
             const dsTabBtn = document.getElementById('tab-btn-ds');
             if (dsTabBtn) dsTabBtn.click();
           }
@@ -586,7 +715,11 @@
 
       return {
         init() {
-          codeInput.addEventListener('input', () => updateGutter());
+          codeInput.addEventListener('input', () => {
+            updateGutter();
+            const loadedTag = document.getElementById('editor-loaded-tag');
+            if (loadedTag) loadedTag.textContent = 'Loaded: Custom Program';
+          });
           codeInput.addEventListener('scroll', () => {
             editorGutter.scrollTop = codeInput.scrollTop;
           });
@@ -609,6 +742,143 @@
           });
 
           document.getElementById('btn-run').addEventListener('click', runCode);
+
+          // Segmented Engine Selector & Fallback controls
+          const engineToggleGroup = document.getElementById('engine-toggle-group');
+          const engineBtnInstant = document.getElementById('engine-btn-instant');
+          const engineBtnReal = document.getElementById('engine-btn-real');
+          const engineFileLock = document.getElementById('engine-file-lock');
+          const engineStatusBadge = document.getElementById('engine-status-badge');
+          const fallbackBanner = document.getElementById('engine-fallback-banner');
+          const btnFallbackSwitch = document.getElementById('btn-fallback-switch');
+          const btnFallbackDismiss = document.getElementById('btn-fallback-dismiss');
+
+          const isFileProtocol = (typeof window !== 'undefined' && window.location && window.location.protocol === 'file:');
+
+          // Initialize currentEngine based on query param or default
+          try {
+            if (typeof window !== 'undefined' && window.location) {
+              const urlParams = new URLSearchParams(window.location.search);
+              if (urlParams.get('engine') === 'real' && !isFileProtocol) {
+                currentEngine = 'real';
+              }
+            }
+          } catch (e) {}
+
+          const isPreviewActive = checkEnginePreviewFlag();
+          if (isPreviewActive && engineToggleGroup) {
+            engineToggleGroup.style.display = 'inline-flex';
+            if (engineStatusBadge) engineStatusBadge.style.display = 'inline-flex';
+          }
+
+          updateEngineToggleUI = function() {
+            if (engineBtnInstant && engineBtnReal) {
+              if (currentEngine === 'real') {
+                engineBtnReal.classList.add('active');
+                engineBtnReal.setAttribute('aria-checked', 'true');
+                engineBtnInstant.classList.remove('active');
+                engineBtnInstant.setAttribute('aria-checked', 'false');
+              } else {
+                engineBtnInstant.classList.add('active');
+                engineBtnInstant.setAttribute('aria-checked', 'true');
+                engineBtnReal.classList.remove('active');
+                engineBtnReal.setAttribute('aria-checked', 'false');
+              }
+            }
+
+            if (isFileProtocol && engineBtnReal) {
+              engineBtnReal.disabled = true;
+              if (engineFileLock) engineFileLock.style.display = 'inline';
+              engineBtnReal.title = "Offline file:// mode: Real Python requires HTTP server (run 'python3 serve.py')";
+            }
+          };
+
+          triggerFallbackToRealEngine = function() {
+            if (isFileProtocol) {
+              alert("Real Python requires an HTTP server to load Web Workers.\nRun 'python3 serve.py' in your terminal and open http://localhost:8000.");
+              return;
+            }
+            currentEngine = 'real';
+            updateEngineToggleUI();
+            if (fallbackBanner) fallbackBanner.style.display = 'none';
+            runCode();
+          };
+
+          updateEngineToggleUI();
+
+          if (engineBtnInstant) {
+            engineBtnInstant.addEventListener('click', () => {
+              currentEngine = 'instant';
+              updateEngineToggleUI();
+              if (fallbackBanner) fallbackBanner.style.display = 'none';
+            });
+          }
+
+          if (engineBtnReal) {
+            engineBtnReal.addEventListener('click', () => {
+              if (isFileProtocol) return;
+              currentEngine = 'real';
+              updateEngineToggleUI();
+              if (fallbackBanner) fallbackBanner.style.display = 'none';
+              if (typeof RealPythonEngine !== 'undefined' && RealPythonEngine.getStatus() === 'uninitialized') {
+                RealPythonEngine.init().catch(() => {});
+              }
+            });
+          }
+
+          if (btnFallbackDismiss && fallbackBanner) {
+            btnFallbackDismiss.addEventListener('click', () => {
+              fallbackBanner.style.display = 'none';
+            });
+          }
+
+          if (btnFallbackSwitch) {
+            btnFallbackSwitch.addEventListener('click', triggerFallbackToRealEngine);
+          }
+
+          if (typeof RealPythonEngine !== 'undefined' && RealPythonEngine.onStateChange) {
+            RealPythonEngine.onStateChange((st, meta) => {
+              if (!engineStatusBadge) return;
+              engineStatusBadge.className = 'engine-status-badge ' + st;
+
+              if (st === 'uninitialized') {
+                engineStatusBadge.textContent = 'Standby';
+                engineStatusBadge.style.display = (currentEngine === 'real' || checkEnginePreviewFlag()) ? 'inline-flex' : 'none';
+              } else if (st === 'loading') {
+                engineStatusBadge.style.display = 'inline-flex';
+                const pct = (meta && meta.percent !== undefined) ? `${meta.percent}%` : '';
+                const loadedMb = (meta && meta.loadedBytes) ? ` (${(meta.loadedBytes / 1048576).toFixed(1)} MB)` : '';
+                engineStatusBadge.textContent = `⏳ Loading ${pct}${loadedMb}`;
+                if (statusIndicator && currentEngine === 'real' && !statusIndicator.textContent.includes('time limit exceeded')) {
+                  statusIndicator.className = 'status-msg';
+                  statusIndicator.innerHTML = `<span>🔄 Downloading CPython 3.14 ${pct}${loadedMb}...</span>`;
+                }
+              } else if (st === 'ready') {
+                engineStatusBadge.style.display = (currentEngine === 'real' || checkEnginePreviewFlag()) ? 'inline-flex' : 'none';
+                engineStatusBadge.textContent = '✓ Ready';
+                if (statusIndicator && currentEngine === 'real' && statusIndicator.textContent.includes('Downloading')) {
+                  statusIndicator.className = 'status-msg success';
+                  statusIndicator.innerHTML = `<span>● CPython 3.14 Ready</span>`;
+                }
+              } else if (st === 'executing') {
+                engineStatusBadge.style.display = 'inline-flex';
+                engineStatusBadge.textContent = '⚡ Running...';
+                if (statusIndicator) {
+                  statusIndicator.className = 'status-msg';
+                  statusIndicator.innerHTML = `<span>● Running in CPython 3.14...</span>`;
+                }
+              } else if (st === 'interrupted') {
+                engineStatusBadge.style.display = 'inline-flex';
+                engineStatusBadge.textContent = '⚠️ Timed Out';
+              } else if (st === 'error') {
+                engineStatusBadge.style.display = 'inline-flex';
+                engineStatusBadge.textContent = '⚠️ Error';
+              } else if (st === 'unavailable') {
+                engineStatusBadge.style.display = 'inline-flex';
+                engineStatusBadge.textContent = '🔒 file:// mode';
+              }
+            });
+          }
 
           document.querySelectorAll('.chip').forEach(chip => {
             chip.addEventListener('click', () => {
@@ -669,6 +939,8 @@
           // Tabs
           const tabs = [
             { btn: 'tab-btn-story', content: 'tab-content-story' },
+            { btn: 'tab-btn-practice', content: 'tab-content-practice' },
+            { btn: 'tab-btn-examtools', content: 'tab-content-examtools' },
             { btn: 'tab-btn-ds', content: 'tab-content-ds' },
             { btn: 'tab-btn-ast', content: 'tab-content-ast' },
             { btn: 'tab-btn-hood', content: 'tab-content-hood' },
@@ -676,6 +948,46 @@
             { btn: 'tab-btn-interview', content: 'tab-content-interview' },
             { btn: 'tab-btn-case', content: 'tab-content-case' }
           ];
+
+          // Header Nav Pills synchronization (from designSite.png)
+          const headerPills = [
+            { pill: 'nav-pill-visualize', tab: 'tab-btn-story' },
+            { pill: 'nav-pill-practice', tab: 'tab-btn-practice' },
+            { pill: 'nav-pill-examtools', tab: 'tab-btn-examtools' }
+          ];
+
+          function syncHeaderPills(activeTabId) {
+            headerPills.forEach(hp => {
+              const pillEl = document.getElementById(hp.pill);
+              if (!pillEl) return;
+              if (hp.tab === activeTabId) {
+                pillEl.classList.add('active');
+              } else {
+                pillEl.classList.remove('active');
+              }
+            });
+          }
+
+          headerPills.forEach(hp => {
+            const pillEl = document.getElementById(hp.pill);
+            if (!pillEl) return;
+            pillEl.addEventListener('click', () => {
+              const targetTabBtn = document.getElementById(hp.tab);
+              if (targetTabBtn) targetTabBtn.click();
+            });
+          });
+
+          // Present / Fullscreen Mode Button
+          const btnPresent = document.getElementById('btn-present-mode');
+          if (btnPresent) {
+            btnPresent.addEventListener('click', () => {
+              if (document.fullscreenElement) {
+                document.exitFullscreen().catch(() => {});
+              } else {
+                document.documentElement.requestFullscreen().catch(() => {});
+              }
+            });
+          }
 
           tabs.forEach(t => {
             const btn = document.getElementById(t.btn);
@@ -693,8 +1005,199 @@
               });
               btn.classList.add('active');
               content.style.display = 'flex';
+              syncHeaderPills(t.btn);
+              if (typeof btn.scrollIntoView === 'function') {
+                btn.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' });
+              }
             });
           });
+
+          // ================================================================
+          // PRACTICE ARENA: PROGRESSIVE DISCLOSURE LAYERS
+          // Questions open one layer at a time. Try it before you reveal.
+          // ================================================================
+          const practiceProblems = {
+            nge: {
+              maxLayers: 4,
+              btnNextLabels: [
+                '🔓 Reveal Layer 2: Intuition & Stack Strategy ▾',
+                '🔓 Reveal Layer 3: Algorithm Step-by-Step ▾',
+                '🔓 Reveal Layer 4: Verified Python Code & Live Trace ▾'
+              ],
+              code: `# Practice: Next Greater Element (Monotonic Stack)
+# Given nums = [2, 1, 2, 4, 3], find first greater element to right
+nums = [2, 1, 2, 4, 3]
+res = [-1, -1, -1, -1, -1]
+st = []
+
+for i in range(4, -1, -1):
+    while len(st) > 0 and st[-1] <= nums[i]:
+        st.pop()
+    if len(st) > 0:
+        res[i] = st[-1]
+    st.append(nums[i])
+
+print("Nums:", nums)
+print("Next Greater:", res)`
+            },
+            parens: {
+              maxLayers: 4,
+              btnNextLabels: [
+                '🔓 Reveal Layer 2: LIFO Intuition ▾',
+                '🔓 Reveal Layer 3: Algorithm Steps ▾',
+                '🔓 Reveal Layer 4: Verified Python Code & Live Trace ▾'
+              ],
+              code: `# Practice: Balanced Parentheses (Stack Matching)
+chars = ["{", "[", "(", ")", "]", "}"]
+stack = []
+is_valid = True
+
+for ch in chars:
+    if ch == "{" or ch == "[" or ch == "(":
+        stack.append(ch)
+    else:
+        if len(stack) == 0:
+            is_valid = False
+            break
+        top = stack.pop()
+        if ch == "}" and top != "{":
+            is_valid = False
+            break
+        if ch == "]" and top != "[":
+            is_valid = False
+            break
+        if ch == ")" and top != "(":
+            is_valid = False
+            break
+
+if len(stack) > 0:
+    is_valid = False
+
+print("Input brackets:", chars)
+print("Is Balanced:", is_valid)`
+            }
+          };
+
+          // Progressive layer reveal buttons
+          ['nge', 'parens'].forEach(probKey => {
+            const btnReveal = document.getElementById(`btn-reveal-${probKey}`);
+            const pill = document.getElementById(`${probKey}-progress-pill`);
+            const prob = practiceProblems[probKey];
+            if (!btnReveal || !prob) return;
+
+            btnReveal.addEventListener('click', () => {
+              let cur = parseInt(btnReveal.getAttribute('data-current-layer') || '1', 10);
+              const next = cur + 1;
+              if (next <= prob.maxLayers) {
+                const nextEl = document.getElementById(`${probKey}-layer-${next}`);
+                if (nextEl) {
+                  nextEl.style.display = 'block';
+                }
+                btnReveal.setAttribute('data-current-layer', String(next));
+                if (pill) {
+                  pill.textContent = next === prob.maxLayers 
+                    ? 'All 4 Layers Unlocked ✓' 
+                    : `Layer ${next} of 4 Unlocked`;
+                  if (next === prob.maxLayers) {
+                    pill.style.background = 'rgba(16, 185, 129, 0.2)';
+                    pill.style.color = 'var(--accent-green)';
+                  }
+                }
+                if (next < prob.maxLayers) {
+                  btnReveal.innerHTML = prob.btnNextLabels[next - 1];
+                } else {
+                  btnReveal.style.display = 'none';
+                }
+              }
+            });
+          });
+
+          // Load in Studio & Run Trace buttons in Practice tab
+          document.querySelectorAll('.btn-load-practice').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const probKey = btn.getAttribute('data-problem');
+              const prob = practiceProblems[probKey];
+              if (prob && prob.code) {
+                codeInput.value = prob.code;
+                const loadedTag = document.getElementById('editor-loaded-tag');
+                if (loadedTag) {
+                  loadedTag.textContent = 'Loaded: Practice — ' + (probKey === 'nge' ? 'Next Greater Element' : 'Balanced Parentheses');
+                }
+                updateGutter();
+                // Switch to Story & Blackboard tab
+                const storyTab = document.getElementById('tab-btn-story');
+                if (storyTab) storyTab.click();
+                runCode();
+              }
+            });
+          });
+
+          // Reset Layers buttons
+          document.querySelectorAll('.btn-reset-practice').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const probKey = btn.getAttribute('data-problem');
+              const prob = practiceProblems[probKey];
+              if (!prob) return;
+              for (let i = 2; i <= prob.maxLayers; i++) {
+                const el = document.getElementById(`${probKey}-layer-${i}`);
+                if (el) el.style.display = 'none';
+              }
+              const btnReveal = document.getElementById(`btn-reveal-${probKey}`);
+              if (btnReveal) {
+                btnReveal.style.display = 'inline-flex';
+                btnReveal.setAttribute('data-current-layer', '1');
+                btnReveal.innerHTML = prob.btnNextLabels[0];
+              }
+              const pill = document.getElementById(`${probKey}-progress-pill`);
+              if (pill) {
+                pill.textContent = 'Layer 1 of 4 Unlocked';
+                pill.style.background = 'rgba(16, 185, 129, 0.12)';
+                pill.style.color = 'var(--accent-green)';
+              }
+            });
+          });
+
+          // Copy Practice Code
+          document.querySelectorAll('.btn-copy-practice').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const probKey = btn.getAttribute('data-problem');
+              const prob = practiceProblems[probKey];
+              if (prob && prob.code) {
+                navigator.clipboard.writeText(prob.code).then(() => {
+                  const orig = btn.innerHTML;
+                  btn.innerHTML = '✓ Copied!';
+                  setTimeout(() => { btn.innerHTML = orig; }, 1500);
+                });
+              }
+            });
+          });
+
+          // ================================================================
+          // EXAM TOOLS ACTIONS
+          // ================================================================
+          const btnLaunchPredictor = document.getElementById('btn-examtool-launch-predictor');
+          if (btnLaunchPredictor) {
+            btnLaunchPredictor.addEventListener('click', () => {
+              const btnChallenge = document.getElementById('btn-open-challenge');
+              if (btnChallenge) btnChallenge.click();
+            });
+          }
+
+          const btnLaunchLab = document.getElementById('btn-examtool-launch-lab');
+          if (btnLaunchLab) {
+            btnLaunchLab.addEventListener('click', () => {
+              const btnLab = document.getElementById('btn-open-labsheet');
+              if (btnLab) btnLab.click();
+            });
+          }
+
+          const btnLaunchConcepts = document.getElementById('btn-examtool-launch-concepts');
+          if (btnLaunchConcepts) {
+            btnLaunchConcepts.addEventListener('click', () => {
+              const btnConcepts = document.getElementById('btn-open-concepts');
+              if (btnConcepts) btnConcepts.click();
+            });
+          }
 
           // Code Peek Generator for Full View
           window.updateCodePeek = function(activeLine) {
@@ -902,8 +1405,22 @@
             });
           }
         },
+        renderSnapshot: (idx) => renderSnapshot(idx),
+        renderTraceTable: (curIdx) => renderTraceTable(curIdx),
+        setSnapshots: (snaps) => {
+          snapshots = snaps;
+          if (scrubber) scrubber.max = snapshots.length;
+        },
         stepForward,
-        stepBackward
+        stepBackward,
+        getEngine: () => currentEngine,
+        setEngine: (engine) => {
+          if (engine === 'real' || engine === 'instant') {
+            currentEngine = engine;
+            if (typeof updateEngineToggleUI === 'function') updateEngineToggleUI();
+          }
+        },
+        runCode: () => runCode()
       };
     })();
 if (typeof window !== "undefined") {

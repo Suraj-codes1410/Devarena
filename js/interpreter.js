@@ -2,11 +2,20 @@
        MODULE 4: TREE-WALKING INTERPRETER & SNAPSHOT GENERATOR
        ========================================================================== */
     const Interpreter = (function() {
-      function createValue(val, heap) {
+      const EngineLimitationClass = typeof EngineLimitation !== 'undefined'
+        ? EngineLimitation
+        : (typeof global !== 'undefined' && global.EngineLimitation ? global.EngineLimitation : (typeof window !== 'undefined' && window.EngineLimitation ? window.EngineLimitation : Error));
+
+      function createValue(val, heap, explicitType = null) {
         if (val === null) return { type: 'NoneType', value: null, display: 'None' };
         if (typeof val === 'boolean') return { type: 'bool', value: val, display: val ? 'True' : 'False' };
         if (typeof val === 'number') {
-          return { type: Number.isInteger(val) ? 'int' : 'float', value: val, display: String(val) };
+          const isFloat = !Number.isInteger(val) || explicitType === 'float';
+          if (isFloat) {
+            const displayStr = Number.isInteger(val) ? val.toFixed(1) : String(val);
+            return { type: 'float', value: val, display: displayStr };
+          }
+          return { type: 'int', value: val, display: String(val) };
         }
         if (typeof val === 'string') return { type: 'str', value: val, display: `'${val}'` };
         if (Array.isArray(val)) {
@@ -37,7 +46,7 @@
       function cloneCallStack(stack) {
         return stack.map(frame => ({
           fn: frame.fn,
-          args: { ...frame.args },
+          args: cloneScope(frame.args),
           locals: cloneScope(frame.locals)
         }));
       }
@@ -212,9 +221,30 @@
           if (name === 'round') {
             if (!args[0]) throw new Error(`Line ${line}: TypeError: round() takes at least 1 argument`);
             const val = Number(args[0].value);
-            const digits = args[1] ? Number(args[1].value) : 0;
-            const factor = Math.pow(10, digits);
-            return createValue(Math.round(val * factor) / factor, heap);
+            const digits = args[1] !== undefined ? Number(args[1].value) : null;
+            if (digits === null) {
+              const isNeg = val < 0;
+              const abs = Math.abs(val);
+              const floor = Math.floor(abs);
+              const diff = abs - floor;
+              let r;
+              if (diff < 0.5) r = floor;
+              else if (diff > 0.5) r = floor + 1;
+              else r = (floor % 2 === 0) ? floor : floor + 1;
+              return createValue(isNeg ? -r : r, heap, 'int');
+            } else {
+              const factor = Math.pow(10, digits);
+              const isNeg = val < 0;
+              const abs = Math.abs(val) * factor;
+              const floor = Math.floor(abs);
+              const diff = abs - floor;
+              let r;
+              if (diff < 0.5) r = floor;
+              else if (diff > 0.5) r = floor + 1;
+              else r = (floor % 2 === 0) ? floor : floor + 1;
+              const res = (isNeg ? -r : r) / factor;
+              return createValue(res, heap, digits === 0 ? 'float' : null);
+            }
           }
           throw new Error(`Line ${line}: NameError: name '${name}' is not defined`);
         }
@@ -223,7 +253,7 @@
           if (!expr) return createValue(null, heap);
 
           if (expr.type === 'LiteralExpr') {
-            return createValue(expr.value, heap);
+            return createValue(expr.value, heap, expr.isFloat ? 'float' : null);
           }
 
           if (expr.type === 'FStringExpr') {
@@ -269,8 +299,9 @@
 
           if (expr.type === 'UnaryExpr') {
             const v = evalExpr(expr.expr);
-            if (expr.op === '-') return createValue(-v.value, heap);
-            if (expr.op === '+') return createValue(+v.value, heap);
+            const targetType = v.type === 'float' ? 'float' : null;
+            if (expr.op === '-') return createValue(-v.value, heap, targetType);
+            if (expr.op === '+') return createValue(+v.value, heap, targetType);
             if (expr.op === 'not') return createValue(!v.value, heap);
           }
 
@@ -324,13 +355,17 @@
                   throw err;
                 }
               }
-              if (op === '+') return createValue(a + b, heap);
-              if (op === '-') return createValue(a - b, heap);
-              if (op === '*') return createValue(a * b, heap);
-              if (op === '/') return createValue(a / b, heap);
-              if (op === '//') return createValue(Math.floor(a / b), heap);
-              if (op === '%') return createValue(a % b, heap);
-              if (op === '**') return createValue(Math.pow(a, b), heap);
+              if (op === '/') return createValue(a / b, heap, 'float');
+
+              const hasFloat = l.type === 'float' || r.type === 'float';
+              const resType = hasFloat ? 'float' : 'int';
+
+              if (op === '+') return createValue(a + b, heap, resType);
+              if (op === '-') return createValue(a - b, heap, resType);
+              if (op === '*') return createValue(a * b, heap, resType);
+              if (op === '//') return createValue(Math.floor(a / b), heap, hasFloat ? 'float' : 'int');
+              if (op === '%') return createValue(a % b, heap, resType);
+              if (op === '**') return createValue(Math.pow(a, b), heap, (hasFloat || b < 0) ? 'float' : 'int');
             }
           }
 
@@ -396,6 +431,22 @@
               const err = new Error(`Line ${expr.line}: RecursionError: maximum recursion depth exceeded (${MAX_RECURSION})`);
               err.line = expr.line;
               err.name = 'RecursionError';
+              throw err;
+            }
+
+            // Python argument validation before creating function frame (matching CPython call-site check)
+            if (evaluatedArgs.length < fn.params.length) {
+              const missingCount = fn.params.length - evaluatedArgs.length;
+              const missingParams = fn.params.slice(evaluatedArgs.length);
+              const err = new Error(`Line ${expr.line}: TypeError: ${calleeName}() missing ${missingCount} required positional argument${missingCount > 1 ? 's' : ''}: '${missingParams.join("', '")}'`);
+              err.line = expr.line;
+              err.name = 'TypeError';
+              throw err;
+            }
+            if (evaluatedArgs.length > fn.params.length) {
+              const err = new Error(`Line ${expr.line}: TypeError: ${calleeName}() takes ${fn.params.length} positional argument${fn.params.length === 1 ? '' : 's'} but ${evaluatedArgs.length} were given`);
+              err.line = expr.line;
+              err.name = 'TypeError';
               throw err;
             }
 
@@ -519,7 +570,12 @@
 
           if (expr.type === 'MethodCallExpr') {
             const target = evalExpr(expr.target);
-            if (target.type !== 'list') throw new Error(`Line ${expr.line}: AttributeError: '${target.type}' object has no attribute '${expr.method}'`);
+            if (target.type === 'dict') {
+              throw new EngineLimitationClass(`Line ${expr.line}: Instant Engine does not support dict.${expr.method}(). Please run with Real Python.`, `dict.${expr.method}`, expr.line);
+            }
+            if (target.type !== 'list') {
+              throw new EngineLimitationClass(`Line ${expr.line}: Instant Engine does not support methods on '${target.type}'. Please run with Real Python.`, `${target.type}.${expr.method}`, expr.line);
+            }
             const list = heap.objects[target.id] || target.value;
 
             if (expr.method === 'append') {
@@ -579,7 +635,7 @@
               if (idx === -1) throw new Error(`Line ${expr.line}: ValueError: '${val}' is not in list`);
               return createValue(idx, heap);
             }
-            throw new Error(`Line ${expr.line}: AttributeError: unsupported method '${expr.method}'`);
+            throw new EngineLimitationClass(`Line ${expr.line}: Instant Engine does not support list.${expr.method}(). Please run with Real Python.`, `list.${expr.method}`, expr.line);
           }
 
           return createValue(null, heap);
@@ -704,7 +760,13 @@
               if (!currentVal) throw new Error(`Line ${stmt.line}: NameError: name '${varName}' is not defined`);
               const arithOp = op.replace('=', '');
               const rightVal = evalExpr(stmt.value);
-              const fakeBinary = { type: 'BinaryExpr', left: { type: 'LiteralExpr', value: currentVal.value }, op: arithOp, right: { type: 'LiteralExpr', value: rightVal.value }, line: stmt.line };
+              const fakeBinary = {
+                type: 'BinaryExpr',
+                left: { type: 'LiteralExpr', value: currentVal.value, isFloat: currentVal.type === 'float' },
+                op: arithOp,
+                right: { type: 'LiteralExpr', value: rightVal.value, isFloat: rightVal.type === 'float' },
+                line: stmt.line
+              };
               finalVal = evalExpr(fakeBinary);
             }
 
@@ -906,6 +968,7 @@
             const locals = currentLocals();
             let iterNum = 1;
 
+            let brokeEarly = false;
             for (const item of items) {
               locals[stmt.target] = item;
               const loopPrefix = currentLoopLevel > 1 ? `Inner Loop (Level ${currentLoopLevel})` : `Outer Loop`;
@@ -929,16 +992,21 @@
                   if (res._isContinue) { break; }
                 }
               }
-              if (shouldBreak) break;
+              if (shouldBreak) {
+                brokeEarly = true;
+                break;
+              }
               iterNum++;
             }
 
-            const exitPrefix = currentLoopLevel > 1 ? `Inner loop (${stmt.target})` : `Loop (${stmt.target})`;
-            recordSnapshot(stmt, 'loopIter', {
-              story: `The ${exitPrefix} finished all ${items.length} rounds.`,
-              explanation: `Sequence exhausted. Loop exits and execution continues below.`,
-              bytecode: [{ offset: stepCount * 2, op: 'EXIT_LOOP', arg: '', desc: 'Loop completed' }]
-            });
+            if (!brokeEarly) {
+              const exitPrefix = currentLoopLevel > 1 ? `Inner loop (${stmt.target})` : `Loop (${stmt.target})`;
+              recordSnapshot(stmt, 'loopIter', {
+                story: `The ${exitPrefix} finished all ${items.length} rounds.`,
+                explanation: `Sequence exhausted. Loop exits and execution continues below.`,
+                bytecode: [{ offset: stepCount * 2, op: 'EXIT_LOOP', arg: '', desc: 'Loop completed' }]
+              });
+            }
             loopDepth--;
             return;
           }
@@ -949,6 +1017,9 @@
             execStmt(s);
           }
         } catch (e) {
+          if (e.isEngineLimitation || e.name === 'EngineLimitation') {
+            throw e;
+          }
           if (!e.isSafetyHalt) {
             recordSnapshot({ line: e.line || 1, raw: '' }, 'error', {
               story: `⚠️ Runtime Error: ${e.message}`,

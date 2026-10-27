@@ -1,6 +1,18 @@
 /* ==========================================================================
        MODULE 2: PYTHON LEXER WITH F-STRINGS & INDENTATION STACK
        ========================================================================== */
+    class EngineLimitation extends Error {
+      constructor(message, feature, line) {
+        super(message);
+        this.name = 'EngineLimitation';
+        this.feature = feature || '';
+        this.line = line || 1;
+        this.isEngineLimitation = true;
+      }
+    }
+    if (typeof window !== 'undefined') window.EngineLimitation = EngineLimitation;
+    if (typeof global !== 'undefined') global.EngineLimitation = EngineLimitation;
+
     const Lexer = (function() {
       const KEYWORDS = new Set([
         'and', 'or', 'not', 'if', 'elif', 'else', 'while', 'for', 'in',
@@ -123,7 +135,8 @@
                 type: 'NUMBER',
                 value: hasDot ? parseFloat(numStr) : parseInt(numStr, 10),
                 raw: numStr,
-                line: lineNum
+                line: lineNum,
+                isFloat: hasDot
               });
               continue;
             }
@@ -136,8 +149,7 @@
                 i++;
               }
               if (UNSUPPORTED.has(ident)) {
-                const err = new Error(`Line ${lineNum}: This tool doesn't support '${ident}' yet. Please use Class 11/12 basics (if/else, loops, functions, lists).`);
-                err.line = lineNum;
+                const err = new EngineLimitation(`Line ${lineNum}: Instant Engine does not support '${ident}'. Please run with Real Python.`, ident, lineNum);
                 throw err;
               }
               if (KEYWORDS.has(ident)) {
@@ -176,6 +188,10 @@
             if (ch === '<' || ch === '>') { tokens.push({ type: 'COMPARE', value: ch, line: lineNum }); i++; continue; }
             if (['+', '-', '*', '/', '%'].includes(ch)) { tokens.push({ type: 'OP', value: ch, line: lineNum }); i++; continue; }
 
+            if (ch === ';') {
+              throw new EngineLimitation(`Line ${lineNum}: Instant Engine does not support semicolon-separated statements (';'). Please run with Real Python.`, 'semicolon', lineNum);
+            }
+
             const err = new Error(`Line ${lineNum}: SyntaxError: unexpected character '${ch}'`);
             err.line = lineNum;
             throw err;
@@ -199,7 +215,9 @@
 
 if (typeof window !== 'undefined') {
   window.Lexer = Lexer;
+  window.EngineLimitation = EngineLimitation;
 }
 if (typeof global !== 'undefined') {
   global.Lexer = Lexer;
+  global.EngineLimitation = EngineLimitation;
 }

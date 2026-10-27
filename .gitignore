@@ -13,6 +13,8 @@ Thumbs.db
 *.tmp
 *.bak
 *.monolithic.bak
+__pycache__/
+*.pyc
 
 # Node dependencies (if any added in future)
 node_modules/

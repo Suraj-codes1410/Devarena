@@ -40,22 +40,33 @@
         </div>
         <div class="brand-subtitle">CBSE Class 11 &amp; 12 CS (083) / IP (065) Interactive Execution Visualizer</div>
       </div>
+      <!-- Primary Navigation Pills (from designSite.png) -->
+      <nav class="header-nav-pills" role="navigation" aria-label="Primary Studio Modes">
+        <button id="nav-pill-visualize" class="nav-pill active" title="Dry-Run Visualizer &amp; Story Workspace">Visualize</button>
+        <button id="nav-pill-practice" class="nav-pill" title="Progressive Practice Challenges">Practice</button>
+        <button id="nav-pill-examtools" class="nav-pill" title="Exam Tools Hub (Predictor, Lab Sheet, Concept Bridge)">Exam tools</button>
+      </nav>
     </div>
 
     <div class="header-actions">
       <!-- Terminology Dual Toggle -->
       <div class="toggle-group" role="group" aria-label="Terminology Mode">
         <button id="btn-mode-friendly" class="toggle-btn active" title="Friendly analogies for beginners">
-          🌱 Friendly
+          Friendly
         </button>
         <button id="btn-mode-exam" class="toggle-btn" title="Official CBSE Board Exam technical terms">
-          🎓 Exam Terms
+          Exam terms
         </button>
       </div>
 
       <!-- Theme Switcher -->
       <button id="btn-theme-toggle" class="btn" title="Toggle Light/Dark Theme" aria-label="Toggle Theme">
-        🌙
+        Theme
+      </button>
+
+      <!-- Present / Fullscreen Mode -->
+      <button id="btn-present-mode" class="btn" title="Toggle Presentation / Fullscreen Mode">
+        Present
       </button>
 
       <!-- Predictor Challenge -->
@@ -92,13 +103,26 @@
           <div class="editor-tab-meta">
             <span class="editor-tab-dot" aria-hidden="true"></span>
             <span class="editor-filename">main.py</span>
+            <span class="editor-loaded-tag" id="editor-loaded-tag">Loaded: Nested Loops (i, j)</span>
             <span class="editor-line-badge" id="editor-lines-badge">1 line</span>
           </div>
 
           <div class="editor-header-actions">
-            <!-- Preset Dropdown Selector -->
+            <!-- Hidden Segmented Engine Selector -->
+            <div class="engine-toggle-group" id="engine-toggle-group" style="display: none;" role="radiogroup" aria-label="Execution Engine">
+              <button type="button" class="engine-toggle-btn active" id="engine-btn-instant" role="radio" aria-checked="true" title="Instant JS AST Engine (CBSE Core, Instant Execution)">
+                <span>⚡ Instant</span>
+              </button>
+              <button type="button" class="engine-toggle-btn" id="engine-btn-real" role="radio" aria-checked="false" title="Real CPython 3.14 Pyodide Engine (Full Standard Library)">
+                <span>🐍 Real Python</span>
+                <span class="engine-file-lock" id="engine-file-lock" style="display: none;" title="Offline file:// mode: Real Python requires HTTP server (run python3 serve.py)">🔒</span>
+              </button>
+            </div>
+            <span class="engine-status-badge" id="engine-status-badge" style="display: none;"></span>
+
+            <!-- Preset Dropdown Selector ("Choose program") -->
             <div class="preset-dropdown-container">
-              <label for="preset-select" class="preset-select-label" title="Select Python Preset">📁 Preset:</label>
+              <label for="preset-select" class="preset-select-label" title="Select Python Preset">Choose program:</label>
               <select id="preset-select" class="preset-dropdown" aria-label="Choose Python Preset">
                 <optgroup label="🐍 Python Core &amp; Loops">
                   <option value="nestedLoops" selected>Nested Loops (i, j)</option>
@@ -121,12 +145,18 @@
                 </optgroup>
                 <optgroup label="🥞 Linear &amp; Non-Linear Data Structures">
                   <option value="stackDS">Stack (LIFO)</option>
+                  <option value="nextGreater">Next Greater Element (Stack)</option>
                   <option value="queueDS">Queue (FIFO)</option>
                   <option value="graphBFS">Graph BFS</option>
                   <option value="graphDFS">Graph DFS</option>
                 </optgroup>
               </select>
             </div>
+
+            <!-- Run & Trace Action Button in Top Toolbar (from designSite.png) -->
+            <button id="btn-run" class="btn btn-primary" title="Execute and record dry run (Ctrl+Enter)">
+              Run &amp; Trace
+            </button>
 
             <!-- Drawer Toggle Button -->
             <button id="btn-toggle-presets" class="preset-toggle-btn" title="Toggle Preset Chip Shelf" aria-expanded="true">
@@ -135,14 +165,30 @@
           </div>
         </div>
 
+        <!-- Educational Engine Fallback Banner -->
+        <div id="engine-fallback-banner" class="engine-fallback-banner" style="display: none;" role="alert">
+          <div class="engine-fallback-content">
+            <span class="engine-fallback-icon">💡</span>
+            <span class="engine-fallback-msg" id="engine-fallback-msg">This code uses Python features not supported by Instant Engine. Run with Real Python?</span>
+          </div>
+          <div class="engine-fallback-actions">
+            <button type="button" id="btn-fallback-switch" class="btn btn-sm btn-primary">
+              🐍 Run with Real Python
+            </button>
+            <button type="button" id="btn-fallback-dismiss" class="btn btn-sm btn-ghost" title="Dismiss" aria-label="Dismiss">
+              ✕
+            </button>
+          </div>
+        </div>
+
         <!-- COLLAPSIBLE PRESET DRAWER -->
         <div class="preset-shelf" id="preset-shelf">
           <!-- Category Filter Pills -->
           <div class="preset-filter-pills" role="tablist" aria-label="Preset Categories">
-            <button class="preset-pill active" data-category="all">All (19)</button>
+            <button class="preset-pill active" data-category="all">All (20)</button>
             <button class="preset-pill" data-category="core">🐍 Core (8)</button>
             <button class="preset-pill" data-category="algo">📊 Algorithms (7)</button>
-            <button class="preset-pill" data-category="ds">🥞 Data Structures (4)</button>
+            <button class="preset-pill" data-category="ds">🥞 Data Structures (5)</button>
           </div>
 
           <!-- Preset Chips -->
@@ -163,6 +209,7 @@
             <button class="chip" data-category="algo" data-preset="quickSort">Quick Sort</button>
             <button class="chip" data-category="algo" data-preset="mergeSort">Merge Sort</button>
             <button class="chip" data-category="ds" data-preset="stackDS">Stack (LIFO)</button>
+            <button class="chip" data-category="ds" data-preset="nextGreater">Next Greater (Stack)</button>
             <button class="chip" data-category="ds" data-preset="queueDS">Queue (FIFO)</button>
             <button class="chip" data-category="ds" data-preset="graphBFS">Graph BFS</button>
             <button class="chip" data-category="ds" data-preset="graphDFS">Graph DFS</button>
@@ -189,7 +236,7 @@
             <button id="btn-clear-code" class="btn btn-sm btn-ghost" title="Clear Editor">
               🗑️ Clear
             </button>
-            <button id="btn-run" class="btn btn-primary" title="Execute and record dry run (Ctrl+Enter)">
+            <button id="btn-run-secondary" class="btn btn-sm btn-ghost" title="Execute and record dry run (Ctrl+Enter)" onclick="document.getElementById('btn-run').click()">
               ▶ Run &amp; Trace <kbd class="btn-run-kbd">Ctrl+↵</kbd>
             </button>
           </div>
@@ -205,6 +252,12 @@
         <div class="tab-bar" role="tablist">
           <button id="tab-btn-story" class="tab-btn active" role="tab" aria-selected="true" aria-controls="tab-content-story">
             📖 Story &amp; Blackboard
+          </button>
+          <button id="tab-btn-practice" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-content-practice">
+            ⚡ Practice
+          </button>
+          <button id="tab-btn-examtools" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-content-examtools">
+            🎓 Exam Tools
           </button>
           <button id="tab-btn-ds" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-content-ds">
             📊 Algorithms &amp; Data Structures
@@ -287,7 +340,7 @@
             <span style="font-size: 0.75rem; color: var(--text-muted); font-family: var(--font-mono);" id="story-step-info">Line 1</span>
           </div>
           <div class="story-text" id="story-body">
-            Press 'Run &amp; Trace' to step through your program like a blackboard dry run!
+            Press Run &amp; Trace to watch the program run, one step at a time.
           </div>
           <div class="story-subtext" id="story-detail">
             Statement: None
@@ -720,6 +773,361 @@
         </div>
       </div>
 
+      <!-- TAB: PRACTICE (Questions Open One Layer at a Time) -->
+      <div id="tab-content-practice" class="tab-content" style="display: none; flex-direction: column; gap: 16px;">
+        <!-- Header Banner -->
+        <div class="card" style="padding: 18px 22px; background: linear-gradient(135deg, rgba(30, 41, 59, 0.7), rgba(15, 23, 42, 0.8)); border-left: 4px solid var(--accent-blue);">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+            <div>
+              <h2 style="font-size: 1.28rem; font-weight: 800; color: #fff; margin: 0 0 4px 0; display: flex; align-items: center; gap: 8px;">
+                <span>⚡ Practice</span>
+                <span class="term-badge" style="background: rgba(59, 130, 246, 0.2); color: var(--accent-blue); border-color: rgba(59, 130, 246, 0.4);">Progressive Layers</span>
+              </h2>
+              <p style="font-size: 0.88rem; color: var(--text-muted); margin: 0;">
+                Questions open one layer at a time. Try it before you reveal the next part.
+              </p>
+            </div>
+            <div style="font-size: 0.76rem; color: var(--text-dim); background: var(--bg-surface-raised); padding: 5px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+              Target: CBSE Class 11/12 &amp; Technical Interviews
+            </div>
+          </div>
+        </div>
+
+        <!-- PRACTICE CHALLENGE 1: NEXT GREATER ELEMENT -->
+        <div class="layered-card" id="practice-card-nge">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 8px;">
+            <div>
+              <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
+                <span class="step-pill" style="background: var(--accent-blue-subtle); color: var(--accent-blue); border-color: var(--accent-blue);">Stack / LIFO</span>
+                <span style="font-size: 0.74rem; color: var(--text-muted); font-weight: 700;">Challenge 1 of 2</span>
+              </div>
+              <h3 style="font-size: 1.18rem; font-weight: 800; color: #fff; margin: 0;">Next Greater Element</h3>
+            </div>
+            <span class="layer-progress-pill" id="nge-progress-pill" style="font-size: 0.74rem; color: var(--accent-green); background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.3); border-radius: 4px; padding: 2px 8px; font-weight: 700;">
+              Layer 1 of 4 Unlocked
+            </span>
+          </div>
+
+          <!-- LAYER 1: PROBLEM STATEMENT & EXAMPLE (Always Open) -->
+          <div class="layer-step" id="nge-layer-1">
+            <div class="layer-step-header">
+              <span style="color: var(--accent-blue);">Layer 1: Problem Statement &amp; Example</span>
+              <span style="font-size: 0.72rem; color: var(--accent-green);">● Active</span>
+            </div>
+            <div class="layer-step-content">
+              <p style="font-size: 0.88rem; color: var(--text-main); line-height: 1.5; margin: 0 0 10px 0;">
+                Given <code class="code-inline">nums = [2, 1, 2, 4, 3]</code>, return a list where each position holds the first larger number to its right, or -1 if there is none.
+              </p>
+              <div style="background: var(--bg-code); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 10px 14px; font-family: var(--font-mono); font-size: 0.84rem;">
+                <span style="color: var(--accent-amber); font-weight: 700;">Example output:</span>
+                <span style="color: var(--accent-green); font-weight: 700; margin-left: 8px;">[4, 2, 4, -1, -1]</span>
+              </div>
+              <div style="margin-top: 10px; font-size: 0.8rem; color: var(--text-muted); line-height: 1.45;">
+                • At index 0 (<code class="code-inline">2</code>): first larger to right is <strong>4</strong>.<br>
+                • At index 1 (<code class="code-inline">1</code>): first larger to right is <strong>2</strong>.<br>
+                • At index 2 (<code class="code-inline">2</code>): first larger to right is <strong>4</strong>.<br>
+                • At index 3 (<code class="code-inline">4</code>): no larger element to right → <strong>-1</strong>.<br>
+                • At index 4 (<code class="code-inline">3</code>): no larger element to right → <strong>-1</strong>.
+              </div>
+            </div>
+          </div>
+
+          <!-- LAYER 2: INTUITION & STRATEGY -->
+          <div class="layer-step" id="nge-layer-2" style="display: none;">
+            <div class="layer-step-header">
+              <span style="color: var(--accent-purple);">Layer 2: Intuition &amp; Stack Strategy</span>
+              <span style="font-size: 0.72rem; color: var(--accent-green);">● Unlocked</span>
+            </div>
+            <div class="layer-step-content">
+              <div style="font-size: 0.86rem; color: var(--text-main); line-height: 1.5;">
+                <strong>Why Brute Force is slow:</strong> Checking every pair to the right requires two nested loops taking <strong>O(N²)</strong> time.<br><br>
+                <strong>The Monotonic Stack Trick (O(N)):</strong>
+                Traverse the list <strong>backwards from right to left</strong> (index 4 down to 0).
+                Maintain a stack of elements seen so far. If any element on the stack is smaller than or equal to current <code class="code-inline">nums[i]</code>, it can <em>never</em> be the next greater element for any element further left! So pop it off the stack immediately.
+              </div>
+            </div>
+          </div>
+
+          <!-- LAYER 3: ALGORITHM STEP-BY-STEP -->
+          <div class="layer-step" id="nge-layer-3" style="display: none;">
+            <div class="layer-step-header">
+              <span style="color: var(--accent-amber);">Layer 3: Algorithm Step-by-Step</span>
+              <span style="font-size: 0.72rem; color: var(--accent-green);">● Unlocked</span>
+            </div>
+            <div class="layer-step-content">
+              <ol style="margin: 0; padding-left: 20px; font-size: 0.85rem; color: var(--text-main); line-height: 1.6;">
+                <li>Create result list <code class="code-inline">res = [-1, -1, -1, -1, -1]</code> and empty stack <code class="code-inline">st = []</code>.</li>
+                <li>Iterate backwards: <code class="code-inline">for i in range(4, -1, -1):</code>.</li>
+                <li>While stack has elements and <code class="code-inline">st[-1] &lt;= nums[i]</code>: call <code class="code-inline">st.pop()</code>.</li>
+                <li>If stack still has elements, top of stack is the answer: <code class="code-inline">res[i] = st[-1]</code>.</li>
+                <li>Push current number onto stack: <code class="code-inline">st.append(nums[i])</code>.</li>
+              </ol>
+            </div>
+          </div>
+
+          <!-- LAYER 4: VERIFIED CODE & DRY RUN -->
+          <div class="layer-step" id="nge-layer-4" style="display: none;">
+            <div class="layer-step-header">
+              <span style="color: var(--accent-green);">Layer 4: Python Code &amp; Live Studio Trace</span>
+              <span style="font-size: 0.72rem; color: var(--accent-green);">● Completed</span>
+            </div>
+            <div class="layer-step-content">
+              <pre style="background: var(--bg-code); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 12px; margin: 0 0 12px 0; font-family: var(--font-mono); font-size: 0.82rem; color: var(--text-main); overflow-x: auto;">nums = [2, 1, 2, 4, 3]
+res = [-1, -1, -1, -1, -1]
+st = []
+
+for i in range(4, -1, -1):
+    while len(st) &gt; 0 and st[-1] &lt;= nums[i]:
+        st.pop()
+    if len(st) &gt; 0:
+        res[i] = st[-1]
+    st.append(nums[i])
+
+print("Nums:", nums)
+print("Next Greater:", res)</pre>
+              <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                <button class="btn btn-primary btn-sm btn-load-practice" data-problem="nge">
+                  ▶ Load in Studio &amp; Run Trace
+                </button>
+                <button class="btn btn-sm btn-ghost btn-copy-practice" data-problem="nge">
+                  📋 Copy Code
+                </button>
+                <button class="btn btn-sm btn-ghost btn-reset-practice" data-problem="nge">
+                  🔄 Reset Layers
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- REVEAL BUTTON BAR -->
+          <div id="nge-reveal-bar">
+            <button class="layer-reveal-btn" id="btn-reveal-nge" data-problem="nge" data-current-layer="1">
+              🔓 Reveal Layer 2: Intuition &amp; Stack Strategy ▾
+            </button>
+          </div>
+        </div>
+
+        <!-- PRACTICE CHALLENGE 2: VALID PARENTHESES -->
+        <div class="layered-card" id="practice-card-parens">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 8px;">
+            <div>
+              <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
+                <span class="step-pill" style="background: var(--accent-purple-subtle); color: var(--accent-purple); border-color: var(--accent-purple);">Stack / Matching</span>
+                <span style="font-size: 0.74rem; color: var(--text-muted); font-weight: 700;">Challenge 2 of 2</span>
+              </div>
+              <h3 style="font-size: 1.18rem; font-weight: 800; color: #fff; margin: 0;">Balanced Parentheses Checker</h3>
+            </div>
+            <span class="layer-progress-pill" id="parens-progress-pill" style="font-size: 0.74rem; color: var(--accent-green); background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.3); border-radius: 4px; padding: 2px 8px; font-weight: 700;">
+              Layer 1 of 4 Unlocked
+            </span>
+          </div>
+
+          <!-- LAYER 1 -->
+          <div class="layer-step" id="parens-layer-1">
+            <div class="layer-step-header">
+              <span style="color: var(--accent-blue);">Layer 1: Problem Statement &amp; Example</span>
+              <span style="font-size: 0.72rem; color: var(--accent-green);">● Active</span>
+            </div>
+            <div class="layer-step-content">
+              <p style="font-size: 0.88rem; color: var(--text-main); line-height: 1.5; margin: 0 0 10px 0;">
+                Given a sequence of brackets <code class="code-inline">chars = ["{", "[", "(", ")", "]", "}"]</code>, determine if every opening bracket has a matching closing bracket in the proper nested order.
+              </p>
+              <div style="background: var(--bg-code); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 10px 14px; font-family: var(--font-mono); font-size: 0.84rem;">
+                <span style="color: var(--accent-amber); font-weight: 700;">Example output:</span>
+                <span style="color: var(--accent-green); font-weight: 700; margin-left: 8px;">Is Balanced: True</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- LAYER 2 -->
+          <div class="layer-step" id="parens-layer-2" style="display: none;">
+            <div class="layer-step-header">
+              <span style="color: var(--accent-purple);">Layer 2: LIFO Intuition</span>
+              <span style="font-size: 0.72rem; color: var(--accent-green);">● Unlocked</span>
+            </div>
+            <div class="layer-step-content">
+              <div style="font-size: 0.86rem; color: var(--text-main); line-height: 1.5;">
+                The <strong>most recently opened</strong> bracket must be the <strong>first one closed</strong>. This is the definition of a <strong>Last-In, First-Out (LIFO) Stack</strong>. Push open brackets <code class="code-inline">('{', '[', '(')</code>; when a closing bracket arrives, verify the top of the stack matches its opening partner.
+              </div>
+            </div>
+          </div>
+
+          <!-- LAYER 3 -->
+          <div class="layer-step" id="parens-layer-3" style="display: none;">
+            <div class="layer-step-header">
+              <span style="color: var(--accent-amber);">Layer 3: Algorithm Steps</span>
+              <span style="font-size: 0.72rem; color: var(--accent-green);">● Unlocked</span>
+            </div>
+            <div class="layer-step-content">
+              <ol style="margin: 0; padding-left: 20px; font-size: 0.85rem; color: var(--text-main); line-height: 1.6;">
+                <li>Initialize empty stack <code class="code-inline">stack = []</code> and <code class="code-inline">is_valid = True</code>.</li>
+                <li>Iterate through each character <code class="code-inline">ch</code> in the list.</li>
+                <li>If <code class="code-inline">ch</code> is an opening bracket: push to stack (<code class="code-inline">stack.append(ch)</code>).</li>
+                <li>If closing bracket: if stack is empty or popped top bracket doesn't match partner, set <code class="code-inline">is_valid = False</code>.</li>
+                <li>At end, string is valid only if stack is completely empty.</li>
+              </ol>
+            </div>
+          </div>
+
+          <!-- LAYER 4 -->
+          <div class="layer-step" id="parens-layer-4" style="display: none;">
+            <div class="layer-step-header">
+              <span style="color: var(--accent-green);">Layer 4: Python Code &amp; Live Studio Trace</span>
+              <span style="font-size: 0.72rem; color: var(--accent-green);">● Completed</span>
+            </div>
+            <div class="layer-step-content">
+              <pre style="background: var(--bg-code); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 12px; margin: 0 0 12px 0; font-family: var(--font-mono); font-size: 0.82rem; color: var(--text-main); overflow-x: auto;">chars = ["{", "[", "(", ")", "]", "}"]
+stack = []
+is_valid = True
+
+for ch in chars:
+    if ch == "{" or ch == "[" or ch == "(":
+        stack.append(ch)
+    else:
+        if len(stack) == 0:
+            is_valid = False
+            break
+        top = stack.pop()
+        if ch == "}" and top != "{":
+            is_valid = False
+            break
+        if ch == "]" and top != "[":
+            is_valid = False
+            break
+        if ch == ")" and top != "(":
+            is_valid = False
+            break
+
+if len(stack) &gt; 0:
+    is_valid = False
+
+print("Input brackets:", chars)
+print("Is Balanced:", is_valid)</pre>
+              <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                <button class="btn btn-primary btn-sm btn-load-practice" data-problem="parens">
+                  ▶ Load in Studio &amp; Run Trace
+                </button>
+                <button class="btn btn-sm btn-ghost btn-copy-practice" data-problem="parens">
+                  📋 Copy Code
+                </button>
+                <button class="btn btn-sm btn-ghost btn-reset-practice" data-problem="parens">
+                  🔄 Reset Layers
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- REVEAL BUTTON BAR -->
+          <div id="parens-reveal-bar">
+            <button class="layer-reveal-btn" id="btn-reveal-parens" data-problem="parens" data-current-layer="1">
+              🔓 Reveal Layer 2: LIFO Intuition ▾
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: EXAM TOOLS (Everything for exam week, in one place) -->
+      <div id="tab-content-examtools" class="tab-content" style="display: none; flex-direction: column; gap: 16px;">
+        <!-- Header Banner -->
+        <div class="card" style="padding: 18px 22px; background: linear-gradient(135deg, rgba(30, 41, 59, 0.7), rgba(15, 23, 42, 0.8)); border-left: 4px solid var(--accent-purple);">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+            <div>
+              <h2 style="font-size: 1.28rem; font-weight: 800; color: #fff; margin: 0 0 4px 0; display: flex; align-items: center; gap: 8px;">
+                <span>🎓 Exam tools</span>
+                <span class="term-badge" style="background: rgba(168, 85, 247, 0.2); color: var(--accent-purple); border-color: rgba(168, 85, 247, 0.4);">Official CBSE Prep</span>
+              </h2>
+              <p style="font-size: 0.88rem; color: var(--text-muted); margin: 0;">
+                Everything for exam week, in one place.
+              </p>
+            </div>
+            <div style="font-size: 0.76rem; color: var(--text-dim); background: var(--bg-surface-raised); padding: 5px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+              CBSE Class 11 &amp; 12 CS (083) / IP (065)
+            </div>
+          </div>
+        </div>
+
+        <!-- 3 EXAM TOOLS CARDS -->
+        <div class="examtools-grid">
+          <!-- CARD 1: EXAM PREDICTOR -->
+          <div class="examtool-card">
+            <div class="examtool-header">
+              <span class="examtool-icon">🎯</span>
+              <div>
+                <h3 class="examtool-title">Exam Predictor</h3>
+                <p class="examtool-tagline">See which topics are most likely to appear, based on past papers.</p>
+              </div>
+            </div>
+            <div class="examtool-body">
+              <p class="examtool-desc">
+                Analyzes question frequencies across 2022–2026 CBSE Board Papers. Test your dry-run skills against output-prediction traps (loop boundary off-by-one, mutable aliasing, and recursion unwinding).
+              </p>
+              <ul class="examtool-features">
+                <li>✓ High-probability board question patterns</li>
+                <li>✓ Predict-the-Output interactive scoring</li>
+                <li>✓ Instant step-by-step marking scheme explanation</li>
+              </ul>
+            </div>
+            <div class="examtool-footer">
+              <button id="btn-examtool-launch-predictor" class="btn btn-primary btn-block">
+                🚀 Launch Exam Predictor Quiz
+              </button>
+            </div>
+          </div>
+
+          <!-- CARD 2: CBSE LAB RECORD -->
+          <div class="examtool-card">
+            <div class="examtool-header">
+              <span class="examtool-icon">📋</span>
+              <div>
+                <h3 class="examtool-title">CBSE Lab Record</h3>
+                <p class="examtool-tagline">Turn your traced programs into practical-file pages.</p>
+              </div>
+            </div>
+            <div class="examtool-body">
+              <p class="examtool-desc">
+                Converts your executed program into official CBSE Practical Examination Lab Record sheets, complete with Aim, Algorithm, Source Code, Blackboard Trace Table, and Verified Output.
+              </p>
+              <ul class="examtool-features">
+                <li>✓ Formatted to official CBSE Practical File guidelines</li>
+                <li>✓ Auto-compiled Algorithm &amp; Blackboard Trace Table</li>
+                <li>✓ 1-click clean print to PDF (Ctrl+P ready)</li>
+              </ul>
+            </div>
+            <div class="examtool-footer">
+              <button id="btn-examtool-launch-lab" class="btn btn-primary btn-block">
+                📄 Generate Practical Lab Sheet
+              </button>
+            </div>
+          </div>
+
+          <!-- CARD 3: CONCEPT BRIDGE -->
+          <div class="examtool-card">
+            <div class="examtool-header">
+              <span class="examtool-icon">📚</span>
+              <div>
+                <h3 class="examtool-title">Concept Bridge</h3>
+                <p class="examtool-tagline">Connect each program to the syllabus chapter it belongs to.</p>
+              </div>
+            </div>
+            <div class="examtool-body">
+              <p class="examtool-desc">
+                Bridges the gap between intuitive programming thinking and official CBSE exam mark-scheme terminology. Search and master key terms required for full marks in board theoretical questions.
+              </p>
+              <ul class="examtool-features">
+                <li>✓ Call Frames, Symbol Tables, Mutable Aliasing</li>
+                <li>✓ Chapter-by-chapter NCERT curriculum mapping</li>
+                <li>✓ Dual friendly vs technical terminology explanations</li>
+              </ul>
+            </div>
+            <div class="examtool-footer">
+              <button id="btn-examtool-launch-concepts" class="btn btn-primary btn-block">
+                📖 Open Concept Bridge &amp; Glossary
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
     </section>
 
   </main>
@@ -883,6 +1291,7 @@
   <script src="js/presets.js?v=2.2"></script>
   <script src="js/flowchart.js?v=2.2"></script>
   <script src="js/visualizer.js?v=2.2"></script>
+  <script src="js/engine-real-python.js?v=2.2"></script>
   <script src="js/ui.js?v=2.2"></script>
   <script src="js/challenge.js?v=2.2"></script>
   <script src="js/lab-record.js?v=2.2"></script>

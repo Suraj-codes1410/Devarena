@@ -7,8 +7,8 @@
         const resultsEl = document.getElementById('test-banner-results');
         banner.style.display = 'flex';
 
-        const _Interpreter = (typeof Interpreter !== 'undefined') ? Interpreter : (typeof window !== 'undefined' && window.Interpreter ? window.Interpreter : global.Interpreter);
-        const _PRESETS = (typeof PRESETS !== 'undefined') ? PRESETS : (typeof window !== 'undefined' && window.PRESETS ? window.PRESETS : global.PRESETS);
+        const _Interpreter = (typeof Interpreter !== 'undefined') ? Interpreter : ((typeof window !== 'undefined' && window.Interpreter) ? window.Interpreter : (typeof global !== 'undefined' ? global.Interpreter : null));
+        const _PRESETS = (typeof PRESETS !== 'undefined') ? PRESETS : ((typeof window !== 'undefined' && window.PRESETS) ? window.PRESETS : (typeof global !== 'undefined' ? global.PRESETS : null));
         const tests = [];
         console.log('=== RUNNING CBSE DEV-ARENA GOLDEN TRACE TESTS ===');
 
@@ -147,6 +147,34 @@
           tests.push({ name: '17. Merge Sort sorts [38, 27, 43, 3, 9, 82, 10] -> [3, 9, 10, 27, 38, 43, 82]', pass: matches17 });
         } catch(e) { tests.push({ name: '17. Merge Sort', pass: false, err: e.message }); }
 
+        try {
+          const codeFloat = 'bill = 500 * 0.18 + 500\ndiv_res = 4 / 2\nmsg = f"Bill: {bill}"';
+          const res18 = _Interpreter.interpret(codeFloat);
+          const last18 = res18.snapshots[res18.snapshots.length - 1];
+          const b = last18.vars.bill;
+          const d = last18.vars.div_res;
+          const m = last18.vars.msg;
+          const passFloat = b && b.type === 'float' && b.display === '590.0' &&
+                            d && d.type === 'float' && d.display === '2.0' &&
+                            m && m.value === 'Bill: 590.0';
+          tests.push({ name: '18. Float formatting fidelity (590.0, 4/2=2.0, f-string)', pass: passFloat });
+        } catch(e) { tests.push({ name: '18. Float formatting fidelity', pass: false, err: e.message }); }
+
+        try {
+          const codeOps = 'a = 7 // 2\nb = 7.0 // 2\nc = 2 ** -1\nd = round(2.5)\ne = 0.1 + 0.2\nf = 10 / 3\ns = f"val: {b}"';
+          const res19 = _Interpreter.interpret(codeOps);
+          const last19 = res19.snapshots[res19.snapshots.length - 1];
+          const v = last19.vars;
+          const passOps = v.a && v.a.type === 'int' && v.a.value === 3 && v.a.display === '3' &&
+                          v.b && v.b.type === 'float' && v.b.value === 3.0 && v.b.display === '3.0' &&
+                          v.c && v.c.type === 'float' && v.c.value === 0.5 && v.c.display === '0.5' &&
+                          v.d && v.d.type === 'int' && v.d.value === 2 && v.d.display === '2' &&
+                          v.e && v.e.type === 'float' && v.e.value === (0.1 + 0.2) &&
+                          v.f && v.f.type === 'float' && v.f.value === (10 / 3) &&
+                          v.s && v.s.value === 'val: 3.0';
+          tests.push({ name: '19. Numeric operations (7//2, 7.0//2, 2**-1, round(2.5), 0.1+0.2, 10/3, f-strings)', pass: !!passOps });
+        } catch(e) { tests.push({ name: '19. Numeric operations', pass: false, err: e.message }); }
+
         const passedCount = tests.filter(t => t.pass).length;
         console.table(tests);
         console.log(`Summary: ${passedCount} / ${tests.length} passed.`);
@@ -155,6 +183,7 @@
           ${passedCount} / ${tests.length} Golden Tests Passed ${passedCount === tests.length ? '✅' : '❌'}<br>
           ${tests.map(t => `<div>${t.pass ? '✓' : '✗'} ${t.name}</div>`).join('')}
         `;
+        return { passed: passedCount, total: tests.length, tests };
       }
 
       return { runTests };

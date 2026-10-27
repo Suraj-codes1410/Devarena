@@ -112,7 +112,7 @@
       }
 
       const icon = isFull ? '🗗' : '⛶';
-      const label = isFull ? 'Standard View' : 'Full Screen View';
+      const label = isFull ? 'Standard View' : 'Full Screen';
       const title = isFull ? 'Exit full screen (or press Esc)' : 'Expand blackboard trace table & studio fully on screen';
 
       if (btnExpandDryrun) {
@@ -123,7 +123,7 @@
       }
 
       if (btnTabExpand) {
-        btnTabExpand.innerHTML = `<span class="expand-icon">${icon}</span> <span class="expand-text">${label}</span>`;
+        btnTabExpand.innerHTML = `<span class="expand-icon">${icon}</span> <span class="expand-text">${isFull ? 'Standard' : 'Full View'}</span>`;
         btnTabExpand.title = title;
         btnTabExpand.classList.toggle('active', isFull);
         btnTabExpand.setAttribute('aria-pressed', String(isFull));
