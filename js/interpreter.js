@@ -46,7 +46,7 @@
       function cloneCallStack(stack) {
         return stack.map(frame => ({
           fn: frame.fn,
-          args: { ...frame.args },
+          args: cloneScope(frame.args),
           locals: cloneScope(frame.locals)
         }));
       }

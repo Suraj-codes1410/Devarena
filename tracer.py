@@ -700,7 +700,7 @@ class DevarenaTracer:
             "callStack": call_stack,
             "depth": depth,
             "changed": [],
-            "output": [],
+            "output": self.get_stdout_lines(),
             "condition": None,
             "iteration": None,
             "story": "",
@@ -753,7 +753,7 @@ class DevarenaTracer:
 
         # Compute output & narratives
         stdout_added = self.get_new_stdout()
-        all_output = self.get_stdout_lines()
+        all_output = self.get_stdout_lines() if stdout_added else snap.get("output", self.get_stdout_lines())
         condition_info = self.analyzer.infer_condition(snap["line"], next_line_no)
         narratives = self.analyzer.synthesize(
             snap["line"],

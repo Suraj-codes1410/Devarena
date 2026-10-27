@@ -290,14 +290,14 @@ print(json.dumps(snaps))
             window.UI.setSnapshots([jsSnap]);
             window.UI.renderSnapshot(0);
             const jsStory = document.getElementById('story-body')?.innerText || '';
-            const jsMemory = document.getElementById('memory-container')?.innerText || '';
+            const jsMemory = document.getElementById('memory-boxes-container')?.innerText || '';
             const jsStack = document.getElementById('call-stack-container')?.innerText || '';
 
             // Render Py snapshot
             window.UI.setSnapshots([pySnap]);
             window.UI.renderSnapshot(0);
             const pyStory = document.getElementById('story-body')?.innerText || '';
-            const pyMemory = document.getElementById('memory-container')?.innerText || '';
+            const pyMemory = document.getElementById('memory-boxes-container')?.innerText || '';
             const pyStack = document.getElementById('call-stack-container')?.innerText || '';
 
             return {
