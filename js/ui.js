@@ -9,6 +9,30 @@
       let currentTokens = [];
       let currentAST = null;
 
+      let currentEngine = 'instant'; // 'instant' | 'real'
+      let updateEngineToggleUI = function() {};
+      let triggerFallbackToRealEngine = function() {};
+
+      function checkEnginePreviewFlag() {
+        let isPreview = false;
+        try {
+          if (typeof localStorage !== 'undefined' && localStorage.getItem('devarena_cpython_preview') === 'true') {
+            isPreview = true;
+          }
+        } catch (e) {}
+
+        try {
+          if (typeof window !== 'undefined' && window.location) {
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.get('engine') === 'real') {
+              isPreview = true;
+            }
+          }
+        } catch (e) {}
+
+        return isPreview;
+      }
+
       // Elements
       const codeInput = document.getElementById('code-input');
       const editorGutter = document.getElementById('editor-gutter');
@@ -503,8 +527,67 @@
       function runCode() {
         pause();
         const code = codeInput.value;
-        statusIndicator.className = 'status-msg';
-        statusIndicator.innerHTML = '<span>● Compiling...</span>';
+        const fallbackBanner = document.getElementById('engine-fallback-banner');
+        if (fallbackBanner) fallbackBanner.style.display = 'none';
+
+        const isFileProtocol = (typeof window !== 'undefined' && window.location && window.location.protocol === 'file:');
+
+        if (currentEngine === 'real') {
+          if (isFileProtocol) {
+            statusIndicator.className = 'status-msg error';
+            statusIndicator.innerHTML = `<span>🔒 Real Python requires an HTTP origin. Run <code>python3 serve.py</code></span>`;
+            return;
+          }
+
+          statusIndicator.className = 'status-msg';
+          statusIndicator.innerHTML = '<span>● Executing in CPython 3.14...</span>';
+
+          if (typeof RealPythonEngine === 'undefined') {
+            statusIndicator.className = 'status-msg error';
+            statusIndicator.innerHTML = '<span>⚠️ Real Python Engine module not loaded.</span>';
+            return;
+          }
+
+          RealPythonEngine.run(code, [], {
+            onChunk: (chunk, allSnapshots) => {
+              snapshots = allSnapshots;
+              scrubber.max = snapshots.length;
+            },
+            onDone: (result) => {
+              snapshots = result.snapshots;
+              scrubber.max = snapshots.length;
+              statusIndicator.className = 'status-msg success';
+              statusIndicator.innerHTML = `<span>✓ CPython 3.14 (${snapshots.length} steps)</span>`;
+              renderSnapshot(0);
+            },
+            onTimeout: (result) => {
+              snapshots = result.snapshots;
+              scrubber.max = snapshots.length;
+              statusIndicator.className = 'status-msg error';
+              statusIndicator.innerHTML = `<span>⚠️ ${escapeHtml(result.message)}</span>`;
+              storyEventType.textContent = 'EXECUTION TIMEOUT';
+              storyBody.innerHTML = `
+                <div style="font-weight: 700; color: var(--accent-red); margin-bottom: 6px;">Watchdog Interruption (3.0s limit)</div>
+                <div style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.5;">
+                  Execution was stopped to keep your browser responsive. Steps executed before the timeout are preserved below.
+                </div>
+              `;
+              if (snapshots.length > 0) {
+                renderSnapshot(snapshots.length - 1);
+              }
+            },
+            onError: (err) => {
+              statusIndicator.className = 'status-msg error';
+              statusIndicator.innerHTML = `<span>⚠️ ${escapeHtml(err.message)}</span>`;
+              storyEventType.textContent = 'PYTHON ERROR';
+              storyBody.textContent = err.message;
+            }
+          }).catch(err => {
+            statusIndicator.className = 'status-msg error';
+            statusIndicator.innerHTML = `<span>⚠️ ${escapeHtml(err.message)}</span>`;
+          });
+          return;
+        }
 
         try {
           const res = Interpreter.interpret(code, (promptText) => {
@@ -520,6 +603,36 @@
 
           renderSnapshot(0);
         } catch (err) {
+          if (err.isEngineLimitation) {
+            statusIndicator.className = 'status-msg warning';
+            statusIndicator.innerHTML = `<span>💡 Unsupported Instant Engine feature: ${escapeHtml(err.feature || 'syntax')}. Run with Real Python?</span>`;
+            storyEventType.textContent = 'ENGINE LIMITATION';
+            storyBody.innerHTML = `
+              <div style="font-weight: 700; color: #38bdf8; margin-bottom: 6px;">Unsupported Instant Engine Feature: ${escapeHtml(err.feature || '')}</div>
+              <div style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.5;">${escapeHtml(err.message)}</div>
+              ${!isFileProtocol ? `<button id="btn-fallback-story" class="btn btn-primary" style="margin-top: 10px; font-weight: 700; font-size: 0.82rem; padding: 6px 12px; cursor: pointer;">🐍 Run with Real Python</button>` : `<div style="margin-top: 8px; color: #f59e0b; font-size: 0.8rem;">🔒 Real Python requires an HTTP origin. Run <code>python3 serve.py</code></div>`}
+            `;
+            if (fallbackBanner) {
+              fallbackBanner.style.display = 'flex';
+              const fallbackMsg = document.getElementById('engine-fallback-msg');
+              if (fallbackMsg) {
+                fallbackMsg.textContent = `This code uses '${err.feature || 'unsupported syntax'}' which is not supported by Instant Engine. Run with Real Python?`;
+              }
+            }
+            setTimeout(() => {
+              const bStory = document.getElementById('btn-fallback-story');
+              if (bStory) bStory.onclick = triggerFallbackToRealEngine;
+            }, 50);
+
+            if (err.line) {
+              editorHighlight.style.display = 'block';
+              editorHighlight.style.top = `${(err.line - 1) * 24 + 12}px`;
+              editorHighlight.style.background = 'rgba(56, 189, 248, 0.2)';
+              editorHighlight.style.borderColor = '#38bdf8';
+            }
+            return;
+          }
+
           statusIndicator.className = 'status-msg error';
           const isIndentErr = err.name === 'IndentationError' || err.message.includes('IndentationError');
 
@@ -629,6 +742,143 @@
           });
 
           document.getElementById('btn-run').addEventListener('click', runCode);
+
+          // Segmented Engine Selector & Fallback controls
+          const engineToggleGroup = document.getElementById('engine-toggle-group');
+          const engineBtnInstant = document.getElementById('engine-btn-instant');
+          const engineBtnReal = document.getElementById('engine-btn-real');
+          const engineFileLock = document.getElementById('engine-file-lock');
+          const engineStatusBadge = document.getElementById('engine-status-badge');
+          const fallbackBanner = document.getElementById('engine-fallback-banner');
+          const btnFallbackSwitch = document.getElementById('btn-fallback-switch');
+          const btnFallbackDismiss = document.getElementById('btn-fallback-dismiss');
+
+          const isFileProtocol = (typeof window !== 'undefined' && window.location && window.location.protocol === 'file:');
+
+          // Initialize currentEngine based on query param or default
+          try {
+            if (typeof window !== 'undefined' && window.location) {
+              const urlParams = new URLSearchParams(window.location.search);
+              if (urlParams.get('engine') === 'real' && !isFileProtocol) {
+                currentEngine = 'real';
+              }
+            }
+          } catch (e) {}
+
+          const isPreviewActive = checkEnginePreviewFlag();
+          if (isPreviewActive && engineToggleGroup) {
+            engineToggleGroup.style.display = 'inline-flex';
+            if (engineStatusBadge) engineStatusBadge.style.display = 'inline-flex';
+          }
+
+          updateEngineToggleUI = function() {
+            if (engineBtnInstant && engineBtnReal) {
+              if (currentEngine === 'real') {
+                engineBtnReal.classList.add('active');
+                engineBtnReal.setAttribute('aria-checked', 'true');
+                engineBtnInstant.classList.remove('active');
+                engineBtnInstant.setAttribute('aria-checked', 'false');
+              } else {
+                engineBtnInstant.classList.add('active');
+                engineBtnInstant.setAttribute('aria-checked', 'true');
+                engineBtnReal.classList.remove('active');
+                engineBtnReal.setAttribute('aria-checked', 'false');
+              }
+            }
+
+            if (isFileProtocol && engineBtnReal) {
+              engineBtnReal.disabled = true;
+              if (engineFileLock) engineFileLock.style.display = 'inline';
+              engineBtnReal.title = "Offline file:// mode: Real Python requires HTTP server (run 'python3 serve.py')";
+            }
+          };
+
+          triggerFallbackToRealEngine = function() {
+            if (isFileProtocol) {
+              alert("Real Python requires an HTTP server to load Web Workers.\nRun 'python3 serve.py' in your terminal and open http://localhost:8000.");
+              return;
+            }
+            currentEngine = 'real';
+            updateEngineToggleUI();
+            if (fallbackBanner) fallbackBanner.style.display = 'none';
+            runCode();
+          };
+
+          updateEngineToggleUI();
+
+          if (engineBtnInstant) {
+            engineBtnInstant.addEventListener('click', () => {
+              currentEngine = 'instant';
+              updateEngineToggleUI();
+              if (fallbackBanner) fallbackBanner.style.display = 'none';
+            });
+          }
+
+          if (engineBtnReal) {
+            engineBtnReal.addEventListener('click', () => {
+              if (isFileProtocol) return;
+              currentEngine = 'real';
+              updateEngineToggleUI();
+              if (fallbackBanner) fallbackBanner.style.display = 'none';
+              if (typeof RealPythonEngine !== 'undefined' && RealPythonEngine.getStatus() === 'uninitialized') {
+                RealPythonEngine.init().catch(() => {});
+              }
+            });
+          }
+
+          if (btnFallbackDismiss && fallbackBanner) {
+            btnFallbackDismiss.addEventListener('click', () => {
+              fallbackBanner.style.display = 'none';
+            });
+          }
+
+          if (btnFallbackSwitch) {
+            btnFallbackSwitch.addEventListener('click', triggerFallbackToRealEngine);
+          }
+
+          if (typeof RealPythonEngine !== 'undefined' && RealPythonEngine.onStateChange) {
+            RealPythonEngine.onStateChange((st, meta) => {
+              if (!engineStatusBadge) return;
+              engineStatusBadge.className = 'engine-status-badge ' + st;
+
+              if (st === 'uninitialized') {
+                engineStatusBadge.textContent = 'Standby';
+                engineStatusBadge.style.display = (currentEngine === 'real' || checkEnginePreviewFlag()) ? 'inline-flex' : 'none';
+              } else if (st === 'loading') {
+                engineStatusBadge.style.display = 'inline-flex';
+                const pct = (meta && meta.percent !== undefined) ? `${meta.percent}%` : '';
+                const loadedMb = (meta && meta.loadedBytes) ? ` (${(meta.loadedBytes / 1048576).toFixed(1)} MB)` : '';
+                engineStatusBadge.textContent = `⏳ Loading ${pct}${loadedMb}`;
+                if (statusIndicator && currentEngine === 'real' && !statusIndicator.textContent.includes('time limit exceeded')) {
+                  statusIndicator.className = 'status-msg';
+                  statusIndicator.innerHTML = `<span>🔄 Downloading CPython 3.14 ${pct}${loadedMb}...</span>`;
+                }
+              } else if (st === 'ready') {
+                engineStatusBadge.style.display = (currentEngine === 'real' || checkEnginePreviewFlag()) ? 'inline-flex' : 'none';
+                engineStatusBadge.textContent = '✓ Ready';
+                if (statusIndicator && currentEngine === 'real' && statusIndicator.textContent.includes('Downloading')) {
+                  statusIndicator.className = 'status-msg success';
+                  statusIndicator.innerHTML = `<span>● CPython 3.14 Ready</span>`;
+                }
+              } else if (st === 'executing') {
+                engineStatusBadge.style.display = 'inline-flex';
+                engineStatusBadge.textContent = '⚡ Running...';
+                if (statusIndicator) {
+                  statusIndicator.className = 'status-msg';
+                  statusIndicator.innerHTML = `<span>● Running in CPython 3.14...</span>`;
+                }
+              } else if (st === 'interrupted') {
+                engineStatusBadge.style.display = 'inline-flex';
+                engineStatusBadge.textContent = '⚠️ Timed Out';
+              } else if (st === 'error') {
+                engineStatusBadge.style.display = 'inline-flex';
+                engineStatusBadge.textContent = '⚠️ Error';
+              } else if (st === 'unavailable') {
+                engineStatusBadge.style.display = 'inline-flex';
+                engineStatusBadge.textContent = '🔒 file:// mode';
+              }
+            });
+          }
 
           document.querySelectorAll('.chip').forEach(chip => {
             chip.addEventListener('click', () => {
@@ -1162,7 +1412,15 @@ print("Is Balanced:", is_valid)`
           if (scrubber) scrubber.max = snapshots.length;
         },
         stepForward,
-        stepBackward
+        stepBackward,
+        getEngine: () => currentEngine,
+        setEngine: (engine) => {
+          if (engine === 'real' || engine === 'instant') {
+            currentEngine = engine;
+            if (typeof updateEngineToggleUI === 'function') updateEngineToggleUI();
+          }
+        },
+        runCode: () => runCode()
       };
     })();
 if (typeof window !== "undefined") {

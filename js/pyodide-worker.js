@@ -12,6 +12,80 @@ let pyodide = null;
 let isInitialized = false;
 let tracerLoaded = false;
 
+// Byte-accurate download progress tracking for Pyodide assets
+const ASSET_SIZES = {
+  'pyodide.asm.wasm': 9620958,
+  'python_stdlib.zip': 2577440,
+  'pyodide-lock.json': 119808
+};
+const TOTAL_EXPECTED_BYTES = 12318206;
+let totalBytesLoaded = 0;
+
+if (typeof self.fetch === 'function') {
+  const originalFetch = self.fetch;
+
+  self.fetch = async function(resource, init) {
+    const url = typeof resource === 'string' ? resource : (resource && resource.url) || '';
+    const response = await originalFetch(resource, init);
+
+    let matchedAsset = '';
+    for (const name of Object.keys(ASSET_SIZES)) {
+      if (url.includes(name)) {
+        matchedAsset = name;
+        break;
+      }
+    }
+
+    if (!matchedAsset || !response.body) {
+      return response;
+    }
+
+    const contentLength = response.headers.get('content-length');
+    const assetTotal = contentLength ? parseInt(contentLength, 10) : ASSET_SIZES[matchedAsset];
+
+    const reader = response.body.getReader();
+    let assetLoaded = 0;
+
+    const stream = new ReadableStream({
+      async start(controller) {
+        try {
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) {
+              controller.close();
+              break;
+            }
+            const chunkLen = value.byteLength || value.length;
+            assetLoaded += chunkLen;
+            totalBytesLoaded += chunkLen;
+
+            const pct = Math.min(100, Math.round((totalBytesLoaded / TOTAL_EXPECTED_BYTES) * 100));
+            self.postMessage(JSON.stringify({
+              type: 'PROGRESS',
+              asset: matchedAsset,
+              assetLoaded: assetLoaded,
+              assetTotal: assetTotal,
+              loadedBytes: totalBytesLoaded,
+              totalBytes: TOTAL_EXPECTED_BYTES,
+              percent: pct
+            }));
+
+            controller.enqueue(value);
+          }
+        } catch (err) {
+          controller.error(err);
+        }
+      }
+    });
+
+    return new Response(stream, {
+      headers: response.headers,
+      status: response.status,
+      statusText: response.statusText
+    });
+  };
+}
+
 import { loadPyodide } from '../vendor/pyodide/pyodide.mjs';
 
 // Post bridge function called from Python sys.settrace

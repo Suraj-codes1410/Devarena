@@ -2642,3 +2642,144 @@ body.fullview-active {
 .examtool-footer {
   margin-top: auto;
 }
+
+/* ==========================================================================
+   SEGMENTED ENGINE SELECTOR & EDUCATIONAL FALLBACK BANNER
+   ========================================================================== */
+
+.engine-toggle-group {
+  display: inline-flex;
+  align-items: center;
+  background: var(--bg-surface-raised, #25292d);
+  border: 1px solid var(--border-color, #31363b);
+  border-radius: 6px;
+  padding: 2px;
+  gap: 2px;
+  vertical-align: middle;
+}
+
+.engine-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: transparent;
+  border: none;
+  border-radius: 4px;
+  padding: 4px 9px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--text-muted, #9c9fa2);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  user-select: none;
+  font-family: inherit;
+  line-height: 1;
+}
+
+.engine-toggle-btn:hover:not(:disabled) {
+  color: var(--text-main, #e8eaec);
+  background: var(--bg-surface-hover, #2b3035);
+}
+
+.engine-toggle-btn.active {
+  background: var(--bg-surface-active, #33383e);
+  color: var(--accent-amber, #f2c744);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+
+.engine-toggle-btn:focus-visible {
+  outline: 2px solid var(--accent-amber, #f2c744);
+  outline-offset: 1px;
+}
+
+.engine-toggle-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.engine-file-lock {
+  font-size: 0.7rem;
+  margin-left: 2px;
+  opacity: 0.85;
+}
+
+.engine-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.7rem;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-muted, #9c9fa2);
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
+  white-space: nowrap;
+}
+
+.engine-status-badge.loading {
+  background: rgba(56, 189, 248, 0.12);
+  border-color: rgba(56, 189, 248, 0.3);
+  color: #38bdf8;
+}
+
+.engine-status-badge.ready {
+  background: rgba(52, 211, 153, 0.12);
+  border-color: rgba(52, 211, 153, 0.3);
+  color: #34d399;
+}
+
+.engine-status-badge.executing {
+  background: rgba(242, 199, 68, 0.12);
+  border-color: rgba(242, 199, 68, 0.3);
+  color: #f2c744;
+}
+
+.engine-status-badge.interrupted {
+  background: rgba(245, 158, 11, 0.15);
+  border-color: rgba(245, 158, 11, 0.4);
+  color: #f59e0b;
+}
+
+.engine-status-badge.error {
+  background: rgba(248, 113, 113, 0.12);
+  border-color: rgba(248, 113, 113, 0.3);
+  color: #f87171;
+}
+
+/* Fallback Banner */
+.engine-fallback-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 14px;
+  background: rgba(56, 189, 248, 0.08);
+  border-bottom: 1px solid rgba(56, 189, 248, 0.25);
+  font-size: 0.8rem;
+  color: var(--text-main, #e8eaec);
+  animation: fadeIn 0.2s ease-in-out;
+}
+
+.engine-fallback-content {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+}
+
+.engine-fallback-icon {
+  font-size: 1rem;
+}
+
+.engine-fallback-msg {
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+
+.engine-fallback-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+

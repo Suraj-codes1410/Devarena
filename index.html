@@ -108,6 +108,18 @@
           </div>
 
           <div class="editor-header-actions">
+            <!-- Hidden Segmented Engine Selector -->
+            <div class="engine-toggle-group" id="engine-toggle-group" style="display: none;" role="radiogroup" aria-label="Execution Engine">
+              <button type="button" class="engine-toggle-btn active" id="engine-btn-instant" role="radio" aria-checked="true" title="Instant JS AST Engine (CBSE Core, Instant Execution)">
+                <span>⚡ Instant</span>
+              </button>
+              <button type="button" class="engine-toggle-btn" id="engine-btn-real" role="radio" aria-checked="false" title="Real CPython 3.14 Pyodide Engine (Full Standard Library)">
+                <span>🐍 Real Python</span>
+                <span class="engine-file-lock" id="engine-file-lock" style="display: none;" title="Offline file:// mode: Real Python requires HTTP server (run python3 serve.py)">🔒</span>
+              </button>
+            </div>
+            <span class="engine-status-badge" id="engine-status-badge" style="display: none;"></span>
+
             <!-- Preset Dropdown Selector ("Choose program") -->
             <div class="preset-dropdown-container">
               <label for="preset-select" class="preset-select-label" title="Select Python Preset">Choose program:</label>
@@ -149,6 +161,22 @@
             <!-- Drawer Toggle Button -->
             <button id="btn-toggle-presets" class="preset-toggle-btn" title="Toggle Preset Chip Shelf" aria-expanded="true">
               <span id="preset-toggle-icon">▾</span> Chips
+            </button>
+          </div>
+        </div>
+
+        <!-- Educational Engine Fallback Banner -->
+        <div id="engine-fallback-banner" class="engine-fallback-banner" style="display: none;" role="alert">
+          <div class="engine-fallback-content">
+            <span class="engine-fallback-icon">💡</span>
+            <span class="engine-fallback-msg" id="engine-fallback-msg">This code uses Python features not supported by Instant Engine. Run with Real Python?</span>
+          </div>
+          <div class="engine-fallback-actions">
+            <button type="button" id="btn-fallback-switch" class="btn btn-sm btn-primary">
+              🐍 Run with Real Python
+            </button>
+            <button type="button" id="btn-fallback-dismiss" class="btn btn-sm btn-ghost" title="Dismiss" aria-label="Dismiss">
+              ✕
             </button>
           </div>
         </div>
@@ -1263,6 +1291,7 @@ print("Is Balanced:", is_valid)</pre>
   <script src="js/presets.js?v=2.2"></script>
   <script src="js/flowchart.js?v=2.2"></script>
   <script src="js/visualizer.js?v=2.2"></script>
+  <script src="js/engine-real-python.js?v=2.2"></script>
   <script src="js/ui.js?v=2.2"></script>
   <script src="js/challenge.js?v=2.2"></script>
   <script src="js/lab-record.js?v=2.2"></script>

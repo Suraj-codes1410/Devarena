@@ -10,6 +10,8 @@
         this.isEngineLimitation = true;
       }
     }
+    if (typeof window !== 'undefined') window.EngineLimitation = EngineLimitation;
+    if (typeof global !== 'undefined') global.EngineLimitation = EngineLimitation;
 
     const Lexer = (function() {
       const KEYWORDS = new Set([
@@ -185,6 +187,10 @@
             if (ch === '=') { tokens.push({ type: 'ASSIGN', value: '=', line: lineNum }); i++; continue; }
             if (ch === '<' || ch === '>') { tokens.push({ type: 'COMPARE', value: ch, line: lineNum }); i++; continue; }
             if (['+', '-', '*', '/', '%'].includes(ch)) { tokens.push({ type: 'OP', value: ch, line: lineNum }); i++; continue; }
+
+            if (ch === ';') {
+              throw new EngineLimitation(`Line ${lineNum}: Instant Engine does not support semicolon-separated statements (';'). Please run with Real Python.`, 'semicolon', lineNum);
+            }
 
             const err = new Error(`Line ${lineNum}: SyntaxError: unexpected character '${ch}'`);
             err.line = lineNum;

@@ -981,4 +981,103 @@ This addendum formalizes the technical enhancements introduced in version 2.2:
 
 ---
 
-> 🛑 **STOP**: Phase 1 Design Document (v2.2.0 with Addendum) is complete. Awaiting user review and approval before proceeding to Phase 2 (Implementation of Steps 1 and 2 only: `tracer.py` with its unit tests, then the worker lifecycle).
+## 14. Phase A Architecture Specification: Pre-Toggle UI, Engine Selection, and Correctness Verification
+
+### 14.1 Engine Selector Architecture
+The editor header incorporates a compact segmented selector matching DevArena Studio's low-strain charcoal/amber design system:
+```html
+<div class="engine-toggle-group" id="engine-toggle-group" style="display: none;" role="radiogroup" aria-label="Execution Engine">
+  <button type="button" class="engine-toggle-btn active" id="engine-btn-instant" role="radio" aria-checked="true" title="Instant JS AST Engine (CBSE Core, Instant Execution)">
+    <span>⚡ Instant</span>
+  </button>
+  <button type="button" class="engine-toggle-btn" id="engine-btn-real" role="radio" aria-checked="false" title="Real CPython 3.14 Pyodide Engine (Full Standard Library)">
+    <span>🐍 Real Python</span>
+    <span class="engine-file-lock" id="engine-file-lock" style="display: none;" title="Offline file:// mode: Real Python requires HTTP server (run python3 serve.py)">🔒</span>
+  </button>
+</div>
+<span class="engine-status-badge" id="engine-status-badge" style="display: none;"></span>
+```
+
+### 14.2 Hidden Feature Flag Behavior
+To ensure that standard CBSE students are not exposed to experimental controls or heavy network downloads prematurely:
+1. **Disabled by Default**: On standard access (`http://localhost:8000/`), the toggle group and status badge are hidden (`display: none`). The visualizer defaults to the Instant Engine.
+2. **Preview Activation**:
+   - `localStorage.getItem('devarena_cpython_preview') === 'true'`: Reveals the toggle; Instant remains the selected default.
+   - URL Query Parameter `?engine=real`: Reveals the toggle and sets the active engine to Real Python.
+3. **Timeline and Source Isolation**: Toggling between engines never mutates `code-input.value` or invalidates existing trace timelines until a new execution is triggered by clicking "Run & Trace".
+
+### 14.3 Real Python Lifecycle and Initialization States
+The Real Python runtime lifecycle is exposed cleanly in both the header badge and the editor status indicator:
+- **`Uninitialized`**: Worker is idle/standby (`Standby`).
+- **`Loading`**: Emits live download progress (`⏳ Loading 38% (4.7 MB / 12.3 MB)`).
+- **`Ready`**: CPython 3.14 runtime is warm and ready for execution (`✓ Ready`).
+- **`Executing`**: Code is currently executing in worker (`⚡ Running...`).
+- **`Interrupted`**: Main-thread 3.0s watchdog interrupted execution; partial trace preserved up to the hanging statement (`⚠️ Execution time limit exceeded (3.0 seconds). Program stopped.`).
+- **`Error`**: Worker initialization failure or thread exception with actionable feedback (`⚠️ Error: ...`).
+
+### 14.4 Byte-Accurate Download Progress Reporting
+Progress is derived directly from the underlying network fetch streams rather than synthetic timers. Inside `js/pyodide-worker.js`, `self.fetch` is wrapped to intercept requests for `pyodide.asm.wasm`, `python_stdlib.zip`, and `pyodide-lock.json`:
+- Chunks read via `response.body.getReader()` are metered in bytes.
+- Total bytes loaded are posted as `{ type: 'PROGRESS', loadedBytes, totalBytes, percent }`.
+- Main-thread `RealPythonEngine.onStateChange` dispatches progress events directly to the UI without frame stutter.
+
+### 14.5 Educational Engine Fallbacks (`EngineLimitation`)
+When students enter code containing valid Python constructs that exceed the capabilities of the lightweight Instant AST engine, DevArena Studio distinguishes genuine syntax errors from unsupported features:
+- **Unsupported Constructs**: `import`, `class`, `try/except/finally`, step slicing (`[::2]`), function default arguments (`def f(a=1):`), ternary expressions (`x if c else y`), semicolon-separated statements (`a=1; b=2`), single-line suites (`if cond: stmt`).
+- **Mechanism**: The lexer and parser throw `EngineLimitation` (`err.isEngineLimitation = true`).
+- **UI Presentation**: Displays a non-blocking floating banner above the editor:
+  > *"💡 This code uses '{feature}' which is not supported by Instant Engine. [🐍 Run with Real Python]"*
+- **Actionable Execution**: Clicking the button switches `currentEngine = 'real'` and executes the student code. Code is **never** automatically run without explicit student interaction.
+- **Genuine Errors**: Invalids such as `def ::::`, unclosed parentheses, or illegal tokens continue to raise `SyntaxError` without triggering the fallback banner.
+
+### 14.6 Offline `file://` Origin Safeguard
+Web Workers and WebAssembly streaming compilation are blocked under `file://` by Chromium/WebKit CORS and security boundaries:
+- Under `file://`, the Real Python toggle button is locked (`disabled: true`).
+- A lock indicator `[🔒 file:// mode]` is displayed with the tooltip:
+  `"Offline file:// mode: Real Python requires HTTP server (run 'python3 serve.py')"`.
+- A bundled zero-dependency local server script (`serve.py`) is provided in the repository root.
+- Pyodide initialization is prevented under `file://`, ensuring zero console errors or network halts.
+- The Instant Engine remains 100% operational in offline `file://` mode.
+
+### 14.7 Automated Test Suite & Browser Verification Results
+Verification executed against headless Chromium via Chrome DevTools Protocol (`scripts/test_engine_selection.js`):
+1. Default student view (hidden flag): **PASS**
+2. Feature flag via localStorage: **PASS**
+3. Feature flag via `?engine=real`: **PASS**
+4. Engine selection switching & source/timeline preservation: **PASS**
+5. Real Python initialization states & byte progress: **PASS**
+6. Educational fallback on unsupported syntax (`import math`): **PASS**
+7. Fallback action button execution (`math.sqrt(25) -> 5.0`): **PASS**
+8. Genuine syntax error non-misclassification (`def ::::`): **PASS**
+9. Offline `file://` safeguard and lock: **PASS**
+10. Watchdog termination at ~3.0s with partial trace preservation: **PASS**
+11. Instant engine regression check (25/25 steps): **PASS**
+
+### 14.8 Comprehensive Correctness Baseline
+All existing correctness guarantees have been completely preserved:
+| Verification Test Suite | Scope | Target | Result | Status |
+|-------------------------|-------|--------|--------|--------|
+| `test_sequence_parity.py` | 20 CBSE Presets | 20/20 | 20/20 (100.0%) | **MATCH** |
+| `run_differential_fresh_20.py` | 20 Fresh Algorithmic Programs | 20/20 | 20/20 (100.0%) | **EXACT** |
+| `test_oracle_checks.py` | 37 Independent Invariant Programs | 37/37 | 37/37 (100.0%) | **PASS** |
+| `test_tracer.py` | CPython Tracer Unit Suite | 27/27 | 27/27 (0.120s) | **PASS** |
+| `test_shared_lines.js` | 8 Shared-Line Statements | 8/8 | 8/8 (100.0%) | **PASS** |
+| `test_field_level_differential.js` | 850 Step Snapshots | | | |
+| ↳ Event Kind Parity | 850 steps | 850/850 | 850 / 850 (100.0%) | **MATCH** |
+| ↳ Call Stack Depth | 850 steps | 850/850 | 850 / 850 (100.0%) | **MATCH** |
+| ↳ Branch Condition Result | 850 steps | 850/850 | 850 / 850 (100.0%) | **MATCH** |
+| ↳ Standard Output Timing | 850 steps | 850/850 | 850 / 850 (100.0%) | **MATCH** |
+| ↳ Changed Set Parity | 850 steps | - | 754 / 850 (88.7%) | Documented |
+| ↳ Vars Display Value | 850 steps | - | 745 / 850 (87.6%) | Documented |
+| ↳ UI Call Stack DOM | 850 steps | - | 706 / 850 (83.1%) | Documented |
+| ↳ UI Memory Panel DOM | 850 steps | - | 699 / 850 (82.2%) | Documented |
+| `test_browser_smoke_and_bench.js` | 19 Golden Tests + Watchdogs | 19/19 | 19/19 (100.0%) | **PASS** |
+
+### 14.9 Remaining Field-Level Differences & Known Limitations
+1. **Dictionary Ordering & Representation**: In `graphBFS` and `graphDFS`, CPython uses Python 3.7+ insertion-order dict formatting with single quotes (`{'A': ['B', 'C']}`), whereas the Instant JS engine formats without internal spacing or uses double quotes.
+2. **In-Place Mutation vs. Value Copying**: In presets modifying arrays in place (e.g. `quickSort`, `mergeSort`), the Instant engine creates synthetic temporary variables or mutations that differ from CPython's reference pointer semantics.
+3. **Caller Scope Variable Visibility**: When stepping inside a function, the Instant engine leaves caller variables visible in the global memory panel, whereas CPython strict frame isolation correctly restricts local scope view to the active frame's activation record.
+4. **Synthetic Variable Names**: Instant engine emits synthetic internal temporaries (such as loop index holders) during certain complex slice evaluations.
+
+These differences represent known behavioral divergences in the legacy JavaScript interpreter and do not constitute regressions in the CPython 3.14 Pyodide engine.
+

@@ -8,11 +8,36 @@
 
 const RealPythonEngine = (function() {
   let worker = null;
-  let status = 'uninitialized'; // 'uninitialized' | 'loading' | 'ready' | 'running' | 'error' | 'unavailable'
+  let status = 'uninitialized'; // 'uninitialized' | 'loading' | 'ready' | 'executing' | 'interrupted' | 'error' | 'unavailable'
   let watchdogTimer = null;
   let currentRunId = 0;
   let initPromise = null;
   let runStartTime = 0;
+
+  // State listeners for UI updates
+  const stateListeners = new Set();
+
+  function onStateChange(listener) {
+    if (typeof listener === 'function') {
+      stateListeners.add(listener);
+      try {
+        listener(status, { state: status });
+      } catch (e) {}
+      return () => stateListeners.delete(listener);
+    }
+    return () => {};
+  }
+
+  function notifyState(newStatus, meta = {}) {
+    status = newStatus;
+    for (const listener of stateListeners) {
+      try {
+        listener(status, meta);
+      } catch (err) {
+        console.error('Error in state listener:', err);
+      }
+    }
+  }
 
   // Active execution state
   let currentSnapshots = [];
@@ -88,11 +113,11 @@ const RealPythonEngine = (function() {
 
   function initWorker() {
     if (!isAvailable()) {
-      status = 'unavailable';
+      notifyState('unavailable', { reason: 'file_protocol' });
       return Promise.reject(new Error('Real Python requires an HTTP/HTTPS origin (unavailable under direct file://).'));
     }
 
-    if (worker && (status === 'ready' || status === 'running')) {
+    if (worker && (status === 'ready' || status === 'executing')) {
       return Promise.resolve();
     }
 
@@ -100,7 +125,7 @@ const RealPythonEngine = (function() {
       return initPromise;
     }
 
-    status = 'loading';
+    notifyState('loading', { percent: 0, loadedBytes: 0, totalBytes: 12318206, message: 'Downloading CPython 3.14...' });
 
     initPromise = new Promise((resolve, reject) => {
       try {
@@ -116,15 +141,17 @@ const RealPythonEngine = (function() {
             try { msg = JSON.parse(msg); } catch (e) {}
           }
 
-          if (msg.type === 'READY') {
-            status = 'ready';
+          if (msg.type === 'PROGRESS') {
+            notifyState('loading', msg);
+          } else if (msg.type === 'READY') {
             initPromise = null;
+            notifyState('ready', { version: msg.version || '314.0.7' });
             worker.removeEventListener('message', onInitMessage);
             worker.addEventListener('message', handleWorkerMessage);
             resolve();
           } else if (msg.type === 'INIT_ERROR') {
-            status = 'error';
             initPromise = null;
+            notifyState('error', { message: msg.message || 'Failed to initialize Pyodide worker.' });
             worker.removeEventListener('message', onInitMessage);
             reject(new Error(msg.message || 'Failed to initialize Pyodide worker.'));
           }
@@ -132,15 +159,15 @@ const RealPythonEngine = (function() {
 
         worker.addEventListener('message', onInitMessage);
         worker.addEventListener('error', function(err) {
-          status = 'error';
           initPromise = null;
+          notifyState('error', { message: err.message || 'Worker thread error' });
           reject(err);
         });
 
         worker.postMessage({ type: 'INIT' });
       } catch (err) {
-        status = 'error';
         initPromise = null;
+        notifyState('error', { message: err.message || 'Failed to spawn worker' });
         reject(err);
       }
     });
@@ -192,9 +219,11 @@ const RealPythonEngine = (function() {
       if (activeCallbacks && typeof activeCallbacks.onPatch === 'function') {
         activeCallbacks.onPatch(msg.idx, patchData);
       }
+    } else if (msg.type === 'PROGRESS') {
+      notifyState('loading', msg);
     } else if (msg.type === 'DONE') {
       clearWatchdog();
-      status = 'ready';
+      notifyState('ready', { status: msg.status || 'SUCCESS' });
 
       // Process any remaining pending patches
       for (const [idx, patch] of pendingPatches.entries()) {
@@ -216,7 +245,7 @@ const RealPythonEngine = (function() {
       }
     } else if (msg.type === 'ERROR') {
       clearWatchdog();
-      status = 'ready';
+      notifyState('ready', { error: msg.message });
 
       if (activeCallbacks && typeof activeCallbacks.onError === 'function') {
         activeCallbacks.onError(new Error(msg.message || 'Worker runtime error.'));
@@ -240,7 +269,9 @@ const RealPythonEngine = (function() {
       worker = null;
     }
 
-    status = 'uninitialized';
+    notifyState('interrupted', {
+      message: 'Execution time limit exceeded (3.0 seconds). Program stopped to keep your browser responsive.'
+    });
     initPromise = null;
 
     // Mark any uncompleted snapshots as incomplete and adapt
@@ -275,11 +306,12 @@ const RealPythonEngine = (function() {
     activeCallbacks = callbacks;
 
     if (!isAvailable()) {
+      notifyState('unavailable', { reason: 'file_protocol' });
       return Promise.reject(new Error('Real Python is not available on direct file:// links.'));
     }
 
     return initWorker().then(() => {
-      status = 'running';
+      notifyState('executing', { runId: currentRunId });
       runStartTime = performance.now();
 
       // Arm 3.0-second watchdog timer (or configurable timeoutMs for test harness)
@@ -303,7 +335,7 @@ const RealPythonEngine = (function() {
       worker = null;
     }
     initPromise = null;
-    status = 'uninitialized';
+    notifyState('uninitialized');
   }
 
   function reset() {
@@ -320,7 +352,8 @@ const RealPythonEngine = (function() {
     reset: reset,
     getStatus: getStatus,
     isAvailable: isAvailable,
-    adaptSnapshot: adaptSnapshot
+    adaptSnapshot: adaptSnapshot,
+    onStateChange: onStateChange
   };
 })();
 

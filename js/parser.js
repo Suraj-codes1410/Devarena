@@ -43,6 +43,9 @@
 
         function parseBlock() {
           consume(':', "expected colon ':' at end of line");
+          if (!check('NEWLINE') && !isAtEnd()) {
+            throw new EngineLimitationClass(`Line ${peek().line}: Instant Engine does not support single-line compound statements. Please run with Real Python.`, 'single-line-statement', peek().line);
+          }
           consume('NEWLINE', 'expected newline after colon');
           consume('INDENT', 'expected indented block');
           const stmts = [];
@@ -121,7 +124,11 @@
             const params = [];
             if (!check(')')) {
               do {
-                params.push(consume('NAME', 'expected parameter name').value);
+                const paramName = consume('NAME', 'expected parameter name').value;
+                if (match('ASSIGN')) {
+                  throw new EngineLimitationClass(`Line ${line}: Instant Engine does not support function default argument values. Please run with Real Python.`, 'default-args', line);
+                }
+                params.push(paramName);
               } while (match(','));
             }
             consume(')', "expected ')' after parameters");
@@ -170,7 +177,13 @@
           return { type: 'ExprStmt', expr, line, raw: rawText };
         }
 
-        function parseExpression() { return parseOr(); }
+        function parseExpression() {
+          let expr = parseOr();
+          if (match('if')) {
+            throw new EngineLimitationClass(`Line ${expr.line}: Instant Engine does not support ternary expressions ('x if cond else y'). Please run with Real Python.`, 'ternary', expr.line);
+          }
+          return expr;
+        }
 
         function parseOr() {
           let expr = parseAnd();
@@ -284,12 +297,21 @@
               let end = null;
               if (match(':')) {
                 isSlice = true;
+                if (match(':')) {
+                  throw new EngineLimitationClass(`Line ${expr.line}: Instant Engine does not support step slicing ('[::step]'). Please run with Real Python.`, 'step-slicing', expr.line);
+                }
                 if (!check(']')) end = parseExpression();
+                if (match(':')) {
+                  throw new EngineLimitationClass(`Line ${expr.line}: Instant Engine does not support step slicing ('[:end:step]'). Please run with Real Python.`, 'step-slicing', expr.line);
+                }
               } else {
                 start = parseExpression();
                 if (match(':')) {
                   isSlice = true;
                   if (!check(']')) end = parseExpression();
+                  if (match(':')) {
+                    throw new EngineLimitationClass(`Line ${expr.line}: Instant Engine does not support step slicing ('[start:end:step]'). Please run with Real Python.`, 'step-slicing', expr.line);
+                  }
                 }
               }
               consume(']', "expected ']' after index/slice");
