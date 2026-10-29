@@ -289,6 +289,103 @@
       box-shadow: 0 0 0 1px var(--accent-blue);
     }
 
+    /* Blackboard Trace Table Height / Sizing Controls */
+    .btn-trace-size {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-surface-raised);
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+      font-size: 0.76rem;
+      font-weight: 700;
+      border-radius: var(--radius-sm);
+      padding: 5px 12px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .btn-trace-size:hover {
+      color: var(--text-main);
+      border-color: var(--accent-amber);
+    }
+
+    .btn-trace-size.active {
+      background: rgba(245, 158, 11, 0.15);
+      border-color: var(--accent-amber);
+      color: var(--accent-amber);
+      box-shadow: 0 0 0 1px var(--accent-amber);
+    }
+
+    .btn-trace-size .trace-size-icon {
+      font-size: 0.82rem;
+      line-height: 1;
+    }
+
+    /* Draggable Bottom Resize Handle */
+    .trace-resize-handle {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 14px;
+      margin-top: 6px;
+      margin-bottom: -2px;
+      cursor: ns-resize;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+      outline: none;
+      border-radius: 4px;
+      transition: background 0.15s ease;
+    }
+
+    .trace-resize-handle:focus-visible {
+      outline: 2px solid var(--accent-blue);
+      outline-offset: 1px;
+    }
+
+    .trace-resize-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 68px;
+      height: 4px;
+      border-radius: 2px;
+      background: var(--border-color);
+      transition: all 0.2s ease;
+    }
+
+    .trace-resize-dots {
+      font-size: 8px;
+      letter-spacing: 2px;
+      line-height: 1;
+      color: var(--text-muted);
+      opacity: 0.6;
+      margin-top: -1px;
+      pointer-events: none;
+    }
+
+    .trace-resize-handle:hover .trace-resize-bar,
+    .trace-resize-handle.is-dragging .trace-resize-bar {
+      width: 104px;
+      height: 5px;
+      background: var(--accent-amber);
+      box-shadow: 0 0 8px rgba(245, 158, 11, 0.45);
+    }
+
+    .trace-resize-handle:hover .trace-resize-dots,
+    .trace-resize-handle.is-dragging .trace-resize-dots {
+      color: #000;
+      opacity: 1;
+    }
+
+    body.trace-resizing {
+      cursor: ns-resize !important;
+      user-select: none !important;
+      -webkit-user-select: none !important;
+    }
+
     /* Fullscreen / Full View Mode for Trace Table (Fully opened on the screen) */
     .trace-card.trace-fullscreen {
       position: fixed !important;
@@ -386,9 +483,9 @@
     .table-responsive {
       overflow-x: auto;
       overflow-y: auto;
-      min-height: 200px;
-      height: 280px;
-      max-height: 80vh;
+      min-height: 180px;
+      height: var(--trace-table-height, 280px);
+      max-height: 85vh;
       resize: vertical;
       border: 1px solid var(--border-color);
       border-radius: var(--radius-md);
@@ -396,11 +493,11 @@
       background: var(--bg-page);
     }
 
-    /* Full View Blackboard Trace Table (Front & Center on screen, fully opened, no sliding) */
+    /* Full View Blackboard Trace Table (Front & Center on screen, sizable on user decision) */
     .app-main.dryrun-fullview .trace-card {
-      flex: 1 1 52% !important;
-      min-height: 0 !important;
-      max-height: 54% !important;
+      flex: 0 0 auto !important;
+      min-height: 200px !important;
+      max-height: none !important;
       display: flex !important;
       flex-direction: column !important;
       margin: 0 !important;
@@ -408,7 +505,7 @@
       background: linear-gradient(135deg, rgba(30, 33, 36, 0.98), rgba(37, 41, 45, 0.95)) !important;
       border: 1px solid var(--accent-amber) !important;
       box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4) !important;
-      overflow: hidden !important;
+      overflow: visible !important;
     }
 
     .app-main.dryrun-fullview .trace-card .trace-card-header {
@@ -417,16 +514,16 @@
     }
 
     .app-main.dryrun-fullview .trace-card .table-responsive {
-      flex: 1 1 auto !important;
-      height: calc(100% - 34px) !important;
-      min-height: 0 !important;
-      max-height: none !important;
+      flex: 0 0 auto !important;
+      height: var(--trace-table-height, 260px) !important;
+      min-height: 180px !important;
+      max-height: 85vh !important;
       overflow-y: auto !important;
       overflow-x: auto !important;
       margin: 0 !important;
       border: 1px solid rgba(59, 130, 246, 0.35) !important;
       box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.4) !important;
-      resize: none !important;
+      resize: vertical !important;
     }
 
     .app-main.dryrun-fullview .trace-table th {

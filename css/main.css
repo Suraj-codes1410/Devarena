@@ -425,17 +425,20 @@ body.fullview-active {
   max-height: 100% !important;
   display: flex !important;
   flex-direction: column !important;
-  overflow: hidden !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
   margin: 0 !important;
-  padding: 0 !important;
+  padding: 0 6px 12px 0 !important;
+  scrollbar-width: thin;
 }
 
 .app-main.dryrun-fullview #tab-content-story {
   display: flex !important;
   flex-direction: column !important;
-  height: 100% !important;
-  max-height: 100% !important;
-  overflow: hidden !important;
+  flex: 0 0 auto !important;
+  height: auto !important;
+  max-height: none !important;
+  overflow: visible !important;
   gap: 8px !important;
   margin: 0 !important;
   padding: 0 !important;
@@ -469,13 +472,13 @@ body.fullview-active {
 }
 
 .app-main.dryrun-fullview .dryrun-panels-grid {
-  flex: 1 1 38% !important;
-  min-height: 0 !important;
-  max-height: 40% !important;
+  flex: 0 0 auto !important;
+  min-height: 200px !important;
+  max-height: none !important;
   display: grid !important;
   grid-template-columns: 1fr 1fr !important;
   gap: 10px !important;
-  overflow: hidden !important;
+  overflow: visible !important;
   margin: 0 !important;
 }
 

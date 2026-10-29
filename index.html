@@ -1156,6 +1156,9 @@ print("Is Balanced:", is_valid)</pre>
         <span class="trace-hint-text" style="font-size: 0.78rem; color: var(--text-muted);">
           Click any row to jump directly to that step
         </span>
+        <button id="btn-trace-expand-height" class="btn btn-sm btn-trace-size" title="Toggle Table Height: Compact (5-6 rows) / Expanded (15+ rows)" aria-label="Toggle trace table height" aria-expanded="false">
+          <span class="trace-size-icon">↕</span> <span id="trace-size-text" class="trace-size-text">Expand Height</span>
+        </button>
         <button id="btn-expand-trace" class="btn btn-sm btn-expand-trace" title="Toggle Full Screen View (Esc to exit)" aria-pressed="false">
           <span class="expand-icon">⛶</span> <span class="expand-text">Full Screen View</span>
         </button>
@@ -1184,6 +1187,13 @@ print("Is Balanced:", is_valid)</pre>
           </tr>
         </tbody>
       </table>
+    </div>
+
+    <!-- DRAGGABLE BOTTOM RESIZE HANDLE (Sizable on user decision) -->
+    <div class="trace-resize-handle" id="trace-resize-handle" role="separator" aria-orientation="horizontal" tabindex="0" title="Drag to resize table height (Double-click to reset)" aria-label="Resize Blackboard Trace Table height">
+      <div class="trace-resize-bar">
+        <span class="trace-resize-dots">•••••</span>
+      </div>
     </div>
   </section>
 
