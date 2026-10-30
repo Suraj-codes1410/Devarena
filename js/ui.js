@@ -530,6 +530,34 @@
         const fallbackBanner = document.getElementById('engine-fallback-banner');
         if (fallbackBanner) fallbackBanner.style.display = 'none';
 
+        // Clear previous transient execution states and terminal output immediately
+        renderConsole([]);
+        snapshots = [];
+        window.snapshots = [];
+        currentIndex = 0;
+        scrubber.value = 1;
+        scrubber.max = 1;
+        stepLabel.textContent = 'Step 1 of 1';
+        btnBack.disabled = true;
+        btnReset.disabled = true;
+        btnNext.disabled = true;
+        traceTableBody.innerHTML = '';
+        callStackSection.style.display = 'none';
+        callStackContainer.innerHTML = '';
+        if (window.__lastGraphTraversal) window.__lastGraphTraversal = null;
+
+        // If the code does not involve matplotlib, ensure plot output is cleared
+        const hasMatplotlib = code.includes('plt.') || code.includes('matplotlib');
+        if (!hasMatplotlib && typeof clearPlotOutput === 'function') {
+          clearPlotOutput(false);
+          const plotTabBtn = document.getElementById('tab-btn-plot');
+          if (plotTabBtn && plotTabBtn.classList.contains('active')) {
+            const isDsCode = code.includes('graph =') || code.includes('def dfs') || code.includes('dfs(') || code.includes('bfs(') || code.includes('class Graph') || code.includes('class Node') || code.includes('queue =') || code.includes('stack =');
+            const targetBtn = isDsCode ? document.getElementById('tab-btn-ds') : document.getElementById('tab-btn-story');
+            if (targetBtn) targetBtn.click();
+          }
+        }
+
         const isFileProtocol = (typeof window !== 'undefined' && window.location && window.location.protocol === 'file:');
 
         if (currentEngine === 'real') {
@@ -541,6 +569,12 @@
 
           statusIndicator.className = 'status-msg';
           statusIndicator.innerHTML = '<span>● Executing in CPython 3.14...</span>';
+          memoryContainer.innerHTML = '<div style="color: var(--text-muted); font-size: 0.82rem; font-style: italic; grid-column: 1/-1;">Executing in CPython 3.14...</div>';
+          varCountLabel.textContent = '0 variables in memory';
+          storyEventType.textContent = 'EXECUTING (CPYTHON)';
+          storyStepInfo.textContent = 'Step 1';
+          storyBody.textContent = 'Executing Python code in CPython 3.14 WebAssembly runtime...';
+          storyDetail.textContent = '';
 
           if (typeof RealPythonEngine === 'undefined') {
             statusIndicator.className = 'status-msg error';
@@ -742,7 +776,9 @@ print("Total:", total)
           DataStructuresVisualizer.setDSMode('auto');
         }
 
-        // If currently viewing DS / Algorithms tab from a previous algorithm preset,
+        clearPlotOutput(false);
+
+        // If currently viewing DS / Plot tab from a previous preset,
         // switch back to neutral Story & Trace Blackboard tab so the user sees their trace
         const storyTabBtn = document.getElementById('tab-btn-story');
         if (storyTabBtn) {
@@ -755,6 +791,53 @@ print("Total:", total)
 
       let currentPlotZoom = 1.0;
       let lastPlotData = null;
+
+      function clearPlotOutput(isLoading = false, title = 'Rendering Matplotlib Chart...', subtitle = 'Executing script in CPython 3.14 WebAssembly...') {
+        lastPlotData = null;
+        currentPlotZoom = 1.0;
+
+        const emptyState = document.getElementById('plot-empty-state');
+        const imgContainer = document.getElementById('plot-image-container');
+        const img = document.getElementById('plot-output-img');
+        const badge = document.getElementById('plot-step-badge');
+        const downloadBtn = document.getElementById('plot-btn-download');
+
+        if (imgContainer) {
+          imgContainer.style.display = 'none';
+          imgContainer.style.transform = 'scale(1)';
+        }
+        if (img) {
+          img.src = '';
+        }
+        if (badge) {
+          badge.style.display = 'none';
+          badge.textContent = 'Ready';
+        }
+        if (downloadBtn) {
+          downloadBtn.disabled = true;
+        }
+
+        if (emptyState) {
+          emptyState.style.display = 'flex';
+          const iconEl = emptyState.querySelector('.plot-empty-icon');
+          const titleEl = emptyState.querySelector('.plot-empty-title');
+          const subtitleEl = emptyState.querySelector('.plot-empty-subtitle');
+          const hintEl = emptyState.querySelector('.plot-empty-hint');
+
+          if (isLoading) {
+            if (iconEl) iconEl.textContent = '⏳';
+            if (titleEl) titleEl.textContent = title;
+            if (subtitleEl) subtitleEl.textContent = subtitle;
+            if (hintEl) hintEl.style.display = 'none';
+          } else {
+            if (iconEl) iconEl.textContent = '📊';
+            if (titleEl) titleEl.textContent = 'No Matplotlib Chart Rendered Yet';
+            if (subtitleEl) subtitleEl.innerHTML = 'Select an IP preset like <strong>Comparative Bar Chart</strong> or run Python code containing <code>plt.show()</code> using Real Python Engine.';
+            if (hintEl) hintEl.style.display = '';
+          }
+        }
+      }
+      window.clearPlotOutput = clearPlotOutput;
 
       function handlePlotOutput(plotData) {
         if (!plotData || !plotData.image) return;
@@ -808,10 +891,33 @@ print("Total:", total)
             const opt = presetSelect.querySelector(`option[value="${key}"]`);
             loadedTag.textContent = 'Loaded: ' + (opt ? opt.textContent.trim() : key);
           }
-          if (['linearSearch', 'binarySearch', 'bubbleSort', 'selectionSort', 'insertionSort', 'quickSort', 'mergeSort', 'stackDS', 'nextGreater', 'queueDS', 'graphBFS', 'graphDFS', 'graphBFSNodes', 'graphDFSOOP'].includes(key)) {
-            const dsTabBtn = document.getElementById('tab-btn-ds');
-            if (dsTabBtn) dsTabBtn.click();
+
+          // Handle Matplotlib Plot State & Tab Management across Presets
+          const isIpPreset = key.startsWith('ip');
+          const isDsPreset = ['linearSearch', 'binarySearch', 'bubbleSort', 'selectionSort', 'insertionSort', 'quickSort', 'mergeSort', 'stackDS', 'nextGreater', 'queueDS', 'graphBFS', 'graphDFS', 'graphBFSNodes', 'graphDFSOOP'].includes(key);
+
+          if (isIpPreset) {
+            clearPlotOutput(true, 'Rendering Matplotlib Chart...', 'Executing in CPython 3.14 WebAssembly...');
+            if (currentEngine !== 'real') {
+              currentEngine = 'real';
+              if (typeof updateEngineToggleUI === 'function') updateEngineToggleUI();
+            }
+            const plotTabBtn = document.getElementById('tab-btn-plot');
+            if (plotTabBtn) plotTabBtn.click();
+          } else {
+            clearPlotOutput(false);
+            const plotTabBtn = document.getElementById('tab-btn-plot');
+            const isViewingPlotTab = plotTabBtn && plotTabBtn.classList.contains('active');
+
+            if (isDsPreset) {
+              const dsTabBtn = document.getElementById('tab-btn-ds');
+              if (dsTabBtn) dsTabBtn.click();
+            } else if (isViewingPlotTab) {
+              const storyTabBtn = document.getElementById('tab-btn-story');
+              if (storyTabBtn) storyTabBtn.click();
+            }
           }
+
           if (key === 'graphBFS' || key === 'graphDFS') {
             graphDSViewMode = 'live';
             if (currentEngine !== 'instant') {
@@ -826,17 +932,11 @@ print("Total:", total)
               if (typeof updateEngineToggleUI === 'function') updateEngineToggleUI();
             }
           }
-          if (key.startsWith('ip')) {
-            if (currentEngine !== 'real') {
-              currentEngine = 'real';
-              if (typeof updateEngineToggleUI === 'function') updateEngineToggleUI();
-            }
-            const plotTabBtn = document.getElementById('tab-btn-plot');
-            if (plotTabBtn) plotTabBtn.click();
-          }
+
           runCode();
         }
       }
+      window.loadPreset = loadPreset;
 
       function escapeHtml(str) {
         if (str === null || str === undefined) return '';
@@ -1095,6 +1195,19 @@ print("Total:", total)
               codeInput.value = '';
               updateGutter();
               codeInput.focus();
+              clearPlotOutput(false);
+              renderConsole([]);
+              snapshots = [];
+              window.snapshots = [];
+              currentIndex = 0;
+              scrubber.value = 1;
+              scrubber.max = 1;
+              stepLabel.textContent = 'Step 1 of 1';
+              memoryContainer.innerHTML = '<div style="color: var(--text-muted); font-size: 0.82rem; font-style: italic; grid-column: 1/-1;">Editor cleared. Ready to code!</div>';
+              varCountLabel.textContent = '0 variables in memory';
+              traceTableBody.innerHTML = '';
+              callStackSection.style.display = 'none';
+              callStackContainer.innerHTML = '';
               statusIndicator.className = 'status-msg';
               statusIndicator.innerHTML = '<span>● Ready (Editor cleared)</span>';
             });
@@ -1637,16 +1750,22 @@ print("Is Balanced:", is_valid)`
             if (typeof updateEngineToggleUI === 'function') updateEngineToggleUI();
           }
         },
-        runCode: () => runCode()
+        runCode: () => runCode(),
+        clearPlotOutput: (isLoading, title, subtitle) => clearPlotOutput(isLoading, title, subtitle),
+        loadPreset: (key) => loadPreset(key)
       };
     })();
 if (typeof window !== "undefined") {
   window.UI = UI;
   window.stepForward = UI.stepForward;
   window.stepBackward = UI.stepBackward;
+  window.loadPreset = UI.loadPreset;
+  window.clearPlotOutput = UI.clearPlotOutput;
 }
 if (typeof global !== "undefined") {
   global.UI = UI;
   global.stepForward = UI.stepForward;
   global.stepBackward = UI.stepBackward;
+  global.loadPreset = UI.loadPreset;
+  global.clearPlotOutput = UI.clearPlotOutput;
 }

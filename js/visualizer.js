@@ -1205,11 +1205,23 @@ var DataStructuresVisualizer = (function() {
             }
           }
         }
-        if (visitedList.length > 0) {
-          window.__lastGraphTraversal = [...visitedList];
-        } else if (window.__lastGraphTraversal && window.__lastGraphTraversal.length > 0) {
-          visitedList = [...window.__lastGraphTraversal];
+        if (visitedList.length === 0 && snap.step > 2) {
+          const snaps = (typeof UI !== 'undefined' && UI.getSnapshots) ? UI.getSnapshots() : (window.snapshots || []);
+          const curIdx = (typeof UI !== 'undefined' && UI.getCurrentIndex) ? UI.getCurrentIndex() : (window.currentStep || 0);
+          for (let si = Math.min(curIdx, snaps.length - 1); si >= 0; si--) {
+            const prevSnap = snaps[si];
+            if (!prevSnap) continue;
+            const prevVars = Object.assign({}, prevSnap.globals || {}, prevSnap.vars || {});
+            if (prevVars.visited && prevVars.visited.value && prevVars.visited.value.length > 0) {
+              const cand = prevVars.visited.value.map(extractName).filter(n => nodeKeys.includes(n));
+              if (cand.length > 0) { visitedList = cand; break; }
+            } else if (prevVars.traversal_order && prevVars.traversal_order.value && prevVars.traversal_order.value.length > 0) {
+              const cand = prevVars.traversal_order.value.map(extractName).filter(n => nodeKeys.includes(n));
+              if (cand.length > 0) { visitedList = cand; break; }
+            }
+          }
         }
+        visitedList = visitedList.filter(n => nodeKeys.includes(n));
 
         let queueList = vars.queue ? (vars.queue.value || []).map(extractName).filter(Boolean) : [];
         if (queueList.length === 0 && vars.stack && vars.stack.value) {
@@ -1235,7 +1247,7 @@ var DataStructuresVisualizer = (function() {
 
         const isDfsAlgo = codeText.includes('def dfs') || codeText.includes('dfs(') || (snap.stmt && snap.stmt.includes('dfs')) || (vars.queue === undefined && (vars.node !== undefined || codeText.includes('DFS')));
         const isComplete = (visitedList.length === nodeKeys.length && nodeKeys.length > 0 && (queueList.length === 0 || (isDfsAlgo && activeCallStackNodes.length <= 1))) ||
-                           (snap.stmt && (snap.stmt.includes('print') || snap.stmt.includes('result =')) && (vars.result || (snap.globals && snap.globals.result)));
+                           (snap.stmt && (snap.stmt.includes('print') || snap.stmt.includes('result =')) && (vars.result || (snap.globals && snap.globals.result)) && snap.step > 2);
 
         if (badge) badge.textContent = isDfsAlgo ? '🌲 Graph DFS (Depth-First Search)' : '🕸️ Graph BFS (Breadth-First Search)';
         if (statusSummary) {
@@ -1475,7 +1487,7 @@ var DataStructuresVisualizer = (function() {
 
         const isBacktrackLive = liveEdges.backtrack.length > 0;
         const renderedSvg = isTreeGraph 
-          ? generateTreeSvg(isDfsAlgo ? 'dfs' : 'bfs', visitedList, activeNode, queueList, true, liveEdges, nodeKeys)
+          ? generateTreeSvg(isDfsAlgo ? 'dfs' : 'bfs', visitedList, activeNode, queueList, true, liveEdges, nodeKeys, isComplete)
           : generateGenericGraphSvg(nodeKeys, graphObj, visitedList, activeNode, queueList);
 
         const sep = (codeText.includes(" -> ") || codeText.includes(' -> ')) ? ' -> ' : ', ';
@@ -1915,7 +1927,7 @@ var DataStructuresVisualizer = (function() {
         }
       }
 
-      function generateTreeSvg(mode, visitedList, activeNode, queueList, isLive = false, highlightEdges = { forward: [], backtrack: [] }, nodeKeys = null) {
+      function generateTreeSvg(mode, visitedList, activeNode, queueList, isLive = false, highlightEdges = { forward: [], backtrack: [] }, nodeKeys = null, isComplete = false) {
         const isFwd = (k) => highlightEdges && highlightEdges.forward && highlightEdges.forward.includes(k);
         const isBack = (k) => highlightEdges && highlightEdges.backtrack && highlightEdges.backtrack.includes(k);
 
@@ -2063,17 +2075,17 @@ var DataStructuresVisualizer = (function() {
           const isActive = key === activeNode;
 
           let circleClasses = ['ds-tree-node-circle'];
-          if (isActive) circleClasses.push('active');
-          else if (isVisited) circleClasses.push('visited');
-          else if (isQueued) circleClasses.push('queued');
+          if (isVisited) circleClasses.push('visited');
+          if (isActive && !isComplete) circleClasses.push('active');
+          else if (isQueued && !isVisited) circleClasses.push('queued');
 
           nodesSvg += `
             <g class="ds-tree-node-group">
               ${isActive ? `<circle cx="${pos.x}" cy="${pos.y}" class="ds-radar-ring" fill="none" stroke="#f59e0b" />` : ''}
               <circle cx="${pos.x}" cy="${pos.y}" r="21" class="${circleClasses.join(' ')}" />
               <text x="${pos.x}" y="${pos.y}" class="ds-tree-node-text">${key}</text>
-              ${isActive ? `<text x="${pos.x}" y="${pos.y - 26}" text-anchor="middle" font-size="10" font-weight="bold" fill="#f59e0b">ACTIVE</text>` : ''}
-              ${isVisited && !isActive ? `<text x="${pos.x + 13}" y="${pos.y - 12}" font-size="12" fill="#15803d" font-weight="900">✓</text>` : ''}
+              ${isActive && !isComplete ? `<text x="${pos.x}" y="${pos.y - 26}" text-anchor="middle" font-size="10" font-weight="bold" fill="#f59e0b">ACTIVE</text>` : ''}
+              ${isVisited && (!isActive || isComplete) ? `<text x="${pos.x + 13}" y="${pos.y - 12}" font-size="12" fill="#15803d" font-weight="900">✓</text>` : ''}
             </g>
           `;
         });
