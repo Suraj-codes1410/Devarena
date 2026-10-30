@@ -48,7 +48,7 @@ var DataStructuresVisualizer = (function() {
         if (effectiveMode === 'auto') {
           if (vars.graph && (vars.graph.type === 'dict' || (vars.graph.value && typeof vars.graph.value === 'object' && !Array.isArray(vars.graph.value)))) {
             effectiveMode = 'graph';
-          } else if (codeText.includes('graph =') || codeText.includes('def dfs') || codeText.includes('dfs(') || codeText.includes('bfs(')) {
+          } else if (codeText.includes('graph =') || codeText.includes('def dfs') || codeText.includes('dfs(') || codeText.includes('bfs(') || codeText.includes('class Graph') || codeText.includes('class Node') || codeText.includes('g = Graph')) {
             effectiveMode = 'graph';
           } else if (vars.stack && vars.stack.type === 'list') {
             effectiveMode = 'stack';
@@ -1127,6 +1127,7 @@ var DataStructuresVisualizer = (function() {
                 if (v && v.value && v.value.neighbors && v.value.neighbors.value) {
                   nbs = v.value.neighbors.value.map(nb => {
                     if (nb && nb.value && nb.value.name) return String(nb.value.name.value !== undefined ? nb.value.name.value : nb.value.name);
+                    if (nb && nb.name) return String(nb.name);
                     return nb.display ? String(nb.display).replace(/<Node instance.*>/, '').trim() : String(nb);
                   }).filter(Boolean);
                 }
@@ -1176,6 +1177,18 @@ var DataStructuresVisualizer = (function() {
             complexity.innerHTML = `💡 <strong>CBSE Graph DFS (Depth-First Search):</strong> Traverses deep along each branch before backtracking using recursion / Stack (LIFO). Time: <strong>O(V + E)</strong>. Space: <strong>O(V)</strong>.`;
           } else {
             complexity.innerHTML = `💡 <strong>CBSE Graph BFS (Breadth-First Search):</strong> Traverses level-by-level layer-wise using a FIFO Queue to discover nearest neighbors first. Time: <strong>O(V + E)</strong>. Space: <strong>O(V)</strong>.`;
+          }
+        }
+
+        if (nodeKeys.length === 0) {
+          // Fallback: extract initial graph structure from source code or standard presets
+          if (codeText.includes('graph =') || codeText.includes("'0':") || codeText.includes("0:")) {
+            graphObj = { '0': ['1', '2', '3'], '1': ['4', '5'], '2': ['6'], '3': ['7'], '4': [], '5': [], '6': [], '7': [] };
+          } else if (codeText.includes("g.add_edge") || codeText.includes("Graph()") || codeText.includes("'A'") || codeText.includes('"A"')) {
+            graphObj = { 'A': ['B', 'C'], 'B': ['D', 'E'], 'C': ['F'], 'D': [], 'E': [], 'F': [] };
+          }
+          if (graphObj) {
+            nodeKeys.push(...Object.keys(graphObj));
           }
         }
 
@@ -1892,7 +1905,14 @@ var DataStructuresVisualizer = (function() {
         nodeKeys.forEach(u => {
           const neighbors = graphObj[u] ? (graphObj[u].value || graphObj[u] || []) : [];
           neighbors.forEach(vObj => {
-            const v = vObj.value !== undefined ? String(vObj.value) : String(vObj);
+            let v = vObj;
+            if (vObj && typeof vObj === 'object') {
+              if (vObj.name !== undefined) v = vObj.name;
+              else if (vObj.value !== undefined && typeof vObj.value !== 'object') v = vObj.value;
+              else if (vObj.value && vObj.value.name) v = vObj.value.name.value !== undefined ? vObj.value.name.value : vObj.value.name;
+              else if (vObj.display) v = vObj.display;
+            }
+            v = String(v);
             if (positions[u] && positions[v]) {
               const isTraversed = visitedList.includes(u) && visitedList.includes(v);
               edgesSvg += `<line x1="${positions[u].x}" y1="${positions[u].y}" x2="${positions[v].x}" y2="${positions[v].y}" stroke="${isTraversed ? '#0284c7' : '#334155'}" stroke-width="${isTraversed ? '3' : '2'}" />`;

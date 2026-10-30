@@ -25,7 +25,7 @@ def main():
 
     const res = {};
     for (const [k, v] of Object.entries(PRESETS)) {
-      if (k.startsWith('ip') || k === 'graphBFS' || k === 'graphDFS') continue; // Skip Real Engine presets (IP, collections/OOP)
+      if (k.startsWith('ip') || k.endsWith('Nodes') || k.endsWith('OOP')) continue; // Skip Real Engine presets (IP, collections/OOP)
       const r = Interpreter.interpret(v);
       res[k] = {
         code: v,

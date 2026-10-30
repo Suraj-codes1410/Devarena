@@ -114,7 +114,7 @@ class DevarenaStepLimit(BaseException):
 def serialize_val(val, seen_memo=None, depth=0):
     MAX_CONTAINER_ITEMS = 50
     MAX_STR_LEN = 100
-    MAX_DEPTH = 4
+    MAX_DEPTH = 6
 
     if seen_memo is None:
         seen_memo = set()
@@ -158,9 +158,19 @@ def serialize_val(val, seen_memo=None, depth=0):
 
     # Depth & Cycle Protection
     if depth >= MAX_DEPTH:
-        return {"type": obj_type, "id": obj_id, "display": "…", "truncated": True}
+        name_hint = getattr(val, 'name', None)
+        disp = f"<{obj_type} name={repr(name_hint)}>" if name_hint is not None else "…"
+        res = {"type": obj_type, "id": obj_id, "display": disp, "truncated": True}
+        if name_hint is not None:
+            res["name"] = name_hint
+        return res
     if obj_id in seen_memo:
-        return {"type": obj_type, "id": obj_id, "display": f"<Circular {obj_type} #{obj_id}>"}
+        name_hint = getattr(val, 'name', None)
+        disp = f"<Circular {obj_type} name={repr(name_hint)} #{obj_id}>" if name_hint is not None else f"<Circular {obj_type} #{obj_id}>"
+        res = {"type": obj_type, "id": obj_id, "display": disp}
+        if name_hint is not None:
+            res["name"] = name_hint
+        return res
 
     seen_memo.add(obj_id)
 
@@ -282,17 +292,22 @@ def serialize_val(val, seen_memo=None, depth=0):
 
     if hasattr(val, '__dict__'):
         cls_name = val.__class__.__name__
+        name_hint = getattr(val, 'name', None)
         attrs = {
             k: serialize_val(v, seen_memo.copy(), depth + 1)
             for k, v in list(val.__dict__.items())[:MAX_CONTAINER_ITEMS]
             if not k.startswith('_devarena_') and not (k.startswith('__') and k.endswith('__'))
         }
-        return {
+        disp = f"<{cls_name} name={repr(name_hint)}>" if name_hint is not None else f"<{cls_name} instance #{obj_id}>"
+        res = {
             "type": cls_name,
             "id": obj_id,
             "value": attrs,
-            "display": f"<{cls_name} instance #{obj_id}>"
+            "display": disp
         }
+        if name_hint is not None:
+            res["name"] = name_hint
+        return res
 
     return {"type": obj_type, "id": obj_id, "display": repr(val)[:MAX_STR_LEN]}
 

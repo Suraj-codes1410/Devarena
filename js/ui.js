@@ -804,11 +804,18 @@ print("Total:", total)
             const opt = presetSelect.querySelector(`option[value="${key}"]`);
             loadedTag.textContent = 'Loaded: ' + (opt ? opt.textContent.trim() : key);
           }
-          if (['linearSearch', 'binarySearch', 'bubbleSort', 'selectionSort', 'insertionSort', 'quickSort', 'mergeSort', 'stackDS', 'nextGreater', 'queueDS', 'graphBFS', 'graphDFS'].includes(key)) {
+          if (['linearSearch', 'binarySearch', 'bubbleSort', 'selectionSort', 'insertionSort', 'quickSort', 'mergeSort', 'stackDS', 'nextGreater', 'queueDS', 'graphBFS', 'graphDFS', 'graphBFSNodes', 'graphDFSOOP'].includes(key)) {
             const dsTabBtn = document.getElementById('tab-btn-ds');
             if (dsTabBtn) dsTabBtn.click();
           }
           if (key === 'graphBFS' || key === 'graphDFS') {
+            graphDSViewMode = 'live';
+            if (currentEngine !== 'instant') {
+              currentEngine = 'instant';
+              if (typeof updateEngineToggleUI === 'function') updateEngineToggleUI();
+            }
+          }
+          if (key === 'graphBFSNodes' || key === 'graphDFSOOP') {
             graphDSViewMode = 'live';
             if (currentEngine !== 'real') {
               currentEngine = 'real';

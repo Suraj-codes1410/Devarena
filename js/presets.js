@@ -258,7 +258,56 @@ served = queue.pop(0)
 print("Dequeued item:", served)
 print("Remaining queue:", queue)`,
 
-      graphBFS: `from collections import deque
+      graphBFS: `# CBSE Class 12 CS: Breadth-First Search (BFS)
+# Layer-by-layer traversal using Queue: Layer 0 -> Layer 1 -> Layer 2
+graph = {
+    0: [1, 2, 3],
+    1: [4, 5],
+    2: [6],
+    3: [7],
+    4: [],
+    5: [],
+    6: [],
+    7: []
+}
+visited = []
+queue = [0]
+
+while len(queue) > 0:
+    node = queue.pop(0)
+    if node not in visited:
+        visited.append(node)
+        print("Visited:", node)
+        for neighbor in graph[node]:
+            queue.append(neighbor)
+
+print("BFS Output:", visited)`,
+
+      graphDFS: `# CBSE Class 12 CS: Depth-First Search (DFS)
+# Deep-branch traversal with backtracking: 0 -> 1 -> 4 -> 5 -> 2 -> 6 -> 3 -> 7
+graph = {
+    0: [1, 2, 3],
+    1: [4, 5],
+    2: [6],
+    3: [7],
+    4: [],
+    5: [],
+    6: [],
+    7: []
+}
+visited = []
+
+def dfs(node):
+    if node not in visited:
+        visited.append(node)
+        print("Visited:", node)
+        for neighbor in graph[node]:
+            dfs(neighbor)
+
+dfs(0)
+print("DFS Output:", visited)`,
+
+      graphBFSNodes: `from collections import deque
 
 class Node:
     """Represents a single vertex/node in the graph."""
@@ -335,7 +384,7 @@ if __name__ == "__main__":
     result = g.bfs('A')
     print(" -> ".join(result))`,
 
-      graphDFS: `from collections import defaultdict
+      graphDFSOOP: `from collections import defaultdict
 
 class Graph:
     def __init__(self):
