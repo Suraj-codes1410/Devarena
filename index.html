@@ -171,8 +171,8 @@
             </button>
 
             <!-- Drawer Toggle Button -->
-            <button id="btn-toggle-presets" class="preset-toggle-btn" title="Toggle Preset Chip Shelf" aria-expanded="true">
-              <span id="preset-toggle-icon">▾</span> Chips
+            <button id="btn-toggle-presets" class="preset-toggle-btn" title="Toggle Presets Drawer" aria-expanded="true">
+              <span id="preset-toggle-icon">▲</span> <span id="preset-toggle-text">Close Presets</span>
             </button>
           </div>
         </div>
@@ -195,13 +195,18 @@
 
         <!-- COLLAPSIBLE PRESET DRAWER -->
         <div class="preset-shelf" id="preset-shelf">
-          <!-- Category Filter Pills -->
-          <div class="preset-filter-pills" role="tablist" aria-label="Preset Categories">
-            <button class="preset-pill active" data-category="all">All (24)</button>
-            <button class="preset-pill" data-category="core">🐍 Core (8)</button>
-            <button class="preset-pill" data-category="algo">📊 Algorithms (7)</button>
-            <button class="preset-pill" data-category="ds">🥞 Data Structures (5)</button>
-            <button class="preset-pill" data-category="ip">📈 IP (065) (4)</button>
+          <!-- Shelf Header: Category Filter Pills & Close Button -->
+          <div class="preset-shelf-header">
+            <div class="preset-filter-pills" role="tablist" aria-label="Preset Categories">
+              <button class="preset-pill active" data-category="all">All (24)</button>
+              <button class="preset-pill" data-category="core">🐍 Core (8)</button>
+              <button class="preset-pill" data-category="algo">📊 Algorithms (7)</button>
+              <button class="preset-pill" data-category="ds">🥞 Data Structures (5)</button>
+              <button class="preset-pill" data-category="ip">📈 IP (065) (4)</button>
+            </div>
+            <button type="button" id="btn-close-presets" class="preset-close-btn" title="Close Presets Drawer (Collapse)" aria-label="Close Presets">
+              ✕ Close
+            </button>
           </div>
 
           <!-- Preset Chips -->

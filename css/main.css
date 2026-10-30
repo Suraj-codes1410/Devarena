@@ -728,11 +728,25 @@ body.fullview-active {
 }
 
 .editor-header-actions {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: 6px;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  max-width: 100%;
+}
+
+.editor-header-actions #btn-run {
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
   flex-shrink: 0;
+  box-sizing: border-box;
 }
 
 .btn-custom-program {
@@ -742,6 +756,7 @@ body.fullview-active {
   align-items: center;
   gap: 4px;
   padding: 3px 8px;
+  height: 28px;
   background: var(--bg-surface-raised);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-sm);
@@ -749,6 +764,8 @@ body.fullview-active {
   cursor: pointer;
   transition: all 0.15s ease;
   white-space: nowrap;
+  flex-shrink: 0;
+  box-sizing: border-box;
 }
 
 .btn-custom-program:hover {
@@ -767,12 +784,15 @@ body.fullview-active {
 .preset-dropdown-container {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   background: var(--bg-surface-raised);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-sm);
-  padding: 3px 8px;
+  padding: 2px 6px;
+  height: 28px;
   transition: all 0.15s ease;
+  max-width: 170px;
+  box-sizing: border-box;
 }
 
 .preset-dropdown-container:hover {
@@ -785,10 +805,7 @@ body.fullview-active {
 }
 
 .preset-select-label {
-  font-size: 0.72rem;
-  font-weight: 700;
-  color: var(--text-muted);
-  white-space: nowrap;
+  display: none; /* Hide verbose label so all action buttons fit cleanly without horizontal overflow */
 }
 
 .preset-dropdown {
@@ -796,11 +813,11 @@ body.fullview-active {
   border: none;
   color: var(--text-main);
   font-family: var(--font-sans);
-  font-size: 0.75rem;
+  font-size: 0.74rem;
   font-weight: 600;
   outline: none;
   cursor: pointer;
-  max-width: 155px;
+  max-width: 150px;
   text-overflow: ellipsis;
   white-space: nowrap;
   overflow: hidden;
@@ -820,9 +837,9 @@ body.fullview-active {
 
 /* Toggle Drawer Button */
 .preset-toggle-btn {
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   font-weight: 600;
-  padding: 4px 10px;
+  padding: 4px 8px;
   height: 28px;
   display: inline-flex;
   align-items: center;
@@ -835,12 +852,47 @@ body.fullview-active {
   white-space: nowrap;
   flex-shrink: 0;
   transition: all 0.15s ease;
+  box-sizing: border-box;
 }
 
 .preset-toggle-btn:hover {
   color: var(--text-main);
   background: var(--bg-surface-hover);
   border-color: var(--border-strong);
+}
+
+/* Preset Shelf Header & Close Button */
+.preset-shelf-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.preset-close-btn {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 3px 10px;
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--text-muted);
+  background: var(--bg-surface-raised);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: all 0.15s ease;
+  margin-left: auto;
+}
+
+.preset-close-btn:hover {
+  color: #ef4444;
+  background: rgba(239, 68, 68, 0.12);
+  border-color: rgba(239, 68, 68, 0.4);
 }
 
 @media (max-width: 1180px) {

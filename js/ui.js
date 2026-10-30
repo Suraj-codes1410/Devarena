@@ -1046,15 +1046,30 @@ print("Total:", total)
 
           // Preset Shelf Collapse / Expand Toggle
           const btnTogglePresets = document.getElementById('btn-toggle-presets');
+          const btnClosePresets = document.getElementById('btn-close-presets');
           const presetShelf = document.getElementById('preset-shelf');
           const presetToggleIcon = document.getElementById('preset-toggle-icon');
+          const presetToggleText = document.getElementById('preset-toggle-text');
+
+          function updatePresetToggleUI(isCollapsed) {
+            if (btnTogglePresets) {
+              btnTogglePresets.setAttribute('aria-expanded', !isCollapsed);
+              if (presetToggleIcon) presetToggleIcon.textContent = isCollapsed ? '▾' : '▲';
+              if (presetToggleText) presetToggleText.textContent = isCollapsed ? 'Presets' : 'Close Presets';
+            }
+          }
+
           if (btnTogglePresets && presetShelf) {
             btnTogglePresets.addEventListener('click', () => {
               const isCollapsed = presetShelf.classList.toggle('collapsed');
-              btnTogglePresets.setAttribute('aria-expanded', !isCollapsed);
-              if (presetToggleIcon) {
-                presetToggleIcon.textContent = isCollapsed ? '▸' : '▾';
-              }
+              updatePresetToggleUI(isCollapsed);
+            });
+          }
+
+          if (btnClosePresets && presetShelf) {
+            btnClosePresets.addEventListener('click', () => {
+              presetShelf.classList.add('collapsed');
+              updatePresetToggleUI(true);
             });
           }
 
