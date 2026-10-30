@@ -444,7 +444,9 @@
       min-width: 100%;
       border-collapse: separate;
       border-spacing: 0;
-      font-size: 0.92rem;
+      font-size: 0.96rem;
+      font-variant-ligatures: none !important;
+      font-feature-settings: "liga" 0, "calt" 0 !important;
     }
 
     .trace-card.trace-fullscreen .trace-table th {
@@ -454,16 +456,20 @@
       background: var(--bg-surface-raised);
       border-bottom: 2px solid var(--accent-blue);
       padding: 12px 18px;
-      font-size: 0.82rem;
+      font-size: 0.88rem;
       letter-spacing: 0.05em;
       box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+      font-variant-ligatures: none !important;
+      font-feature-settings: "liga" 0, "calt" 0 !important;
     }
 
     .trace-card.trace-fullscreen .trace-table td {
       padding: 12px 18px;
       border-bottom: 1px solid var(--border-color);
-      font-size: 0.94rem;
+      font-size: 0.98rem;
       line-height: 1.5;
+      font-variant-ligatures: none !important;
+      font-feature-settings: "liga" 0, "calt" 0 !important;
     }
 
     .trace-card.trace-fullscreen .trace-table tr:nth-child(even) td {
@@ -528,7 +534,7 @@
 
     .app-main.dryrun-fullview .trace-table th {
       padding: 8px 14px !important;
-      font-size: 0.8rem !important;
+      font-size: 0.88rem !important;
       letter-spacing: 0.04em !important;
       background: var(--bg-surface-raised) !important;
       border-bottom: 2px solid var(--accent-blue) !important;
@@ -536,12 +542,16 @@
       position: sticky !important;
       top: 0 !important;
       z-index: 10 !important;
+      font-variant-ligatures: none !important;
+      font-feature-settings: "liga" 0, "calt" 0 !important;
     }
 
     .app-main.dryrun-fullview .trace-table td {
       padding: 6px 14px !important;
-      font-size: 0.86rem !important;
+      font-size: 0.96rem !important;
       line-height: 1.35 !important;
+      font-variant-ligatures: none !important;
+      font-feature-settings: "liga" 0, "calt" 0 !important;
     }
 
     .app-main.dryrun-fullview .trace-table tr:nth-child(even) td {
@@ -567,8 +577,10 @@
     .trace-table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.88rem;
+      font-size: 0.92rem;
       text-align: left;
+      font-variant-ligatures: none !important;
+      font-feature-settings: "liga" 0, "calt" 0 !important;
     }
 
     .trace-table th {
@@ -581,7 +593,9 @@
       z-index: 2;
       border-bottom: 1px solid var(--border-color);
       white-space: nowrap;
-      font-size: 0.82rem;
+      font-size: 0.88rem;
+      font-variant-ligatures: none !important;
+      font-feature-settings: "liga" 0, "calt" 0 !important;
     }
 
     .trace-table td {
@@ -590,7 +604,9 @@
       color: var(--text-main);
       font-family: var(--font-mono);
       white-space: nowrap;
-      font-size: 0.90rem;
+      font-size: 0.98rem;
+      font-variant-ligatures: none !important;
+      font-feature-settings: "liga" 0, "calt" 0 !important;
     }
 
     .trace-table tr:hover td {

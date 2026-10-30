@@ -120,10 +120,16 @@
             </div>
             <span class="engine-status-badge" id="engine-status-badge" style="display: none;"></span>
 
+            <!-- Dedicated Custom Program Button -->
+            <button type="button" id="btn-custom-program" class="btn-custom-program" title="Start a New Custom Program (Clears active preset &amp; resets visualizers)" aria-label="New Custom Program">
+              <span>✏️ New / Custom</span>
+            </button>
+
             <!-- Preset Dropdown Selector ("Choose program") -->
             <div class="preset-dropdown-container">
               <label for="preset-select" class="preset-select-label" title="Select Python Preset">Choose program:</label>
               <select id="preset-select" class="preset-dropdown" aria-label="Choose Python Preset">
+                <option value="custom">✏️ Custom Program (Scratchpad)</option>
                 <optgroup label="🐍 Python Core &amp; Loops">
                   <option value="nestedLoops" selected>Nested Loops (i, j)</option>
                   <option value="baseTax">Variables &amp; Math</option>

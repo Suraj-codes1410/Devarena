@@ -21,7 +21,7 @@ var FlowchartEngine = (function() {
     const lns = codeIn.value.split('\n');
     if (lineNum > 0 && lineNum <= lns.length) {
       edHighlight.style.display = 'block';
-      edHighlight.style.top = `${(lineNum - 1) * 24 + 12}px`;
+      edHighlight.style.top = `${(lineNum - 1) * 26 + 8}px`;
       edGutter.querySelectorAll('.gutter-line').forEach((g, i) => {
         g.classList.toggle('active', i + 1 === lineNum);
       });
@@ -819,7 +819,15 @@ var FlowchartEngine = (function() {
       function renderVisualFlowchart(ast, activeLine, snap) {
         if (!getVisualAstTree()) return;
         if (!ast || !ast.body || ast.body.length === 0) {
-          getVisualAstTree().innerHTML = '<div style="color: #64748b; font-style: italic; text-align: center; padding: 36px 20px;">No program loaded.</div>';
+          const isReal = (window.UI && typeof window.UI.getEngine === 'function' && window.UI.getEngine() === 'real');
+          getVisualAstTree().innerHTML = `
+            <div style="color: var(--text-muted); font-size: 0.88rem; text-align: center; padding: 48px 24px; line-height: 1.6;">
+              <div style="font-size: 1.6rem; margin-bottom: 8px;">🔀</div>
+              <div style="font-weight: 700; color: var(--text-main); margin-bottom: 4px;">Live Flowchart (ISO 5807 / CBSE Standard)</div>
+              <div style="color: var(--text-dim); font-size: 0.8rem; max-width: 320px; margin: 0 auto;">
+                ${isReal ? 'Running in CPython 3.14. Flowchart displays structured control flow (loops, if/else, functions, assignments).' : 'Type custom code or pick a preset to visualize its live control flowchart.'}
+              </div>
+            </div>`;
           return;
         }
 
@@ -862,7 +870,7 @@ var FlowchartEngine = (function() {
         const lines = getCodeInput().value.split('\n');
         if (lineNum > 0 && lineNum <= lines.length) {
           editorHighlight.style.display = 'block';
-          editorHighlight.style.top = `${(lineNum - 1) * 24 + 12}px`;
+          editorHighlight.style.top = `${(lineNum - 1) * 26 + 8}px`;
           editorGutter.querySelectorAll('.gutter-line').forEach((g, i) => {
             g.classList.toggle('active', i + 1 === lineNum);
           });

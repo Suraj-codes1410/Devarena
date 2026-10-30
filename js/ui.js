@@ -86,7 +86,7 @@
 
         if (activeLine > 0 && activeLine <= lines.length) {
           editorHighlight.style.display = 'block';
-          editorHighlight.style.top = `${(activeLine - 1) * 24 + 12}px`;
+          editorHighlight.style.top = `${(activeLine - 1) * 26 + 8}px`;
         } else {
           editorHighlight.style.display = 'none';
         }
@@ -548,6 +548,24 @@
             return;
           }
 
+          // Dynamically parse AST for live flowchart and code insights in Real Python mode
+          try {
+            if (typeof Parser !== 'undefined' && typeof Lexer !== 'undefined') {
+              const tokens = Lexer.tokenize(code);
+              currentTokens = tokens;
+              currentAST = Parser.parse(tokens, code);
+            } else {
+              currentAST = null;
+            }
+          } catch (e) {
+            // Advanced Python syntax not supported by client-side educational parser
+            currentAST = null;
+          }
+
+          if (window.renderVisualFlowchart) {
+            window.renderVisualFlowchart(currentAST, 1, null);
+          }
+
           RealPythonEngine.run(code, [], {
             onChunk: (chunk, allSnapshots) => {
               snapshots = allSnapshots;
@@ -626,7 +644,7 @@
 
             if (err.line) {
               editorHighlight.style.display = 'block';
-              editorHighlight.style.top = `${(err.line - 1) * 24 + 12}px`;
+              editorHighlight.style.top = `${(err.line - 1) * 26 + 8}px`;
               editorHighlight.style.background = 'rgba(56, 189, 248, 0.2)';
               editorHighlight.style.borderColor = '#38bdf8';
             }
@@ -672,15 +690,63 @@
 
           if (err.line) {
             editorHighlight.style.display = 'block';
-            editorHighlight.style.top = `${(err.line - 1) * 24 + 12}px`;
+            editorHighlight.style.top = `${(err.line - 1) * 26 + 8}px`;
             editorHighlight.style.background = 'rgba(239, 68, 68, 0.25)';
             editorHighlight.style.borderColor = 'var(--accent-red)';
           }
         }
       }
 
+      const DEFAULT_CUSTOM_CODE = `# DevArena Studio - Custom Python Program
+x = 10
+y = 20
+total = x + y
+print("Total:", total)
+`;
+
+      function switchToCustomProgram(loadStarter = true) {
+        if (loadStarter) {
+          codeInput.value = DEFAULT_CUSTOM_CODE;
+        }
+        document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+        const presetSelect = document.getElementById('preset-select');
+        if (presetSelect) {
+          presetSelect.value = 'custom';
+        }
+        const customBtn = document.getElementById('btn-custom-program');
+        if (customBtn) customBtn.classList.add('active');
+
+        const loadedTag = document.getElementById('editor-loaded-tag');
+        if (loadedTag) {
+          loadedTag.textContent = 'Loaded: Custom Program';
+        }
+
+        // Reset algorithm / data structure visualizer locked mode back to auto/neutral
+        if (typeof window.setDSMode === 'function') {
+          window.setDSMode('auto');
+        } else if (typeof DataStructuresVisualizer !== 'undefined' && DataStructuresVisualizer.setDSMode) {
+          DataStructuresVisualizer.setDSMode('auto');
+        }
+
+        // If currently viewing DS / Algorithms tab from a previous algorithm preset,
+        // switch back to neutral Story & Trace Blackboard tab so the user sees their trace
+        const storyTabBtn = document.getElementById('tab-btn-story');
+        if (storyTabBtn) {
+          storyTabBtn.click();
+        }
+
+        updateGutter();
+        runCode();
+      }
+
       function loadPreset(key) {
+        if (key === 'custom') {
+          switchToCustomProgram(!codeInput.value.trim());
+          return;
+        }
         if (PRESETS[key]) {
+          const customBtn = document.getElementById('btn-custom-program');
+          if (customBtn) customBtn.classList.remove('active');
           codeInput.value = PRESETS[key];
           document.querySelectorAll('.chip').forEach(c => c.classList.toggle('active', c.getAttribute('data-preset') === key));
           const presetSelect = document.getElementById('preset-select');
@@ -715,10 +781,24 @@
 
       return {
         init() {
+          const btnCustom = document.getElementById('btn-custom-program');
+          if (btnCustom) {
+            btnCustom.addEventListener('click', () => {
+              switchToCustomProgram(true);
+            });
+          }
+
           codeInput.addEventListener('input', () => {
             updateGutter();
             const loadedTag = document.getElementById('editor-loaded-tag');
             if (loadedTag) loadedTag.textContent = 'Loaded: Custom Program';
+            const presetSelect = document.getElementById('preset-select');
+            if (presetSelect && presetSelect.value !== 'custom') {
+              presetSelect.value = 'custom';
+            }
+            document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+            const customBtn = document.getElementById('btn-custom-program');
+            if (customBtn) customBtn.classList.add('active');
           });
           codeInput.addEventListener('scroll', () => {
             editorGutter.scrollTop = codeInput.scrollTop;
@@ -1399,12 +1479,13 @@ print("Is Balanced:", is_valid)`
           const lines = codeInput.value.split("\n");
           if (lineNum > 0 && lineNum <= lines.length) {
             editorHighlight.style.display = "block";
-            editorHighlight.style.top = `${(lineNum - 1) * 24 + 12}px`;
+            editorHighlight.style.top = `${(lineNum - 1) * 26 + 8}px`;
             editorGutter.querySelectorAll(".gutter-line").forEach((g, i) => {
               g.classList.toggle("active", i + 1 === lineNum);
             });
           }
         },
+        switchToCustomProgram: (loadStarter) => switchToCustomProgram(loadStarter),
         renderSnapshot: (idx) => renderSnapshot(idx),
         renderTraceTable: (curIdx) => renderTraceTable(curIdx),
         setSnapshots: (snaps) => {
