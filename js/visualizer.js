@@ -1107,10 +1107,60 @@ var DataStructuresVisualizer = (function() {
       }
 
       function renderGraphDS(snap, vars, container, statusSummary, badge, complexity) {
-        const graphObj = vars.graph ? (vars.graph.value || {}) : (snap.globals && snap.globals.graph ? (snap.globals.graph.value || {}) : {});
-        const visitedList = vars.visited ? (vars.visited.value || []).map(v => v.value !== undefined ? String(v.value) : String(v)) : [];
-        const queueList = vars.queue ? (vars.queue.value || []).map(v => v.value !== undefined ? String(v.value) : String(v)) : [];
-        const activeNode = vars.node !== undefined ? String(vars.node.value !== undefined ? vars.node.value : vars.node) : (vars.start !== undefined ? String(vars.start.value !== undefined ? vars.start.value : vars.start) : null);
+        let graphObj = vars.graph ? (vars.graph.value || {}) : (snap.globals && snap.globals.graph ? (snap.globals.graph.value || {}) : {});
+        // If graph is encapsulated in a Graph instance (g.vertices or g.adj_list):
+        if (Object.keys(graphObj).length === 0) {
+          const gInstance = vars.g || (snap.globals && snap.globals.g);
+          if (gInstance && gInstance.value) {
+            if (gInstance.value.adj_list && gInstance.value.adj_list.value) {
+              const rawAdj = gInstance.value.adj_list.value;
+              const converted = {};
+              for (const [k, v] of Object.entries(rawAdj)) {
+                converted[k] = (v.value || []).map(item => (item.value !== undefined ? String(item.value) : String(item)));
+              }
+              graphObj = converted;
+            } else if (gInstance.value.vertices && gInstance.value.vertices.value) {
+              const rawVerts = gInstance.value.vertices.value;
+              const converted = {};
+              for (const [k, v] of Object.entries(rawVerts)) {
+                let nbs = [];
+                if (v && v.value && v.value.neighbors && v.value.neighbors.value) {
+                  nbs = v.value.neighbors.value.map(nb => {
+                    if (nb && nb.value && nb.value.name) return String(nb.value.name.value !== undefined ? nb.value.name.value : nb.value.name);
+                    return nb.display ? String(nb.display).replace(/<Node instance.*>/, '').trim() : String(nb);
+                  }).filter(Boolean);
+                }
+                converted[k] = nbs;
+              }
+              graphObj = converted;
+            }
+          }
+        }
+
+        const extractName = (item) => {
+          if (item === null || item === undefined) return '';
+          if (typeof item === 'object') {
+            if (item.value && typeof item.value === 'object' && item.value.name) {
+              return extractName(item.value.name);
+            }
+            if (item.name) return extractName(item.name);
+            if (item.value !== undefined && typeof item.value !== 'object') return String(item.value);
+            if (item.display) return String(item.display);
+          }
+          return String(item);
+        };
+
+        let visitedList = vars.visited ? (vars.visited.value || []).map(extractName).filter(Boolean) : [];
+        if (visitedList.length === 0 && vars.traversal_order && vars.traversal_order.value) {
+          visitedList = vars.traversal_order.value.map(extractName).filter(Boolean);
+        }
+
+        let queueList = vars.queue ? (vars.queue.value || []).map(extractName).filter(Boolean) : [];
+        if (queueList.length === 0 && vars.stack && vars.stack.value) {
+          queueList = vars.stack.value.map(extractName).filter(Boolean);
+        }
+
+        const activeNode = vars.current_node ? extractName(vars.current_node) : (vars.node !== undefined ? extractName(vars.node) : (vars.start_name !== undefined ? extractName(vars.start_name) : (vars.start_node !== undefined ? extractName(vars.start_node) : (vars.start !== undefined ? extractName(vars.start) : null))));
 
         const nodeKeys = Object.keys(graphObj);
         const codeText = (getCodeInput() && getCodeInput().value) ? getCodeInput().value : '';

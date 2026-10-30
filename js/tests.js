@@ -94,7 +94,17 @@
         } catch(e) { tests.push({ name: '11. Bubble Sort', pass: false, err: e.message }); }
 
         try {
-          const res12 = _Interpreter.interpret(_PRESETS.graphBFS);
+          const codeBFS = `graph = { 0: [1, 2, 3], 1: [4, 5], 2: [6], 3: [7], 4: [], 5: [], 6: [], 7: [] }
+visited = []
+queue = [0]
+while len(queue) > 0:
+    node = queue.pop(0)
+    if node not in visited:
+        visited.append(node)
+        for neighbor in graph[node]:
+            queue.append(neighbor)
+`;
+          const res12 = _Interpreter.interpret(codeBFS);
           const last12 = res12.snapshots[res12.snapshots.length - 1];
           const bfsOrder = last12.vars.visited ? last12.vars.visited.value.map(v => String(v.value)) : [];
           const expectedBFS = ['0', '1', '2', '3', '4', '5', '6', '7'];
@@ -103,7 +113,16 @@
         } catch(e) { tests.push({ name: '12. Graph BFS', pass: false, err: e.message }); }
 
         try {
-          const res13 = _Interpreter.interpret(_PRESETS.graphDFS);
+          const codeDFS = `graph = { 0: [1, 2, 3], 1: [4, 5], 2: [6], 3: [7], 4: [], 5: [], 6: [], 7: [] }
+visited = []
+def dfs(node):
+    if node not in visited:
+        visited.append(node)
+        for neighbor in graph[node]:
+            dfs(neighbor)
+dfs(0)
+`;
+          const res13 = _Interpreter.interpret(codeDFS);
           const last13 = res13.snapshots[res13.snapshots.length - 1];
           const dfsOrder = last13.vars.visited ? last13.vars.visited.value.map(v => String(v.value)) : [];
           const expectedDFS = ['0', '1', '4', '5', '2', '6', '3', '7'];

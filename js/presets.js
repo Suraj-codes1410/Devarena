@@ -258,54 +258,156 @@ served = queue.pop(0)
 print("Dequeued item:", served)
 print("Remaining queue:", queue)`,
 
-      graphBFS: `# CBSE Class 12 CS: Breadth-First Search (BFS)
-# Layer-by-layer traversal using Queue: Layer 0 -> Layer 1 -> Layer 2
-graph = {
-    0: [1, 2, 3],
-    1: [4, 5],
-    2: [6],
-    3: [7],
-    4: [],
-    5: [],
-    6: [],
-    7: []
-}
-visited = []
-queue = [0]
+      graphBFS: `from collections import deque
 
-while len(queue) > 0:
-    node = queue.pop(0)
-    if node not in visited:
-        visited.append(node)
-        print("Visited:", node)
-        for neighbor in graph[node]:
-            queue.append(neighbor)
+class Node:
+    """Represents a single vertex/node in the graph."""
+    def __init__(self, name):
+        self.name = name
+        self.neighbors = []
 
-print("BFS Output:", visited)`,
+    def add_neighbor(self, neighbor_node):
+        """Adds a directed edge from this node to the neighbor node."""
+        if neighbor_node not in self.neighbors:
+            self.neighbors.append(neighbor_node)
 
-      graphDFS: `# CBSE Class 12 CS: Depth-First Search (DFS)
-# Deep-branch traversal with backtracking: 0 -> 1 -> 4 -> 5 -> 2 -> 6 -> 3 -> 7
-graph = {
-    0: [1, 2, 3],
-    1: [4, 5],
-    2: [6],
-    3: [7],
-    4: [],
-    5: [],
-    6: [],
-    7: []
-}
-visited = []
 
-def dfs(node):
-    if node not in visited:
-        visited.append(node)
-        print("Visited:", node)
-        for neighbor in graph[node]:
-            dfs(neighbor)
+class Graph:
+    """Manages the network of nodes and performs graph algorithms."""
+    def __init__(self):
+        # Maps node names (strings/ints) to their corresponding Node objects
+        self.vertices = {}
 
-dfs(0)
-print("DFS Output:", visited)`,
+    def add_vertex(self, name):
+        """Creates and stores a new node if it doesn't already exist."""
+        if name not in self.vertices:
+            self.vertices[name] = Node(name)
+        return self.vertices[name]
+
+    def add_edge(self, from_name, to_name, bidirectional=False):
+        """Creates nodes if needed and connects them with an edge."""
+        from_node = self.add_vertex(from_name)
+        to_node = self.add_vertex(to_name)
+        
+        from_node.add_neighbor(to_node)
+        if bidirectional:
+            to_node.add_neighbor(from_node)
+
+    def bfs(self, start_name):
+        """Performs Breadth-First Search starting from a given node name."""
+        if start_name not in self.vertices:
+            print(f"Start node '{start_name}' not found in the graph.")
+            return []
+
+        start_node = self.vertices[start_name]
+        visited = set()
+        queue = deque([start_node])
+        
+        # Mark the starting node as visited immediately when enqueued
+        visited.add(start_node)
+        traversal_order = []
+
+        while queue:
+            # Pop the front node from the queue
+            current_node = queue.popleft()
+            traversal_order.append(current_node.name)
+
+            # Check all adjacent neighbors
+            for neighbor in current_node.neighbors:
+                if neighbor not in visited:
+                    visited.add(neighbor)
+                    queue.append(neighbor)
+                    
+        return traversal_order
+
+# --- Example Usage ---
+if __name__ == "__main__":
+    g = Graph()
+    
+    # Building an unweighted, undirected graph
+    g.add_edge('A', 'B', bidirectional=True)
+    g.add_edge('A', 'C', bidirectional=True)
+    g.add_edge('B', 'D', bidirectional=True)
+    g.add_edge('B', 'E', bidirectional=True)
+    g.add_edge('C', 'F', bidirectional=True)
+
+    print("BFS Traversal starting from 'A':")
+    result = g.bfs('A')
+    print(" -> ".join(result))`,
+
+      graphDFS: `from collections import defaultdict
+
+class Graph:
+    def __init__(self):
+        """Initialize the graph using an adjacency list representation."""
+        # Use a default dictionary of lists to store graph edges
+        self.adj_list = defaultdict(list)
+
+    def add_edge(self, u, v, directed=True):
+        """Add an edge between vertex u and vertex v."""
+        self.adj_list[u].append(v)
+        if not directed:
+            self.adj_list[v].append(u)
+
+    def dfs_recursive(self, start_node):
+        """Public wrapper for recursive DFS traversal."""
+        visited = set()
+        traversal_order = []
+        self._dfs_util(start_node, visited, traversal_order)
+        return traversal_order
+
+    def _dfs_util(self, node, visited, traversal_order):
+        """Private helper function that executes the recursive DFS."""
+        # Mark the current node as visited and record it
+        visited.add(node)
+        traversal_order.append(node)
+
+        # Recur for all adjacent vertices that haven't been visited yet
+        for neighbor in self.adj_list[node]:
+            if neighbor not in visited:
+                self._dfs_util(neighbor, visited, traversal_order)
+
+    def dfs_iterative(self, start_node):
+        """Executes DFS traversal using an iterative stack-based approach."""
+        if start_node not in self.adj_list and not any(start_node in neighbors for neighbors in self.adj_list.values()):
+            return []
+
+        visited = set()
+        stack = [start_node]
+        traversal_order = []
+
+        while stack:
+            node = stack.pop()
+
+            if node not in visited:
+                visited.add(node)
+                traversal_order.append(node)
+                
+                # Push all unvisited neighbors to the stack.
+                # Reversed order preserves the same traversal path as the recursive method.
+                for neighbor in reversed(self.adj_list[node]):
+                    if neighbor not in visited:
+                        stack.append(neighbor)
+                        
+        return traversal_order
+
+# --- Execution Example ---
+if __name__ == "__main__":
+    # Create a graph instance
+    g = Graph()
+    
+    # Build a sample graph
+    g.add_edge('A', 'B')
+    g.add_edge('A', 'C')
+    g.add_edge('B', 'D')
+    g.add_edge('B', 'E')
+    g.add_edge('C', 'F')
+
+    print("Recursive DFS starting from 'A':")
+    print(g.dfs_recursive('A'))
+
+    print("\\nIterative DFS starting from 'A':")
+    print(g.dfs_iterative('A'))`,
 
       nextGreater: `# Practice: Next Greater Element (Monotonic Stack)
 # Given nums = [2, 1, 2, 4, 3], find first greater element to right

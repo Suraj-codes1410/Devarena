@@ -146,8 +146,8 @@ console.log('   Testing all presets:');
 const presetKeys = Object.keys(window.PRESETS);
 let instantTested = 0;
 presetKeys.forEach(pk => {
-  if (pk.startsWith('ip')) {
-    // IP presets are designed for Real Python Engine (Pyodide CPython with Matplotlib/Pandas)
+  if (pk.startsWith('ip') || pk === 'graphBFS' || pk === 'graphDFS') {
+    // Presets designed for Real Python Engine (Pyodide CPython with Matplotlib/Pandas/OOP)
     return;
   }
   const res = window.Interpreter.interpret(window.PRESETS[pk]);

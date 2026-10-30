@@ -685,20 +685,27 @@ body.fullview-active {
 
 .editor-header-bar {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
+  flex-direction: column;
   background: var(--bg-surface);
   border-bottom: 1px solid var(--border-color);
-  padding: 6px 14px;
-  min-height: 42px;
-  gap: 10px;
-  flex-wrap: wrap;
+  padding: 8px 12px;
+  gap: 8px;
+}
+
+.editor-header-top-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
 }
 
 .editor-tab-meta {
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  min-width: 0;
+  overflow: hidden;
 }
 
 .editor-tab-dot {
@@ -707,6 +714,7 @@ body.fullview-active {
   border-radius: 50%;
   background: var(--accent-green);
   box-shadow: 0 0 6px rgba(16, 185, 129, 0.6);
+  flex-shrink: 0;
 }
 
 .editor-filename {
@@ -715,31 +723,45 @@ body.fullview-active {
   font-weight: 700;
   color: var(--text-main);
   letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.editor-loaded-tag {
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 170px;
 }
 
 .editor-line-badge {
   font-family: var(--font-mono);
   font-size: 0.68rem;
   color: var(--text-dim);
-  background: var(--bg-surface);
+  background: var(--bg-surface-raised);
   border: 1px solid var(--border-color);
   padding: 1px 6px;
   border-radius: var(--radius-xs);
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
+.editor-header-top-actions,
 .editor-header-actions {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 6px;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  max-width: 100%;
+  flex-shrink: 0;
 }
 
+.editor-header-top-actions #btn-run,
 .editor-header-actions #btn-run {
   font-size: 0.74rem;
   font-weight: 700;
-  padding: 4px 10px;
+  padding: 4px 12px;
   height: 28px;
   display: inline-flex;
   align-items: center;
@@ -747,6 +769,23 @@ body.fullview-active {
   white-space: nowrap;
   flex-shrink: 0;
   box-sizing: border-box;
+}
+
+/* Preset Toolbar Row (Zero blank space on left!) */
+.editor-header-preset-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+}
+
+.preset-toolbar-left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
 }
 
 .btn-custom-program {
@@ -788,10 +827,12 @@ body.fullview-active {
   background: var(--bg-surface-raised);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-sm);
-  padding: 2px 6px;
+  padding: 2px 8px;
   height: 28px;
   transition: all 0.15s ease;
-  max-width: 170px;
+  flex: 1;
+  min-width: 0;
+  max-width: 250px;
   box-sizing: border-box;
 }
 
@@ -817,7 +858,7 @@ body.fullview-active {
   font-weight: 600;
   outline: none;
   cursor: pointer;
-  max-width: 150px;
+  width: 100%;
   text-overflow: ellipsis;
   white-space: nowrap;
   overflow: hidden;
@@ -839,7 +880,7 @@ body.fullview-active {
 .preset-toggle-btn {
   font-size: 0.72rem;
   font-weight: 600;
-  padding: 4px 8px;
+  padding: 4px 10px;
   height: 28px;
   display: inline-flex;
   align-items: center;
@@ -861,13 +902,28 @@ body.fullview-active {
   border-color: var(--border-strong);
 }
 
-/* Preset Shelf Header & Close Button */
+/* Preset Shelf Header: Title on Left, Close on Right */
 .preset-shelf-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 8px;
-  flex-wrap: wrap;
+  width: 100%;
+  padding-bottom: 2px;
+}
+
+.preset-shelf-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--text-main);
+  letter-spacing: -0.01em;
+}
+
+.preset-shelf-icon {
+  font-size: 0.85rem;
 }
 
 .preset-close-btn {
@@ -886,7 +942,6 @@ body.fullview-active {
   white-space: nowrap;
   flex-shrink: 0;
   transition: all 0.15s ease;
-  margin-left: auto;
 }
 
 .preset-close-btn:hover {

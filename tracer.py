@@ -25,6 +25,7 @@ import math
 import os
 import types
 import builtins
+from collections import deque
 
 MAX_SAFE_INTEGER = 9007199254740991  # 2^53 - 1 (JS Number.MAX_SAFE_INTEGER)
 MAX_STEPS = 2000
@@ -163,9 +164,9 @@ def serialize_val(val, seen_memo=None, depth=0):
 
     seen_memo.add(obj_id)
 
-    # 2. Sequential Collections (list, tuple, set)
-    if isinstance(val, list):
-        items = val
+    # 2. Sequential Collections (list, tuple, set, deque)
+    if isinstance(val, (list, deque)):
+        items = list(val)
         total_len = len(items)
         truncated = total_len > MAX_CONTAINER_ITEMS
         sliced = items[:MAX_CONTAINER_ITEMS]
@@ -177,11 +178,13 @@ def serialize_val(val, seen_memo=None, depth=0):
             content_hash = hash((total_len, tuple(map(id, items))))
         else:
             content_hash = hash((total_len, tuple(map(id, items[:MAX_CONTAINER_ITEMS])), tuple(map(id, items[-10:]))))
+        val_type = "deque" if isinstance(val, deque) else "list"
+        display_str = f"deque([{', '.join(displays)}])" if isinstance(val, deque) else f"[{', '.join(displays)}]"
         return {
-            "type": "list",
+            "type": val_type,
             "id": obj_id,
             "value": children,
-            "display": f"[{', '.join(displays)}]",
+            "display": display_str,
             "truncated": truncated,
             "length": total_len,
             "hash": content_hash
@@ -1240,6 +1243,8 @@ class DevarenaTracer:
 
         # Normal successful completion: backfill all remaining pending steps
         self.backfill_all_pending()
+        if self.snapshots:
+            self.snapshots[-1]["output"] = self.get_stdout_lines()
         self.flush_remaining_chunks()
         self.post_message(json.dumps({
             "type": "DONE",

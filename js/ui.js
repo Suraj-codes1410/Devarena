@@ -810,6 +810,10 @@ print("Total:", total)
           }
           if (key === 'graphBFS' || key === 'graphDFS') {
             graphDSViewMode = 'live';
+            if (currentEngine !== 'real') {
+              currentEngine = 'real';
+              if (typeof updateEngineToggleUI === 'function') updateEngineToggleUI();
+            }
           }
           if (key.startsWith('ip')) {
             if (currentEngine !== 'real') {
