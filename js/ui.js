@@ -576,10 +576,12 @@
             },
             onChunk: (chunk, allSnapshots) => {
               snapshots = allSnapshots;
+              window.snapshots = snapshots;
               scrubber.max = snapshots.length;
             },
             onDone: (result) => {
               snapshots = result.snapshots;
+              window.snapshots = snapshots;
               scrubber.max = snapshots.length;
               statusIndicator.className = 'status-msg success';
               statusIndicator.innerHTML = `<span>✓ CPython 3.14 (${snapshots.length} steps)</span>`;
@@ -590,6 +592,7 @@
             },
             onTimeout: (result) => {
               snapshots = result.snapshots;
+              window.snapshots = snapshots;
               scrubber.max = snapshots.length;
               statusIndicator.className = 'status-msg error';
               statusIndicator.innerHTML = `<span>⚠️ ${escapeHtml(result.message)}</span>`;
@@ -622,6 +625,7 @@
             return window.prompt(`[Python input()]: ${promptText}`) || '0';
           });
           snapshots = res.snapshots;
+          window.snapshots = snapshots;
           currentTokens = res.tokens;
           currentAST = res.ast;
 
@@ -1616,8 +1620,12 @@ print("Is Balanced:", is_valid)`
         switchToCustomProgram: (loadStarter) => switchToCustomProgram(loadStarter),
         renderSnapshot: (idx) => renderSnapshot(idx),
         renderTraceTable: (curIdx) => renderTraceTable(curIdx),
+        getSnapshots: () => snapshots,
+        getCurrentIndex: () => currentIndex,
+        getCurrentStep: () => currentIndex,
         setSnapshots: (snaps) => {
           snapshots = snaps;
+          window.snapshots = snapshots;
           if (scrubber) scrubber.max = snapshots.length;
         },
         stepForward,

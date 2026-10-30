@@ -1138,6 +1138,27 @@ var DataStructuresVisualizer = (function() {
           }
         }
 
+        const codeText = (getCodeInput() && getCodeInput().value) ? getCodeInput().value : '';
+
+        if (Object.keys(graphObj).length === 0) {
+          // Fallback: extract initial graph structure from source code or standard presets
+          if (codeText.includes('graph =') || codeText.includes("'0':") || codeText.includes("0:")) {
+            graphObj = { '0': ['1', '2', '3'], '1': ['4', '5'], '2': ['6'], '3': ['7'], '4': [], '5': [], '6': [], '7': [] };
+          } else if (codeText.includes("g.add_edge") || codeText.includes("Graph()") || codeText.includes("'A'") || codeText.includes('"A"')) {
+            graphObj = { 'A': ['B', 'C'], 'B': ['D', 'E'], 'C': ['F'], 'D': [], 'E': [], 'F': [] };
+          }
+        }
+
+        const nodeKeys = Object.keys(graphObj);
+
+        if (nodeKeys.length === 0) {
+          container.innerHTML = `
+            <div style="color: var(--text-muted); text-align: center; padding: 30px;">
+              [ No graph adjacency list found in memory ]
+            </div>`;
+          return;
+        }
+
         const extractName = (item) => {
           if (item === null || item === undefined) return '';
           if (typeof item === 'object') {
@@ -1155,22 +1176,74 @@ var DataStructuresVisualizer = (function() {
         if (visitedList.length === 0 && vars.traversal_order && vars.traversal_order.value) {
           visitedList = vars.traversal_order.value.map(extractName).filter(Boolean);
         }
+        if (visitedList.length === 0 && vars.result) {
+          const rVal = vars.result.value !== undefined ? vars.result.value : vars.result;
+          visitedList = (Array.isArray(rVal) ? rVal : [rVal]).map(extractName).filter(Boolean);
+        }
+        if (visitedList.length === 0 && vars.res) {
+          const rVal = vars.res.value !== undefined ? vars.res.value : vars.res;
+          visitedList = (Array.isArray(rVal) ? rVal : [rVal]).map(extractName).filter(Boolean);
+        }
+        if (visitedList.length === 0 && snap.globals && snap.globals.result) {
+          const rVal = snap.globals.result.value !== undefined ? snap.globals.result.value : snap.globals.result;
+          visitedList = (Array.isArray(rVal) ? rVal : [rVal]).map(extractName).filter(Boolean);
+        }
+        if (visitedList.length === 0 && snap.output && snap.output.length > 0) {
+          for (let oi = snap.output.length - 1; oi >= 0; oi--) {
+            const lineStr = String(snap.output[oi]);
+            if (lineStr.includes('->')) {
+              const parts = lineStr.split('->').map(s => s.trim()).filter(s => nodeKeys.includes(s));
+              if (parts.length > 0) { visitedList = parts; break; }
+            } else if (lineStr.startsWith('[') && lineStr.endsWith(']')) {
+              try {
+                const arr = JSON.parse(lineStr.replace(/'/g, '"'));
+                if (Array.isArray(arr) && arr.length > 0) {
+                  const filtered = arr.map(String).filter(s => nodeKeys.includes(s));
+                  if (filtered.length > 0) { visitedList = filtered; break; }
+                }
+              } catch(e) {}
+            }
+          }
+        }
+        if (visitedList.length > 0) {
+          window.__lastGraphTraversal = [...visitedList];
+        } else if (window.__lastGraphTraversal && window.__lastGraphTraversal.length > 0) {
+          visitedList = [...window.__lastGraphTraversal];
+        }
 
         let queueList = vars.queue ? (vars.queue.value || []).map(extractName).filter(Boolean) : [];
         if (queueList.length === 0 && vars.stack && vars.stack.value) {
           queueList = vars.stack.value.map(extractName).filter(Boolean);
         }
 
-        const activeNode = vars.current_node ? extractName(vars.current_node) : (vars.node !== undefined ? extractName(vars.node) : (vars.start_name !== undefined ? extractName(vars.start_name) : (vars.start_node !== undefined ? extractName(vars.start_node) : (vars.start !== undefined ? extractName(vars.start) : null))));
+        let activeCallStackNodes = [];
+        if (snap && snap.callStack && snap.callStack.length > 0) {
+          snap.callStack.forEach(f => {
+            if (f.args && f.args.node) activeCallStackNodes.push(extractName(f.args.node));
+            else if (f.locals && f.locals.node) activeCallStackNodes.push(extractName(f.locals.node));
+            else if (f.args && f.args.start_node) activeCallStackNodes.push(extractName(f.args.start_node));
+          });
+        }
+        if (activeCallStackNodes.length === 0 && vars.stack && vars.stack.value) {
+          activeCallStackNodes = vars.stack.value.map(extractName).filter(Boolean);
+        }
 
-        const nodeKeys = Object.keys(graphObj);
-        const codeText = (getCodeInput() && getCodeInput().value) ? getCodeInput().value : '';
+        const activeNode = vars.current_node ? extractName(vars.current_node) : (vars.node !== undefined ? extractName(vars.node) : (vars.start_name !== undefined ? extractName(vars.start_name) : (vars.start_node !== undefined ? extractName(vars.start_node) : (vars.start !== undefined ? extractName(vars.start) : null))));
+        if (activeCallStackNodes.length === 0 && activeNode) {
+          activeCallStackNodes.push(activeNode);
+        }
+
         const isDfsAlgo = codeText.includes('def dfs') || codeText.includes('dfs(') || (snap.stmt && snap.stmt.includes('dfs')) || (vars.queue === undefined && (vars.node !== undefined || codeText.includes('DFS')));
+        const isComplete = (visitedList.length === nodeKeys.length && nodeKeys.length > 0 && (queueList.length === 0 || (isDfsAlgo && activeCallStackNodes.length <= 1))) ||
+                           (snap.stmt && (snap.stmt.includes('print') || snap.stmt.includes('result =')) && (vars.result || (snap.globals && snap.globals.result)));
 
         if (badge) badge.textContent = isDfsAlgo ? '🌲 Graph DFS (Depth-First Search)' : '🕸️ Graph BFS (Breadth-First Search)';
         if (statusSummary) {
-          const frontierLabel = isDfsAlgo ? 'Call Stack Traversal' : `Queue Frontier: <strong>[${queueList.join(', ')}]</strong>`;
-          statusSummary.innerHTML = `Active Node: <strong style="color:var(--accent-amber);">${activeNode || (visitedList.length ? visitedList[visitedList.length - 1] : 'None')}</strong> | Visited: <strong>${visitedList.length}/${nodeKeys.length}</strong> | ${frontierLabel}`;
+          const displayActive = isComplete ? `Complete (${visitedList[visitedList.length - 1]})` : (activeNode || (visitedList.length ? visitedList[visitedList.length - 1] : 'None'));
+          const frontierLabel = isDfsAlgo 
+            ? (isComplete ? 'Call Stack: <strong>Unwound (Complete)</strong>' : (activeCallStackNodes.length ? `Call Stack: <strong>[${activeCallStackNodes.join(' ➔ ')}]</strong>` : 'Call Stack Traversal'))
+            : (isComplete ? 'Queue Frontier: <strong>Empty (Complete)</strong>' : `Queue Frontier: <strong>[${queueList.join(', ')}]</strong>`);
+          statusSummary.innerHTML = `Active Node: <strong style="color:${isComplete ? 'var(--accent-green)' : 'var(--accent-amber)'};">${escapeHtml(displayActive)}</strong> | Visited: <strong>${visitedList.length}/${nodeKeys.length}</strong> | ${frontierLabel}`;
         }
         if (complexity) {
           if (isDfsAlgo) {
@@ -1178,26 +1251,6 @@ var DataStructuresVisualizer = (function() {
           } else {
             complexity.innerHTML = `💡 <strong>CBSE Graph BFS (Breadth-First Search):</strong> Traverses level-by-level layer-wise using a FIFO Queue to discover nearest neighbors first. Time: <strong>O(V + E)</strong>. Space: <strong>O(V)</strong>.`;
           }
-        }
-
-        if (nodeKeys.length === 0) {
-          // Fallback: extract initial graph structure from source code or standard presets
-          if (codeText.includes('graph =') || codeText.includes("'0':") || codeText.includes("0:")) {
-            graphObj = { '0': ['1', '2', '3'], '1': ['4', '5'], '2': ['6'], '3': ['7'], '4': [], '5': [], '6': [], '7': [] };
-          } else if (codeText.includes("g.add_edge") || codeText.includes("Graph()") || codeText.includes("'A'") || codeText.includes('"A"')) {
-            graphObj = { 'A': ['B', 'C'], 'B': ['D', 'E'], 'C': ['F'], 'D': [], 'E': [], 'F': [] };
-          }
-          if (graphObj) {
-            nodeKeys.push(...Object.keys(graphObj));
-          }
-        }
-
-        if (nodeKeys.length === 0) {
-          container.innerHTML = `
-            <div style="color: var(--text-muted); text-align: center; padding: 30px;">
-              [ No graph adjacency list found in memory ]
-            </div>`;
-          return;
         }
 
         const viewTabs = `
@@ -1251,15 +1304,15 @@ var DataStructuresVisualizer = (function() {
                   </div>
                   <div class="ds-graph-stage-layout">
                     <div id="bfs-tree-mount" class="ds-tree-mount-wrap">
-                      ${generateTreeSvg('bfs', ['0','1','2','3','4','5','6','7'], null, [])}
+                      ${generateTreeSvg('bfs', nodeKeys.includes('A') ? ['A','B','C','D','E','F'] : ['0','1','2','3','4','5','6','7'], null, [], false, { forward: [], backtrack: [] }, nodeKeys)}
                     </div>
                     <div id="bfs-queue-mount" class="ds-structure-mount-wrap">
-                      ${renderBfsQueueTracker(BFS_SIM_FRAMES[0])}
+                      ${renderBfsQueueTracker(nodeKeys.includes('A') ? BFS_SIM_FRAMES_6[0] : BFS_SIM_FRAMES[0])}
                     </div>
                   </div>
                   <div class="ds-tree-output-banner">
                     <span>Output - </span>
-                    <span id="bfs-output-banner-val" style="color: var(--accent-green); font-family: var(--font-mono); font-size: 1.05rem;">0, 1, 2, 3, 4, 5, 6, 7</span>
+                    <span id="bfs-output-banner-val" style="color: var(--accent-green); font-family: var(--font-mono); font-size: 1.05rem;">${nodeKeys.includes('A') ? 'A -> B -> C -> D -> E -> F' : '0, 1, 2, 3, 4, 5, 6, 7'}</span>
                   </div>
                 </div>
 
@@ -1280,15 +1333,15 @@ var DataStructuresVisualizer = (function() {
                   </div>
                   <div class="ds-graph-stage-layout">
                     <div id="dfs-tree-mount" class="ds-tree-mount-wrap">
-                      ${generateTreeSvg('dfs', ['0','1','4','5','2','6','3','7'], null, [])}
+                      ${generateTreeSvg('dfs', nodeKeys.includes('A') ? ['A','B','D','E','C','F'] : ['0','1','4','5','2','6','3','7'], null, [], false, { forward: [], backtrack: [] }, nodeKeys)}
                     </div>
                     <div id="dfs-stack-mount" class="ds-structure-mount-wrap">
-                      ${renderDfsStackTracker(DFS_SIM_FRAMES[0])}
+                      ${renderDfsStackTracker(nodeKeys.includes('A') ? DFS_SIM_FRAMES_6[0] : DFS_SIM_FRAMES[0])}
                     </div>
                   </div>
                   <div class="ds-tree-output-banner">
                     <span>Output - </span>
-                    <span id="dfs-output-banner-val" style="color: var(--accent-green); font-family: var(--font-mono); font-size: 1.05rem;">0, 1, 4, 5, 2, 6, 3, 7</span>
+                    <span id="dfs-output-banner-val" style="color: var(--accent-green); font-family: var(--font-mono); font-size: 1.05rem;">${nodeKeys.includes('A') ? 'A, B, D, E, C, F' : '0, 1, 4, 5, 2, 6, 3, 7'}</span>
                   </div>
                 </div>
               </div>
@@ -1298,13 +1351,15 @@ var DataStructuresVisualizer = (function() {
         }
 
         // Live Interactive Stepping Mode:
-        const isTreeGraph = nodeKeys.length === 8 && nodeKeys.includes('0') && nodeKeys.includes('7');
-        
+        const isTreeGraph8 = nodeKeys.length === 8 && nodeKeys.includes('0') && nodeKeys.includes('7');
+        const isTreeGraph6 = (nodeKeys.includes('A') && (nodeKeys.includes('B') || nodeKeys.includes('C'))) || (nodeKeys.length === 6 && nodeKeys.includes('A'));
+        const isTreeGraph = isTreeGraph8 || isTreeGraph6;
+
         // Determine live active edges (both forward and backtracking):
         const liveEdges = { forward: [], backtrack: [] };
-        if (isTreeGraph) {
+        if (isTreeGraph8) {
           if (isDfsAlgo) {
-            // DFS live edge detection:
+            // DFS live edge detection (0..7):
             if (activeNode === '1') {
               if (visitedList.includes('5')) liveEdges.backtrack.push('dfs-back-5-1');
               else if (visitedList.includes('4')) liveEdges.backtrack.push('dfs-back-4-1');
@@ -1329,7 +1384,7 @@ var DataStructuresVisualizer = (function() {
               else if (visitedList.includes('1')) liveEdges.backtrack.push('dfs-back-1-0');
             }
           } else {
-            // BFS live edge detection:
+            // BFS live edge detection (0..7):
             if (activeNode === '1') liveEdges.forward.push('bfs-0-1');
             else if (activeNode === '2') liveEdges.forward.push('bfs-1-2', 'bfs-0-2');
             else if (activeNode === '3') liveEdges.forward.push('bfs-2-3', 'bfs-0-3');
@@ -1352,26 +1407,94 @@ var DataStructuresVisualizer = (function() {
               liveEdges.backtrack.push('bfs-back-4-1', 'bfs-back-5-1', 'bfs-back-6-2', 'bfs-back-7-3', 'bfs-back-1-0', 'bfs-back-2-0', 'bfs-back-3-0');
             }
           }
+        } else if (isTreeGraph6) {
+          if (isDfsAlgo) {
+            // DFS live edge detection for 6-node OOP tree (A, B, C, D, E, F):
+            const currNeighbor = vars.neighbor !== undefined ? extractName(vars.neighbor) : null;
+            const stmtStr = String(snap.stmt || '');
+            const isRetStmt = stmtStr.includes('_dfs_util') || stmtStr.includes('dfs(') || (snap.line === 19 || snap.line === 417);
+            const isRet = currNeighbor && visitedList.includes(currNeighbor) && isRetStmt;
+
+            if (activeNode === 'B') {
+              if (isRet && currNeighbor === 'D') {
+                liveEdges.backtrack.push('dfs-back-D-B');
+              } else if (isRet && currNeighbor === 'E') {
+                liveEdges.backtrack.push('dfs-back-E-B');
+              } else if (visitedList.includes('E')) {
+                liveEdges.backtrack.push('dfs-back-E-B');
+              } else if (visitedList.includes('D') && currNeighbor !== 'E') {
+                liveEdges.backtrack.push('dfs-back-D-B');
+              } else {
+                liveEdges.forward.push('dfs-A-B');
+              }
+            } else if (activeNode === 'D') {
+              liveEdges.forward.push('dfs-B-D');
+            } else if (activeNode === 'E') {
+              liveEdges.forward.push('dfs-B-E');
+            } else if (activeNode === 'C') {
+              if (isRet && currNeighbor === 'F') {
+                liveEdges.backtrack.push('dfs-back-F-C');
+              } else if (visitedList.includes('F')) {
+                liveEdges.backtrack.push('dfs-back-F-C');
+              } else {
+                liveEdges.forward.push('dfs-A-C');
+              }
+            } else if (activeNode === 'F') {
+              liveEdges.forward.push('dfs-C-F');
+            } else if (activeNode === 'A') {
+              if (isRet && currNeighbor === 'C') {
+                liveEdges.backtrack.push('dfs-back-C-A');
+              } else if (isRet && currNeighbor === 'B') {
+                liveEdges.backtrack.push('dfs-back-B-A');
+              } else if (visitedList.includes('F') || (visitedList.includes('C') && visitedList.length >= 6)) {
+                liveEdges.backtrack.push('dfs-back-C-A');
+              } else if (visitedList.includes('E') && !visitedList.includes('C')) {
+                liveEdges.backtrack.push('dfs-back-B-A');
+              }
+            }
+          } else {
+            // BFS live edge detection for 6-node tree (A..F):
+            if (activeNode === 'B') liveEdges.forward.push('bfs-A-B');
+            else if (activeNode === 'C') liveEdges.forward.push('bfs-A-C');
+            else if (activeNode === 'D') {
+              liveEdges.forward.push('bfs-B-D');
+              if (visitedList.includes('D')) liveEdges.backtrack.push('bfs-back-D-B');
+            } else if (activeNode === 'E') {
+              liveEdges.forward.push('bfs-B-E');
+              if (visitedList.includes('E')) liveEdges.backtrack.push('bfs-back-E-B');
+            } else if (activeNode === 'F') {
+              liveEdges.forward.push('bfs-C-F');
+              if (visitedList.includes('F')) liveEdges.backtrack.push('bfs-back-F-C');
+            }
+
+            if (visitedList.length === 6 || (queueList.length === 0 && visitedList.length >= 4)) {
+              liveEdges.backtrack.push('bfs-back-D-B', 'bfs-back-E-B', 'bfs-back-B-A', 'bfs-back-F-C', 'bfs-back-C-A');
+            }
+          }
         }
 
         const isBacktrackLive = liveEdges.backtrack.length > 0;
         const renderedSvg = isTreeGraph 
-          ? generateTreeSvg(isDfsAlgo ? 'dfs' : 'bfs', visitedList, activeNode, queueList, true, liveEdges)
+          ? generateTreeSvg(isDfsAlgo ? 'dfs' : 'bfs', visitedList, activeNode, queueList, true, liveEdges, nodeKeys)
           : generateGenericGraphSvg(nodeKeys, graphObj, visitedList, activeNode, queueList);
 
-        const currentOutput = visitedList.length > 0 ? visitedList.join(', ') : '(Starting traversal...)';
+        const sep = (codeText.includes(" -> ") || codeText.includes(' -> ')) ? ' -> ' : ', ';
+        const currentOutput = visitedList.length > 0 ? visitedList.join(sep) : '(Starting traversal...)';
 
         const trackerHtml = isDfsAlgo
           ? renderDfsStackTracker({
-              stack: visitedList.filter(n => n === activeNode || n === '0' || (snap && snap.callStack && snap.callStack.some(f => f.name && f.name.includes(n)))),
+              stack: activeCallStackNodes,
               active: activeNode,
-              isBacktracking: isBacktrackLive
+              isBacktracking: isBacktrackLive,
+              isComplete: isComplete
             })
           : renderBfsQueueTracker({
               queue: queueList,
               enqueued: activeNode ? (graphObj[activeNode] ? (graphObj[activeNode].value || graphObj[activeNode] || []).map(v => v.value !== undefined ? String(v.value) : String(v)).filter(n => !visitedList.includes(n)) : []) : [],
               dequeued: activeNode,
-              isBacktracking: isBacktrackLive
+              isBacktracking: isBacktrackLive,
+              isComplete: isComplete,
+              nodeCount: nodeKeys.length
             });
 
         container.innerHTML = `
@@ -1410,9 +1533,17 @@ var DataStructuresVisualizer = (function() {
         const enqueued = (frame && frame.enqueued) || [];
         const dequeued = (frame && frame.dequeued !== undefined) ? frame.dequeued : null;
         const isBacktracking = frame && frame.isBacktracking;
+        const isComplete = frame && frame.isComplete;
+        const nodeCount = (frame && frame.nodeCount) || 6;
 
         let actionHtml = '';
-        if (enqueued.length > 0 && dequeued !== null) {
+        if (isComplete) {
+          actionHtml = `
+            <div class="ds-queue-action-row">
+              <span class="ds-queue-action-tag" style="border-color:#16a34a; color:#16a34a; background:rgba(22,163,74,0.15); font-weight:800;">✅ Traversal Complete</span>
+            </div>
+          `;
+        } else if (enqueued.length > 0 && dequeued !== null) {
           actionHtml = `
             <div class="ds-queue-action-row">
               <span class="ds-queue-action-tag ds-tag-pop">⬅️ Pop: Node ${escapeHtml(String(dequeued))}</span>
@@ -1449,9 +1580,9 @@ var DataStructuresVisualizer = (function() {
         if (queue.length === 0) {
           cellsHtml = `
             <div class="ds-queue-empty-box">
-              <span style="font-size: 1.1rem; opacity: 0.6;">📭</span>
-              <span style="font-size: 0.74rem; font-weight: 700; color: var(--text-muted);">Queue is Empty</span>
-              <span style="font-size: 0.68rem; color: var(--text-muted); opacity: 0.8;">${isBacktracking ? '(Returning upward)' : '(All nodes explored)'}</span>
+              <span style="font-size: 1.1rem; opacity: 0.8;">${isComplete ? '✅' : '📭'}</span>
+              <span style="font-size: 0.74rem; font-weight: 700; color: ${isComplete ? 'var(--accent-green)' : 'var(--text-muted)'};">Queue is Empty</span>
+              <span style="font-size: 0.68rem; color: var(--text-muted); opacity: 0.8;">${isComplete ? `(All ${nodeCount} nodes explored)` : (isBacktracking ? '(Returning upward)' : '(All nodes explored)')}</span>
             </div>
           `;
         } else {
@@ -1510,9 +1641,16 @@ var DataStructuresVisualizer = (function() {
         const op = frame && frame.op;
         const targetNode = frame && frame.active;
         const isBacktracking = frame && frame.isBacktracking;
+        const isComplete = frame && frame.isComplete;
 
         let actionHtml = '';
-        if (isBacktracking) {
+        if (isComplete) {
+          actionHtml = `
+            <div class="ds-queue-action-row">
+              <span class="ds-queue-action-tag" style="border-color:#16a34a; color:#16a34a; background:rgba(22,163,74,0.15); font-weight:800;">✅ Traversal Complete</span>
+            </div>
+          `;
+        } else if (isBacktracking) {
           actionHtml = `
             <div class="ds-queue-action-row">
               <span class="ds-queue-action-tag ds-tag-bt">↩️ Backtrack (Pop frame)</span>
@@ -1524,10 +1662,16 @@ var DataStructuresVisualizer = (function() {
               <span class="ds-queue-action-tag ds-tag-push" style="border-color:#a855f7; color:#a855f7; background:rgba(168,85,247,0.12);">📥 Push dfs(${escapeHtml(String(targetNode))})</span>
             </div>
           `;
-        } else {
+        } else if (stack.length > 0) {
           actionHtml = `
             <div class="ds-queue-action-row">
               <span class="ds-queue-action-tag ds-tag-idle">Depth Dive Active</span>
+            </div>
+          `;
+        } else {
+          actionHtml = `
+            <div class="ds-queue-action-row">
+              <span class="ds-queue-action-tag ds-tag-idle">Ready to Start</span>
             </div>
           `;
         }
@@ -1536,9 +1680,9 @@ var DataStructuresVisualizer = (function() {
         if (stack.length === 0) {
           itemsHtml = `
             <div class="ds-queue-empty-box">
-              <span style="font-size: 1.1rem; opacity: 0.6;">🥞</span>
-              <span style="font-size: 0.74rem; font-weight: 700; color: var(--text-muted);">Stack is Empty</span>
-              <span style="font-size: 0.68rem; color: var(--text-muted); opacity: 0.8;">(Call stack unwound)</span>
+              <span style="font-size: 1.1rem; opacity: 0.8;">${isComplete ? '✅' : '🥞'}</span>
+              <span style="font-size: 0.74rem; font-weight: 700; color: ${isComplete ? 'var(--accent-green)' : 'var(--text-muted)'};">Stack is Empty</span>
+              <span style="font-size: 0.68rem; color: var(--text-muted); opacity: 0.8;">${isComplete ? '(Call stack unwound &amp; complete)' : '(Call stack unwound)'}</span>
             </div>
           `;
         } else {
@@ -1632,8 +1776,51 @@ var DataStructuresVisualizer = (function() {
         { step: 15, visited: ['0', '1', '4', '5', '2', '6', '3', '7'], active: '0', stack: [], op: 'pop', forward: [], backtrack: ['dfs-back-3-0'], isBacktracking: true, label: '✅ DFS Complete! Backtracked to Root 0. All paths fully traversed.' }
       ];
 
+      const BFS_SIM_FRAMES_6 = [
+        { step: 0, visited: [], active: null, queue: ['A'], enqueued: ['A'], dequeued: null, forward: [], backtrack: [], label: 'Ready to start. Root Node A is enqueued into FIFO Queue.' },
+        { step: 1, visited: ['A'], active: 'A', queue: ['B', 'C'], enqueued: ['B', 'C'], dequeued: 'A', forward: [], backtrack: [], label: 'Layer 0: Dequeued Root A from FRONT ➔ Enqueued Layer 1 neighbors [B, C] at REAR.' },
+        { step: 2, visited: ['A', 'B'], active: 'B', queue: ['C', 'D', 'E'], enqueued: ['D', 'E'], dequeued: 'B', forward: ['bfs-A-B'], backtrack: [], label: 'Layer 1: Dequeued Node B from FRONT ➔ Enqueued Layer 2 neighbors [D, E] at REAR.' },
+        { step: 3, visited: ['A', 'B', 'C'], active: 'C', queue: ['D', 'E', 'F'], enqueued: ['F'], dequeued: 'C', forward: ['bfs-A-C'], backtrack: [], label: 'Layer 1 Scan: Dequeued Node C from FRONT ➔ Enqueued neighbor [F] at REAR.' },
+        { step: 4, visited: ['A', 'B', 'C', 'D'], active: 'D', queue: ['E', 'F'], enqueued: [], dequeued: 'D', forward: ['bfs-B-D'], backtrack: [], label: 'Transition to Layer 2: Dequeued Node D (Leaf node; 0 unvisited neighbors).' },
+        { step: 5, visited: ['A', 'B', 'C', 'D', 'E'], active: 'E', queue: ['F'], enqueued: [], dequeued: 'E', forward: ['bfs-B-E'], backtrack: [], label: 'Layer 2 Scan: Dequeued Node E (Leaf node; 0 unvisited neighbors).' },
+        { step: 6, visited: ['A', 'B', 'C', 'D', 'E', 'F'], active: 'F', queue: [], enqueued: [], dequeued: 'F', forward: ['bfs-C-F'], backtrack: [], label: 'Layer 2 Scan: Dequeued Node F. All 6 nodes discovered! Queue empty.' },
+        { step: 7, visited: ['A', 'B', 'C', 'D', 'E', 'F'], active: 'B', queue: [], enqueued: [], dequeued: null, forward: [], backtrack: ['bfs-back-D-B'], isBacktracking: true, label: '↩️ Backtrack: Node D traversal done ➔ Backtrack to Parent Node B.' },
+        { step: 8, visited: ['A', 'B', 'C', 'D', 'E', 'F'], active: 'B', queue: [], enqueued: [], dequeued: null, forward: [], backtrack: ['bfs-back-E-B'], isBacktracking: true, label: '↩️ Backtrack: Node E traversal done ➔ Backtrack to Parent Node B.' },
+        { step: 9, visited: ['A', 'B', 'C', 'D', 'E', 'F'], active: 'A', queue: [], enqueued: [], dequeued: null, forward: [], backtrack: ['bfs-back-B-A'], isBacktracking: true, label: '↩️ Backtrack: Node B subtree fully explored ➔ Backtrack to Root A.' },
+        { step: 10, visited: ['A', 'B', 'C', 'D', 'E', 'F'], active: 'C', queue: [], enqueued: [], dequeued: null, forward: [], backtrack: ['bfs-back-F-C'], isBacktracking: true, label: '↩️ Backtrack: Node F traversal done ➔ Backtrack to Parent Node C.' },
+        { step: 11, visited: ['A', 'B', 'C', 'D', 'E', 'F'], active: 'A', queue: [], enqueued: [], dequeued: null, forward: [], backtrack: ['bfs-back-C-A'], isBacktracking: true, label: '✅ BFS Complete! Backtracked to Root A. All levels and paths fully explored.' }
+      ];
+
+      const DFS_SIM_FRAMES_6 = [
+        { step: 0, visited: [], active: null, stack: ['A'], op: 'push', forward: [], backtrack: [], label: 'Ready to start. Root Node A is pushed to stack.' },
+        { step: 1, visited: ['A'], active: 'A', stack: ['A'], op: 'visit', forward: [], backtrack: [], label: 'Depth Dive: Visited Source Root A.' },
+        { step: 2, visited: ['A', 'B'], active: 'B', stack: ['A', 'B'], op: 'push', forward: ['dfs-A-B'], backtrack: [], label: 'Depth Dive: Call dfs(B) pushed to Call Stack.' },
+        { step: 3, visited: ['A', 'B', 'D'], active: 'D', stack: ['A', 'B', 'D'], op: 'push', forward: ['dfs-B-D'], backtrack: [], label: 'Depth Dive: Call dfs(D) pushed (Leaf reached).' },
+        { step: 4, visited: ['A', 'B', 'D'], active: 'B', stack: ['A', 'B'], op: 'pop', forward: [], backtrack: ['dfs-back-D-B'], isBacktracking: true, label: '↩️ Backtrack: dfs(D) returns, popped from stack ➔ Return to Node B.' },
+        { step: 5, visited: ['A', 'B', 'D', 'E'], active: 'E', stack: ['A', 'B', 'E'], op: 'push', forward: ['dfs-B-E'], backtrack: [], label: 'Depth Dive: Call dfs(E) pushed (Leaf reached).' },
+        { step: 6, visited: ['A', 'B', 'D', 'E'], active: 'B', stack: ['A', 'B'], op: 'pop', forward: [], backtrack: ['dfs-back-E-B'], isBacktracking: true, label: '↩️ Backtrack: dfs(E) returns, popped from stack ➔ Return to Node B.' },
+        { step: 7, visited: ['A', 'B', 'D', 'E'], active: 'A', stack: ['A'], op: 'pop', forward: [], backtrack: ['dfs-back-B-A'], isBacktracking: true, label: '↩️ Backtrack: dfs(B) returns, popped from stack ➔ Return to Root A.' },
+        { step: 8, visited: ['A', 'B', 'D', 'E', 'C'], active: 'C', stack: ['A', 'C'], op: 'push', forward: ['dfs-A-C'], backtrack: [], label: 'Depth Dive: Call dfs(C) pushed to Call Stack.' },
+        { step: 9, visited: ['A', 'B', 'D', 'E', 'C', 'F'], active: 'F', stack: ['A', 'C', 'F'], op: 'push', forward: ['dfs-C-F'], backtrack: [], label: 'Depth Dive: Call dfs(F) pushed (Leaf reached).' },
+        { step: 10, visited: ['A', 'B', 'D', 'E', 'C', 'F'], active: 'C', stack: ['A', 'C'], op: 'pop', forward: [], backtrack: ['dfs-back-F-C'], isBacktracking: true, label: '↩️ Backtrack: dfs(F) returns, popped from stack ➔ Return to Node C.' },
+        { step: 11, visited: ['A', 'B', 'D', 'E', 'C', 'F'], active: 'A', stack: [], op: 'pop', forward: [], backtrack: ['dfs-back-C-A'], isBacktracking: true, label: '✅ DFS Complete! Backtracked to Root A. All paths fully traversed.' }
+      ];
+
+      function getActiveSimFrames() {
+        const codeText = (getCodeInput() && getCodeInput().value) ? getCodeInput().value : '';
+        const useLetters = codeText.includes("'A'") || codeText.includes('"A"') || codeText.includes("add_edge('A'");
+        return {
+          bfs: useLetters ? BFS_SIM_FRAMES_6 : BFS_SIM_FRAMES,
+          dfs: useLetters ? DFS_SIM_FRAMES_6 : DFS_SIM_FRAMES,
+          useLetters: useLetters
+        };
+      }
+
       window.__toggleGraphSim = function() {
         const btn = document.getElementById('btn-play-graph-sim');
+        const simData = getActiveSimFrames();
+        const maxLen = simData.bfs.length;
+
         if (graphSimInterval) {
           clearInterval(graphSimInterval);
           graphSimInterval = null;
@@ -1641,7 +1828,7 @@ var DataStructuresVisualizer = (function() {
           return;
         }
 
-        if (graphSimStep >= BFS_SIM_FRAMES.length - 1) {
+        if (graphSimStep >= maxLen - 1) {
           graphSimStep = 0;
           updateGraphSimView(0);
         }
@@ -1649,7 +1836,8 @@ var DataStructuresVisualizer = (function() {
         if (btn) btn.textContent = '⏸ Pause Animation';
 
         graphSimInterval = setInterval(() => {
-          if (graphSimStep >= BFS_SIM_FRAMES.length - 1) {
+          const simDataInner = getActiveSimFrames();
+          if (graphSimStep >= simDataInner.bfs.length - 1) {
             clearInterval(graphSimInterval);
             graphSimInterval = null;
             if (btn) btn.textContent = '↺ Replay Animation';
@@ -1668,9 +1856,10 @@ var DataStructuresVisualizer = (function() {
           const btn = document.getElementById('btn-play-graph-sim');
           if (btn) btn.textContent = '▶ Resume Animation';
         }
+        const simData = getActiveSimFrames();
         let nextStep = graphSimStep + delta;
         if (nextStep < 0) nextStep = 0;
-        if (nextStep >= BFS_SIM_FRAMES.length) nextStep = BFS_SIM_FRAMES.length - 1;
+        if (nextStep >= simData.bfs.length) nextStep = simData.bfs.length - 1;
         graphSimStep = nextStep;
         updateGraphSimView(graphSimStep);
       };
@@ -1699,17 +1888,19 @@ var DataStructuresVisualizer = (function() {
 
         if (!bfsTreeWrap || !dfsTreeWrap) return;
 
-        const bfsFrame = BFS_SIM_FRAMES[step] || BFS_SIM_FRAMES[0];
-        const dfsFrame = DFS_SIM_FRAMES[step] || DFS_SIM_FRAMES[0];
+        const simData = getActiveSimFrames();
+        const bfsFrame = simData.bfs[step] || simData.bfs[0];
+        const dfsFrame = simData.dfs[step] || simData.dfs[0];
 
-        bfsTreeWrap.innerHTML = generateTreeSvg('bfs', bfsFrame.visited, bfsFrame.active, bfsFrame.queue || [], false, { forward: bfsFrame.forward, backtrack: bfsFrame.backtrack });
-        dfsTreeWrap.innerHTML = generateTreeSvg('dfs', dfsFrame.visited, dfsFrame.active, dfsFrame.stack || [], false, { forward: dfsFrame.forward, backtrack: dfsFrame.backtrack });
+        bfsTreeWrap.innerHTML = generateTreeSvg('bfs', bfsFrame.visited, bfsFrame.active, bfsFrame.queue || [], false, { forward: bfsFrame.forward, backtrack: bfsFrame.backtrack }, simData.useLetters ? ['A','B','C','D','E','F'] : null);
+        dfsTreeWrap.innerHTML = generateTreeSvg('dfs', dfsFrame.visited, dfsFrame.active, dfsFrame.stack || [], false, { forward: dfsFrame.forward, backtrack: dfsFrame.backtrack }, simData.useLetters ? ['A','B','C','D','E','F'] : null);
 
         if (bfsQueueWrap) bfsQueueWrap.innerHTML = renderBfsQueueTracker(bfsFrame);
         if (dfsStackWrap) dfsStackWrap.innerHTML = renderDfsStackTracker(dfsFrame);
 
+        const sep = simData.useLetters ? ' -> ' : ', ';
         if (bfsBanner) {
-          bfsBanner.textContent = bfsFrame.visited.length > 0 ? bfsFrame.visited.join(', ') : '(Starting traversal...)';
+          bfsBanner.textContent = bfsFrame.visited.length > 0 ? bfsFrame.visited.join(sep) : '(Starting traversal...)';
         }
         if (dfsBanner) {
           dfsBanner.textContent = dfsFrame.visited.length > 0 ? dfsFrame.visited.join(', ') : '(Starting traversal...)';
@@ -1720,15 +1911,27 @@ var DataStructuresVisualizer = (function() {
           const btBadge = isBt 
             ? `<span style="background:rgba(245, 158, 11, 0.22); border:1px solid #f59e0b; color:#f59e0b; padding:2px 8px; border-radius:4px; font-weight:800; font-size:0.75rem; margin-right:6px;">↩️ BACKTRACKING ACTIVE</span>`
             : '';
-          statusEl.innerHTML = `${btBadge}<strong>Step ${step}/${BFS_SIM_FRAMES.length - 1}:</strong> BFS: ${escapeHtml(bfsFrame.label)} &nbsp;|&nbsp; DFS: ${escapeHtml(dfsFrame.label)}`;
+          statusEl.innerHTML = `${btBadge}<strong>Step ${step}/${simData.bfs.length - 1}:</strong> BFS: ${escapeHtml(bfsFrame.label)} &nbsp;|&nbsp; DFS: ${escapeHtml(dfsFrame.label)}`;
         }
       }
 
-      function generateTreeSvg(mode, visitedList, activeNode, queueList, isLive = false, highlightEdges = { forward: [], backtrack: [] }) {
+      function generateTreeSvg(mode, visitedList, activeNode, queueList, isLive = false, highlightEdges = { forward: [], backtrack: [] }, nodeKeys = null) {
         const isFwd = (k) => highlightEdges && highlightEdges.forward && highlightEdges.forward.includes(k);
         const isBack = (k) => highlightEdges && highlightEdges.backtrack && highlightEdges.backtrack.includes(k);
 
-        const TREE_COORDS = {
+        const useLetters = (nodeKeys && nodeKeys.includes('A')) ||
+                           (visitedList && visitedList.some(k => ['A', 'B', 'C', 'D', 'E', 'F'].includes(k))) ||
+                           (activeNode && ['A', 'B', 'C', 'D', 'E', 'F'].includes(activeNode)) ||
+                           (queueList && queueList.some(k => ['A', 'B', 'C', 'D', 'E', 'F'].includes(k)));
+
+        const TREE_COORDS = useLetters ? {
+          'A': { x: 230, y: 55 },
+          'B': { x: 140, y: 145 },
+          'C': { x: 320, y: 145 },
+          'D': { x: 80,  y: 235 },
+          'E': { x: 200, y: 235 },
+          'F': { x: 320, y: 235 }
+        } : {
           '0': { x: 220, y: 55 },
           '1': { x: 110, y: 145 },
           '2': { x: 220, y: 145 },
@@ -1739,7 +1942,11 @@ var DataStructuresVisualizer = (function() {
           '7': { x: 360, y: 235 }
         };
 
-        const TREE_EDGES = [
+        const TREE_EDGES = useLetters ? [
+          ['A', 'B'], ['A', 'C'],
+          ['B', 'D'], ['B', 'E'],
+          ['C', 'F']
+        ] : [
           ['0', '1'], ['0', '2'], ['0', '3'],
           ['1', '4'], ['1', '5'],
           ['2', '6'],
@@ -1751,6 +1958,7 @@ var DataStructuresVisualizer = (function() {
         TREE_EDGES.forEach(([u, v]) => {
           const p1 = TREE_COORDS[u];
           const p2 = TREE_COORDS[v];
+          if (!p1 || !p2) return;
           const isTraversed = visitedList && visitedList.includes(u) && visitedList.includes(v);
           const strokeColor = isTraversed ? (mode === 'dfs' ? '#a855f7' : '#0284c7') : '#64748b';
           edgesSvg += `<line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" class="ds-tree-edge-line" stroke="${strokeColor}" stroke-width="${isTraversed ? '3' : '2.2'}" />`;
@@ -1759,7 +1967,23 @@ var DataStructuresVisualizer = (function() {
         // Traversal arrows with animations
         let arrowsSvg = '';
         if (mode === 'bfs') {
-          arrowsSvg = `
+          arrowsSvg = useLetters ? `
+            <!-- BFS: Forward Exploration from Root (A -> B, C) -->
+            <line data-edge="bfs-A-B" x1="214" y1="71" x2="156" y2="129" class="ds-flow-arrow ds-bfs-arrow ${isFwd('bfs-A-B') ? 'active' : ''}" stroke="#0284c7" stroke-width="${isFwd('bfs-A-B') ? '3.8' : '2.2'}" marker-end="url(#arrow-bfs)" />
+            <line data-edge="bfs-A-C" x1="246" y1="71" x2="304" y2="129" class="ds-flow-arrow ds-bfs-arrow ${isFwd('bfs-A-C') ? 'active' : ''}" stroke="#0284c7" stroke-width="${isFwd('bfs-A-C') ? '3.8' : '2.2'}" marker-end="url(#arrow-bfs)" />
+
+            <!-- BFS: Forward Exploration to Layer 2 (B->D, B->E, C->F) -->
+            <line data-edge="bfs-B-D" x1="126" y1="166" x2="94" y2="214" class="ds-flow-arrow ds-bfs-arrow ${isFwd('bfs-B-D') ? 'active' : ''}" stroke="#0284c7" stroke-width="${isFwd('bfs-B-D') ? '3.8' : '2.2'}" marker-end="url(#arrow-bfs)" />
+            <line data-edge="bfs-B-E" x1="154" y1="166" x2="186" y2="214" class="ds-flow-arrow ds-bfs-arrow ${isFwd('bfs-B-E') ? 'active' : ''}" stroke="#0284c7" stroke-width="${isFwd('bfs-B-E') ? '3.8' : '2.2'}" marker-end="url(#arrow-bfs)" />
+            <line data-edge="bfs-C-F" x1="320" y1="166" x2="320" y2="214" class="ds-flow-arrow ds-bfs-arrow ${isFwd('bfs-C-F') ? 'active' : ''}" stroke="#0284c7" stroke-width="${isFwd('bfs-C-F') ? '3.8' : '2.2'}" marker-end="url(#arrow-bfs)" />
+
+            <!-- BFS: Backtracking Traversal (Upward) -->
+            <line data-edge="bfs-back-D-B" x1="88" y1="214" x2="132" y2="166" class="ds-flow-arrow-back ds-backtrack-arrow ${isBack('bfs-back-D-B') ? 'active' : ''}" stroke="#f59e0b" stroke-width="${isBack('bfs-back-D-B') ? '4' : '2.4'}" marker-end="url(#arrow-backtrack)" />
+            <line data-edge="bfs-back-E-B" x1="192" y1="214" x2="148" y2="166" class="ds-flow-arrow-back ds-backtrack-arrow ${isBack('bfs-back-E-B') ? 'active' : ''}" stroke="#f59e0b" stroke-width="${isBack('bfs-back-E-B') ? '4' : '2.4'}" marker-end="url(#arrow-backtrack)" />
+            <line data-edge="bfs-back-B-A" x1="148" y1="129" x2="222" y2="71" class="ds-flow-arrow-back ds-backtrack-arrow ${isBack('bfs-back-B-A') ? 'active' : ''}" stroke="#f59e0b" stroke-width="${isBack('bfs-back-B-A') ? '4' : '2.4'}" marker-end="url(#arrow-backtrack)" />
+            <line data-edge="bfs-back-F-C" x1="326" y1="214" x2="326" y2="166" class="ds-flow-arrow-back ds-backtrack-arrow ${isBack('bfs-back-F-C') ? 'active' : ''}" stroke="#f59e0b" stroke-width="${isBack('bfs-back-F-C') ? '4' : '2.4'}" marker-end="url(#arrow-backtrack)" />
+            <line data-edge="bfs-back-C-A" x1="312" y1="129" x2="238" y2="71" class="ds-flow-arrow-back ds-backtrack-arrow ${isBack('bfs-back-C-A') ? 'active' : ''}" stroke="#f59e0b" stroke-width="${isBack('bfs-back-C-A') ? '4' : '2.4'}" marker-end="url(#arrow-backtrack)" />
+          ` : `
             <!-- BFS: Forward Exploration from Root (0 -> 1, 2, 3) -->
             <line data-edge="bfs-0-1" x1="206" y1="72" x2="116" y2="128" class="ds-flow-arrow ds-bfs-arrow ${isFwd('bfs-0-1') ? 'active' : ''}" stroke="#0284c7" stroke-width="${isFwd('bfs-0-1') ? '3.8' : '2.2'}" marker-end="url(#arrow-bfs)" />
             <line data-edge="bfs-0-2" x1="220" y1="78" x2="220" y2="122" class="ds-flow-arrow ds-bfs-arrow ${isFwd('bfs-0-2') ? 'active' : ''}" stroke="#0284c7" stroke-width="${isFwd('bfs-0-2') ? '3.8' : '2.2'}" marker-end="url(#arrow-bfs)" />
@@ -1795,7 +2019,21 @@ var DataStructuresVisualizer = (function() {
             <line data-edge="bfs-back-3-0" x1="330" y1="128" x2="240" y2="72" class="ds-flow-arrow-back ds-backtrack-arrow ${isBack('bfs-back-3-0') ? 'active' : ''}" stroke="#f59e0b" stroke-width="${isBack('bfs-back-3-0') ? '4' : '2.4'}" marker-end="url(#arrow-backtrack)" />
           `;
         } else {
-          arrowsSvg = `
+          arrowsSvg = useLetters ? `
+            <!-- DFS Forward Dives (Down: A->B, B->D, B->E, A->C, C->F) -->
+            <line data-edge="dfs-A-B" x1="214" y1="71" x2="156" y2="129" class="ds-flow-arrow ds-dfs-arrow ${isFwd('dfs-A-B') ? 'active' : ''}" stroke="#a855f7" stroke-width="${isFwd('dfs-A-B') ? '3.8' : '2.2'}" marker-end="url(#arrow-dfs)" />
+            <line data-edge="dfs-B-D" x1="126" y1="166" x2="94" y2="214" class="ds-flow-arrow ds-dfs-arrow ${isFwd('dfs-B-D') ? 'active' : ''}" stroke="#a855f7" stroke-width="${isFwd('dfs-B-D') ? '3.8' : '2.2'}" marker-end="url(#arrow-dfs)" />
+            <line data-edge="dfs-B-E" x1="154" y1="166" x2="186" y2="214" class="ds-flow-arrow ds-dfs-arrow ${isFwd('dfs-B-E') ? 'active' : ''}" stroke="#a855f7" stroke-width="${isFwd('dfs-B-E') ? '3.8' : '2.2'}" marker-end="url(#arrow-dfs)" />
+            <line data-edge="dfs-A-C" x1="246" y1="71" x2="304" y2="129" class="ds-flow-arrow ds-dfs-arrow ${isFwd('dfs-A-C') ? 'active' : ''}" stroke="#a855f7" stroke-width="${isFwd('dfs-A-C') ? '3.8' : '2.2'}" marker-end="url(#arrow-dfs)" />
+            <line data-edge="dfs-C-F" x1="320" y1="166" x2="320" y2="214" class="ds-flow-arrow ds-dfs-arrow ${isFwd('dfs-C-F') ? 'active' : ''}" stroke="#a855f7" stroke-width="${isFwd('dfs-C-F') ? '3.8' : '2.2'}" marker-end="url(#arrow-dfs)" />
+
+            <!-- DFS Backtrack Traversal (Upward: D->B, E->B, B->A, F->C, C->A) -->
+            <line data-edge="dfs-back-D-B" x1="88" y1="214" x2="132" y2="166" class="ds-flow-arrow-back ds-backtrack-arrow ${isBack('dfs-back-D-B') ? 'active' : ''}" stroke="#f59e0b" stroke-width="${isBack('dfs-back-D-B') ? '4' : '2.4'}" marker-end="url(#arrow-backtrack)" />
+            <line data-edge="dfs-back-E-B" x1="192" y1="214" x2="148" y2="166" class="ds-flow-arrow-back ds-backtrack-arrow ${isBack('dfs-back-E-B') ? 'active' : ''}" stroke="#f59e0b" stroke-width="${isBack('dfs-back-E-B') ? '4' : '2.4'}" marker-end="url(#arrow-backtrack)" />
+            <line data-edge="dfs-back-B-A" x1="148" y1="129" x2="222" y2="71" class="ds-flow-arrow-back ds-backtrack-arrow ${isBack('dfs-back-B-A') ? 'active' : ''}" stroke="#f59e0b" stroke-width="${isBack('dfs-back-B-A') ? '4' : '2.4'}" marker-end="url(#arrow-backtrack)" />
+            <line data-edge="dfs-back-F-C" x1="326" y1="214" x2="326" y2="166" class="ds-flow-arrow-back ds-backtrack-arrow ${isBack('dfs-back-F-C') ? 'active' : ''}" stroke="#f59e0b" stroke-width="${isBack('dfs-back-F-C') ? '4' : '2.4'}" marker-end="url(#arrow-backtrack)" />
+            <line data-edge="dfs-back-C-A" x1="312" y1="129" x2="238" y2="71" class="ds-flow-arrow-back ds-backtrack-arrow ${isBack('dfs-back-C-A') ? 'active' : ''}" stroke="#f59e0b" stroke-width="${isBack('dfs-back-C-A') ? '4' : '2.4'}" marker-end="url(#arrow-backtrack)" />
+          ` : `
             <!-- DFS Forward Dives (Down) -->
             <line data-edge="dfs-0-1" x1="206" y1="72" x2="116" y2="128" class="ds-flow-arrow ds-dfs-arrow ${isFwd('dfs-0-1') ? 'active' : ''}" stroke="#a855f7" stroke-width="${isFwd('dfs-0-1') ? '3.8' : '2.2'}" marker-end="url(#arrow-dfs)" />
             <line data-edge="dfs-1-4" x1="102" y1="164" x2="64" y2="216" class="ds-flow-arrow ds-dfs-arrow ${isFwd('dfs-1-4') ? 'active' : ''}" stroke="#a855f7" stroke-width="${isFwd('dfs-1-4') ? '3.8' : '2.2'}" marker-end="url(#arrow-dfs)" />
@@ -1843,7 +2081,20 @@ var DataStructuresVisualizer = (function() {
         // Layer boxes for BFS, or Source Node pointer for DFS
         let layerBoxesSvg = '';
         if (mode === 'bfs') {
-          layerBoxesSvg = `
+          layerBoxesSvg = useLetters ? `
+            <!-- Layer 0 Bounding Box -->
+            <rect x="170" y="22" width="120" height="66" class="ds-tree-layer-rect" />
+            <text x="100" y="58" class="ds-tree-layer-label">Layer 0</text>
+            <text x="300" y="58" font-size="11" font-weight="bold" fill="#0284c7">Source Node</text>
+
+            <!-- Layer 1 Bounding Box -->
+            <rect x="80" y="112" width="300" height="66" class="ds-tree-layer-rect" />
+            <text x="390" y="148" class="ds-tree-layer-label">Layer 1</text>
+
+            <!-- Layer 2 Bounding Box -->
+            <rect x="40" y="202" width="340" height="66" class="ds-tree-layer-rect" />
+            <text x="390" y="238" class="ds-tree-layer-label">Layer 2</text>
+          ` : `
             <!-- Layer 0 Bounding Box -->
             <rect x="160" y="22" width="120" height="66" class="ds-tree-layer-rect" />
             <text x="85" y="58" class="ds-tree-layer-label">Layer 0</text>
@@ -1859,7 +2110,7 @@ var DataStructuresVisualizer = (function() {
           `;
         } else {
           layerBoxesSvg = `
-            <text x="295" y="58" font-size="11" font-weight="bold" fill="var(--text-main)">Source Node</text>
+            <text x="${useLetters ? '300' : '295'}" y="58" font-size="11" font-weight="bold" fill="var(--text-main)">Source Node</text>
           `;
         }
 
