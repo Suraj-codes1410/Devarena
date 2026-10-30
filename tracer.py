@@ -41,8 +41,64 @@ STREAM_BATCH_TIME_THRESHOLD = 0.020
 SAFE_CURRICULUM_MODULES = {
     'math', 'random', 'statistics', 'string', 'datetime', 'time',
     'collections', 'itertools', 'functools', 'csv', 'json', 'pickle',
-    'os', 'copy'
+    'os', 'copy',
+    # CBSE Class 11 & 12 IP (065) Data Visualization & Science
+    'matplotlib', 'numpy', 'pandas', 'scipy', 'cycler', 'kiwisolver',
+    'pyparsing', 'dateutil', 'six', 'pytz', 'PIL', 'contourpy', 'fonttools',
+    'mpl_toolkits', 'pylab'
 }
+
+
+_matplotlib_hook_installed = False
+_is_installing_hook = False
+_active_tracer_instance = None
+
+
+def install_matplotlib_hook(tracer_instance=None):
+    """Intercepts matplotlib.pyplot.show to emit base64 figures over bridge."""
+    global _matplotlib_hook_installed, _is_installing_hook, _active_tracer_instance
+    if tracer_instance is not None:
+        _active_tracer_instance = tracer_instance
+
+    if _matplotlib_hook_installed or _is_installing_hook:
+        return
+
+    try:
+        _is_installing_hook = True
+        import sys
+        if 'matplotlib' in sys.modules:
+            import matplotlib
+            matplotlib.use('Agg')
+            import matplotlib.pyplot as plt
+
+            def devarena_show(*args, **kwargs):
+                global _active_tracer_instance
+                fig = plt.gcf()
+                if fig and (len(getattr(fig, 'axes', [])) > 0 or getattr(fig, 'get_axes', lambda: [])()):
+                    import io
+                    import base64
+                    import json
+                    buf = io.BytesIO()
+                    fig.savefig(buf, format='png', bbox_inches='tight', dpi=120, facecolor='#ffffff')
+                    buf.seek(0)
+                    b64 = base64.b64encode(buf.read()).decode('utf-8')
+                    if _active_tracer_instance and getattr(_active_tracer_instance, 'post_message', None):
+                        _active_tracer_instance.post_message(json.dumps({
+                            "type": "PLOT",
+                            "image": f"data:image/png;base64,{b64}",
+                            "format": "png",
+                            "step": getattr(_active_tracer_instance, 'step_count', 0)
+                        }))
+                    plt.close(fig)
+                else:
+                    plt.close('all')
+
+            plt.show = devarena_show
+            _matplotlib_hook_installed = True
+    except Exception:
+        pass
+    finally:
+        _is_installing_hook = False
 
 
 class DevarenaStepLimit(BaseException):
@@ -1062,7 +1118,10 @@ class DevarenaTracer:
                         f"Module '{name}' is restricted in DevArena Studio. "
                         f"Allowed curriculum modules: {', '.join(sorted(SAFE_CURRICULUM_MODULES))}"
                     )
-            return orig_import(name, globals_map, locals_map, fromlist, level)
+            mod = orig_import(name, globals_map, locals_map, fromlist, level)
+            if 'matplotlib' in name:
+                install_matplotlib_hook(self)
+            return mod
 
         # 4. Prepare Single Namespace Execution
         self.user_globals = {
@@ -1077,6 +1136,8 @@ class DevarenaTracer:
         sys.stderr = self.stderr_io
         builtins.input = custom_input
         builtins.__import__ = guarded_import
+
+        install_matplotlib_hook(self)
 
         final_frame = None
         try:

@@ -144,13 +144,19 @@ window.GoldenTestRunner.runTests();
 
 console.log('   Testing all presets:');
 const presetKeys = Object.keys(window.PRESETS);
+let instantTested = 0;
 presetKeys.forEach(pk => {
+  if (pk.startsWith('ip')) {
+    // IP presets are designed for Real Python Engine (Pyodide CPython with Matplotlib/Pandas)
+    return;
+  }
   const res = window.Interpreter.interpret(window.PRESETS[pk]);
   if (!res || !res.snapshots || res.snapshots.length === 0) {
     throw new Error(`Preset ${pk} failed to generate snapshots!`);
   }
+  instantTested++;
 });
-console.log(`   ✓ All ${presetKeys.length} curriculum presets parsed & executed without errors.`);
+console.log(`   ✓ All ${instantTested} CS curriculum presets parsed & executed without errors (${presetKeys.length - instantTested} IP presets designated for Real Python Engine).`);
 
 // 4. Generate Single-File Distribution Bundle with Obfuscation
 console.log('\n4. Generating Protected Production Distribution (Obfuscated):');

@@ -25,6 +25,7 @@ def main():
 
     const res = {};
     for (const [k, v] of Object.entries(PRESETS)) {
+      if (k.startsWith('ip')) continue; // Skip IP presets (Real Engine only)
       const r = Interpreter.interpret(v);
       res[k] = {
         code: v,

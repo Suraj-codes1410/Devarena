@@ -156,6 +156,12 @@
                   <option value="graphBFS">Graph BFS</option>
                   <option value="graphDFS">Graph DFS</option>
                 </optgroup>
+                <optgroup label="📈 CBSE Informatics Practices (IP 065)">
+                  <option value="ipBarChart">Comparative Bar Chart (IP)</option>
+                  <option value="ipLinePlot">Quarterly Line Plot (IP)</option>
+                  <option value="ipHistogram">Score Frequency Histogram (IP)</option>
+                  <option value="ipPandasPlot">Pandas DataFrame Plot (IP)</option>
+                </optgroup>
               </select>
             </div>
 
@@ -191,10 +197,11 @@
         <div class="preset-shelf" id="preset-shelf">
           <!-- Category Filter Pills -->
           <div class="preset-filter-pills" role="tablist" aria-label="Preset Categories">
-            <button class="preset-pill active" data-category="all">All (20)</button>
+            <button class="preset-pill active" data-category="all">All (24)</button>
             <button class="preset-pill" data-category="core">🐍 Core (8)</button>
             <button class="preset-pill" data-category="algo">📊 Algorithms (7)</button>
             <button class="preset-pill" data-category="ds">🥞 Data Structures (5)</button>
+            <button class="preset-pill" data-category="ip">📈 IP (065) (4)</button>
           </div>
 
           <!-- Preset Chips -->
@@ -219,6 +226,10 @@
             <button class="chip" data-category="ds" data-preset="queueDS">Queue (FIFO)</button>
             <button class="chip" data-category="ds" data-preset="graphBFS">Graph BFS</button>
             <button class="chip" data-category="ds" data-preset="graphDFS">Graph DFS</button>
+            <button class="chip" data-category="ip" data-preset="ipBarChart">Comparative Bar Chart</button>
+            <button class="chip" data-category="ip" data-preset="ipLinePlot">Quarterly Line Plot</button>
+            <button class="chip" data-category="ip" data-preset="ipHistogram">Score Histogram</button>
+            <button class="chip" data-category="ip" data-preset="ipPandasPlot">Pandas DataFrame Plot</button>
           </div>
         </div>
 
@@ -270,6 +281,9 @@
           </button>
           <button id="tab-btn-ast" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-content-ast">
             🗺️ Live Code Flowchart
+          </button>
+          <button id="tab-btn-plot" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-content-plot">
+            📈 Plot Output &amp; IP
           </button>
           <button id="tab-btn-hood" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-content-hood">
             ⚙️ Virtual Machine &amp; CPU (PVM)
@@ -493,6 +507,44 @@
           <div id="visual-ast-tree" class="flowchart-canvas">
             <div style="color: #64748b; font-style: italic; text-align: center; padding: 36px 20px;">
               Run code to generate your live visual execution flowchart.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: PLOT OUTPUT & IP VISUALIZER -->
+      <div id="tab-content-plot" class="tab-content" style="display: none; flex-direction: column; gap: 16px;">
+        <div class="card plot-output-card">
+          <div class="section-header plot-header">
+            <div class="section-title">
+              <span>📈 Matplotlib &amp; CBSE IP Data Visualizer</span>
+              <span id="plot-step-badge" class="term-badge" style="display: none;">Ready</span>
+            </div>
+            <div class="plot-actions" id="plot-actions-bar">
+              <button id="plot-btn-zoomin" class="btn btn-sm btn-ghost" title="Zoom In (+15%)">🔍 +</button>
+              <button id="plot-btn-zoomout" class="btn btn-sm btn-ghost" title="Zoom Out (-15%)">🔍 -</button>
+              <button id="plot-btn-reset" class="btn btn-sm btn-ghost" title="Reset View (100%)">↺ 100%</button>
+              <button id="plot-btn-download" class="btn btn-sm btn-primary" title="Download High-Res PNG for CBSE Lab File" disabled>
+                💾 Save Chart PNG
+              </button>
+            </div>
+          </div>
+
+          <!-- Plot Canvas Viewport -->
+          <div id="plot-viewport" class="plot-viewport">
+            <div id="plot-empty-state" class="plot-empty-state">
+              <div class="plot-empty-icon">📊</div>
+              <h3 class="plot-empty-title">No Matplotlib Chart Rendered Yet</h3>
+              <p class="plot-empty-subtitle">
+                Select an IP preset like <strong>Comparative Bar Chart</strong> or run Python code containing <code>plt.show()</code> using Real Python Engine.
+              </p>
+              <div class="plot-empty-hint">
+                <span>💡 CBSE Class 11 &amp; 12 Informatics Practices (065) curriculum ready</span>
+                <button id="btn-load-sample-ip-plot" class="btn btn-sm btn-secondary" style="margin-top: 10px;">Load Sample IP Bar Chart</button>
+              </div>
+            </div>
+            <div id="plot-image-container" class="plot-image-container" style="display: none;">
+              <img id="plot-output-img" alt="Matplotlib Rendered Chart" class="plot-output-img" />
             </div>
           </div>
         </div>

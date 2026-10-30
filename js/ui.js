@@ -567,6 +567,13 @@
           }
 
           RealPythonEngine.run(code, [], {
+            onPackageLoading: (msg) => {
+              statusIndicator.className = 'status-msg';
+              statusIndicator.innerHTML = `<span>⏳ ${escapeHtml(msg.message || 'Loading WebAssembly wheels...')}</span>`;
+            },
+            onPlot: (plotData) => {
+              handlePlotOutput(plotData);
+            },
             onChunk: (chunk, allSnapshots) => {
               snapshots = allSnapshots;
               scrubber.max = snapshots.length;
@@ -577,6 +584,9 @@
               statusIndicator.className = 'status-msg success';
               statusIndicator.innerHTML = `<span>✓ CPython 3.14 (${snapshots.length} steps)</span>`;
               renderSnapshot(0);
+              if (result && result.plots && result.plots.length > 0) {
+                handlePlotOutput(result.plots[result.plots.length - 1]);
+              }
             },
             onTimeout: (result) => {
               snapshots = result.snapshots;
@@ -739,6 +749,42 @@ print("Total:", total)
         runCode();
       }
 
+      let currentPlotZoom = 1.0;
+      let lastPlotData = null;
+
+      function handlePlotOutput(plotData) {
+        if (!plotData || !plotData.image) return;
+        lastPlotData = plotData;
+
+        const emptyState = document.getElementById('plot-empty-state');
+        const imgContainer = document.getElementById('plot-image-container');
+        const img = document.getElementById('plot-output-img');
+        const badge = document.getElementById('plot-step-badge');
+        const downloadBtn = document.getElementById('plot-btn-download');
+
+        if (emptyState) emptyState.style.display = 'none';
+        if (imgContainer) {
+          imgContainer.style.display = 'flex';
+          imgContainer.style.transform = `scale(${currentPlotZoom})`;
+        }
+        if (img) {
+          img.src = plotData.image;
+        }
+        if (badge) {
+          badge.style.display = 'inline-block';
+          badge.textContent = `Generated at Step ${plotData.step || 0}`;
+        }
+        if (downloadBtn) {
+          downloadBtn.disabled = false;
+        }
+
+        const plotTabBtn = document.getElementById('tab-btn-plot');
+        if (plotTabBtn) {
+          plotTabBtn.click();
+        }
+      }
+      window.handlePlotOutput = handlePlotOutput;
+
       function loadPreset(key) {
         if (key === 'custom') {
           switchToCustomProgram(!codeInput.value.trim());
@@ -764,6 +810,14 @@ print("Total:", total)
           }
           if (key === 'graphBFS' || key === 'graphDFS') {
             graphDSViewMode = 'live';
+          }
+          if (key.startsWith('ip')) {
+            if (currentEngine !== 'real') {
+              currentEngine = 'real';
+              if (typeof updateEngineToggleUI === 'function') updateEngineToggleUI();
+            }
+            const plotTabBtn = document.getElementById('tab-btn-plot');
+            if (plotTabBtn) plotTabBtn.click();
           }
           runCode();
         }
@@ -1023,6 +1077,7 @@ print("Total:", total)
             { btn: 'tab-btn-examtools', content: 'tab-content-examtools' },
             { btn: 'tab-btn-ds', content: 'tab-content-ds' },
             { btn: 'tab-btn-ast', content: 'tab-content-ast' },
+            { btn: 'tab-btn-plot', content: 'tab-content-plot' },
             { btn: 'tab-btn-hood', content: 'tab-content-hood' },
             { btn: 'tab-btn-pyq', content: 'tab-content-pyq' },
             { btn: 'tab-btn-interview', content: 'tab-content-interview' },
@@ -1091,6 +1146,53 @@ print("Total:", total)
               }
             });
           });
+
+          // ================================================================
+          // PLOT OUTPUT VIEWER CONTROLS
+          // ================================================================
+          const plotZoomInBtn = document.getElementById('plot-btn-zoomin');
+          const plotZoomOutBtn = document.getElementById('plot-btn-zoomout');
+          const plotResetBtn = document.getElementById('plot-btn-reset');
+          const plotDownloadBtn = document.getElementById('plot-btn-download');
+          const loadSamplePlotBtn = document.getElementById('btn-load-sample-ip-plot');
+
+          if (plotZoomInBtn) {
+            plotZoomInBtn.addEventListener('click', () => {
+              currentPlotZoom = Math.min(2.5, currentPlotZoom + 0.15);
+              const container = document.getElementById('plot-image-container');
+              if (container) container.style.transform = `scale(${currentPlotZoom})`;
+            });
+          }
+          if (plotZoomOutBtn) {
+            plotZoomOutBtn.addEventListener('click', () => {
+              currentPlotZoom = Math.max(0.4, currentPlotZoom - 0.15);
+              const container = document.getElementById('plot-image-container');
+              if (container) container.style.transform = `scale(${currentPlotZoom})`;
+            });
+          }
+          if (plotResetBtn) {
+            plotResetBtn.addEventListener('click', () => {
+              currentPlotZoom = 1.0;
+              const container = document.getElementById('plot-image-container');
+              if (container) container.style.transform = `scale(1)`;
+            });
+          }
+          if (plotDownloadBtn) {
+            plotDownloadBtn.addEventListener('click', () => {
+              if (!lastPlotData || !lastPlotData.image) return;
+              const a = document.createElement('a');
+              a.href = lastPlotData.image;
+              a.download = `cbse_ip_plot_${Date.now()}.png`;
+              document.body.appendChild(a);
+              a.click();
+              document.body.removeChild(a);
+            });
+          }
+          if (loadSamplePlotBtn) {
+            loadSamplePlotBtn.addEventListener('click', () => {
+              loadPreset('ipBarChart');
+            });
+          }
 
           // ================================================================
           // PRACTICE ARENA: PROGRESSIVE DISCLOSURE LAYERS

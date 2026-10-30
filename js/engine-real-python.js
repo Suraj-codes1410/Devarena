@@ -41,10 +41,12 @@ const RealPythonEngine = (function() {
 
   // Active execution state
   let currentSnapshots = [];
+  let latestPlots = [];
   const pendingPatches = new Map(); // idx -> PatchData
   let activeCallbacks = null;
 
   const WATCHDOG_TIMEOUT_MS = 3000;
+  let currentExecutionTimeoutMs = WATCHDOG_TIMEOUT_MS;
 
   /**
    * Snapshot Adapter: maps CPython tracer output to the DevArena UI contract.
@@ -220,7 +222,30 @@ const RealPythonEngine = (function() {
         activeCallbacks.onPatch(msg.idx, patchData);
       }
     } else if (msg.type === 'PROGRESS') {
+      clearWatchdog(); // Don't time out while downloading Pyodide WASM
       notifyState('loading', msg);
+    } else if (msg.type === 'PACKAGE_LOADING') {
+      clearWatchdog(); // Don't time out while wheels are being downloaded from network
+      notifyState('loading_packages', msg);
+      if (activeCallbacks && typeof activeCallbacks.onPackageLoading === 'function') {
+        activeCallbacks.onPackageLoading(msg);
+      }
+    } else if (msg.type === 'PACKAGE_READY') {
+      clearWatchdog();
+      notifyState('loading_packages_done', msg);
+    } else if (msg.type === 'EXECUTION_STARTING') {
+      // Re-arm execution watchdog now that packages & CPython runtime are ready to execute user code
+      clearWatchdog();
+      watchdogTimer = setTimeout(handleWatchdogTimeout, currentExecutionTimeoutMs);
+      notifyState('executing', msg);
+    } else if (msg.type === 'PLOT') {
+      latestPlots.push(msg);
+      if (activeCallbacks && typeof activeCallbacks.onPlot === 'function') {
+        activeCallbacks.onPlot(msg);
+      }
+      if (typeof window !== 'undefined' && typeof window.handlePlotOutput === 'function') {
+        window.handlePlotOutput(msg);
+      }
     } else if (msg.type === 'DONE') {
       clearWatchdog();
       notifyState('ready', { status: msg.status || 'SUCCESS' });
@@ -240,7 +265,8 @@ const RealPythonEngine = (function() {
           snapshots: currentSnapshots,
           status: msg.status || 'SUCCESS',
           totalSteps: msg.total_steps || currentSnapshots.length,
-          executionDurationMs: elapsed
+          executionDurationMs: elapsed,
+          plots: latestPlots
         });
       }
     } else if (msg.type === 'ERROR') {
@@ -302,8 +328,13 @@ const RealPythonEngine = (function() {
     clearWatchdog();
 
     currentSnapshots = [];
+    latestPlots = [];
     pendingPatches.clear();
     activeCallbacks = callbacks;
+
+    const hasVisualization = /import\s+matplotlib|from\s+matplotlib|import\s+pyplot|import\s+pandas|from\s+pandas/i.test(code || '');
+    const defaultWatchdogLimit = hasVisualization ? 15000 : WATCHDOG_TIMEOUT_MS;
+    currentExecutionTimeoutMs = (callbacks && callbacks.timeoutMs) ? callbacks.timeoutMs : defaultWatchdogLimit;
 
     if (!isAvailable()) {
       notifyState('unavailable', { reason: 'file_protocol' });
@@ -314,9 +345,8 @@ const RealPythonEngine = (function() {
       notifyState('executing', { runId: currentRunId });
       runStartTime = performance.now();
 
-      // Arm 3.0-second watchdog timer (or configurable timeoutMs for test harness)
-      const timeoutDuration = (callbacks && callbacks.timeoutMs) ? callbacks.timeoutMs : WATCHDOG_TIMEOUT_MS;
-      watchdogTimer = setTimeout(handleWatchdogTimeout, timeoutDuration);
+      // Arm startup watchdog timer (will be re-armed to active execution limit when EXECUTION_STARTING arrives)
+      watchdogTimer = setTimeout(handleWatchdogTimeout, Math.max(30000, currentExecutionTimeoutMs));
 
       // Post execution command to worker
       worker.postMessage({
@@ -353,7 +383,8 @@ const RealPythonEngine = (function() {
     getStatus: getStatus,
     isAvailable: isAvailable,
     adaptSnapshot: adaptSnapshot,
-    onStateChange: onStateChange
+    onStateChange: onStateChange,
+    getPlots: () => latestPlots
   };
 })();
 
