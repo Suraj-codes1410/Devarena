@@ -1107,45 +1107,86 @@ var DataStructuresVisualizer = (function() {
       }
 
       function renderGraphDS(snap, vars, container, statusSummary, badge, complexity) {
+        function extractGraphFromObj(gVal) {
+          if (!gVal) return null;
+          if (gVal.adj_list && gVal.adj_list.value) {
+            const rawAdj = gVal.adj_list.value;
+            const converted = {};
+            for (const [k, v] of Object.entries(rawAdj)) {
+              converted[k] = (v.value || []).map(item => (item.value !== undefined ? String(item.value) : String(item)));
+            }
+            return converted;
+          } else if (gVal.vertices && gVal.vertices.value) {
+            const rawVerts = gVal.vertices.value;
+            const converted = {};
+            for (const [k, v] of Object.entries(rawVerts)) {
+              let nbs = [];
+              if (v && v.value && v.value.neighbors && v.value.neighbors.value) {
+                nbs = v.value.neighbors.value.map(nb => {
+                  if (nb && nb.value && nb.value.name) return String(nb.value.name.value !== undefined ? nb.value.name.value : nb.value.name);
+                  if (nb && nb.name) return String(nb.name);
+                  return nb.display ? String(nb.display).replace(/<Node instance.*>/, '').trim() : String(nb);
+                }).filter(Boolean);
+              }
+              converted[k] = nbs;
+            }
+            return converted;
+          }
+          return null;
+        }
+
         let graphObj = vars.graph ? (vars.graph.value || {}) : (snap.globals && snap.globals.graph ? (snap.globals.graph.value || {}) : {});
         // If graph is encapsulated in a Graph instance (g.vertices or g.adj_list):
         if (Object.keys(graphObj).length === 0) {
-          const gInstance = vars.g || (snap.globals && snap.globals.g);
-          if (gInstance && gInstance.value) {
-            if (gInstance.value.adj_list && gInstance.value.adj_list.value) {
-              const rawAdj = gInstance.value.adj_list.value;
-              const converted = {};
-              for (const [k, v] of Object.entries(rawAdj)) {
-                converted[k] = (v.value || []).map(item => (item.value !== undefined ? String(item.value) : String(item)));
-              }
-              graphObj = converted;
-            } else if (gInstance.value.vertices && gInstance.value.vertices.value) {
-              const rawVerts = gInstance.value.vertices.value;
-              const converted = {};
-              for (const [k, v] of Object.entries(rawVerts)) {
-                let nbs = [];
-                if (v && v.value && v.value.neighbors && v.value.neighbors.value) {
-                  nbs = v.value.neighbors.value.map(nb => {
-                    if (nb && nb.value && nb.value.name) return String(nb.value.name.value !== undefined ? nb.value.name.value : nb.value.name);
-                    if (nb && nb.name) return String(nb.name);
-                    return nb.display ? String(nb.display).replace(/<Node instance.*>/, '').trim() : String(nb);
-                  }).filter(Boolean);
-                }
-                converted[k] = nbs;
-              }
-              graphObj = converted;
-            }
-          }
+          const gInstance = vars.g || (snap.globals && snap.globals.g) || vars.self || (snap.globals && snap.globals.self);
+          const fromInst = extractGraphFromObj(gInstance ? gInstance.value : null);
+          if (fromInst) graphObj = fromInst;
         }
 
         const codeText = (getCodeInput() && getCodeInput().value) ? getCodeInput().value : '';
 
-        if (Object.keys(graphObj).length === 0) {
-          // Fallback: extract initial graph structure from source code or standard presets
-          if (codeText.includes('graph =') || codeText.includes("'0':") || codeText.includes("0:")) {
-            graphObj = { '0': ['1', '2', '3'], '1': ['4', '5'], '2': ['6'], '3': ['7'], '4': [], '5': [], '6': [], '7': [] };
-          } else if (codeText.includes("g.add_edge") || codeText.includes("Graph()") || codeText.includes("'A'") || codeText.includes('"A"')) {
-            graphObj = { 'A': ['B', 'C'], 'B': ['D', 'E'], 'C': ['F'], 'D': [], 'E': [], 'F': [] };
+        // Determine if program represents a 6-node tree (A..F) or 8-node tree (0..7)
+        const isStandard6NodeTree = (codeText.includes("'A'") || codeText.includes('"A"')) &&
+                                    (codeText.includes('add_edge') || codeText.includes('Node') || codeText.includes('Graph') || codeText.includes('bfs') || codeText.includes('dfs'));
+        const isStandard8NodeTree = (codeText.includes("'0':") || codeText.includes("0:") || codeText.includes("'7'")) &&
+                                    (codeText.includes('graph =') || codeText.includes('bfs') || codeText.includes('dfs'));
+
+        // Scan all snapshots in the trace to find the fullest graph object
+        let fullTraceGraph = null;
+        const allSnaps = (typeof UI !== 'undefined' && UI.getSnapshots) ? UI.getSnapshots() : (window.snapshots || []);
+        if (allSnaps && allSnaps.length > 0) {
+          for (let i = allSnaps.length - 1; i >= 0; i--) {
+            const s = allSnaps[i];
+            const sVars = Object.assign({}, s.globals || {}, s.vars || {});
+            const gCand = sVars.graph ? (sVars.graph.value || {}) : null;
+            if (gCand && Object.keys(gCand).length > (fullTraceGraph ? Object.keys(fullTraceGraph).length : 0)) {
+              fullTraceGraph = gCand;
+            }
+            const inst = sVars.g || (s.globals && s.globals.g) || sVars.self || (s.globals && s.globals.self);
+            const extracted = extractGraphFromObj(inst ? inst.value : null);
+            if (extracted && Object.keys(extracted).length > (fullTraceGraph ? Object.keys(fullTraceGraph).length : 0)) {
+              fullTraceGraph = extracted;
+            }
+          }
+        }
+
+        // Standard static topologies as baseline reference
+        const TREE_6_DEFAULT = { 'A': ['B', 'C'], 'B': ['D', 'E'], 'C': ['F'], 'D': [], 'E': [], 'F': [] };
+        const TREE_8_DEFAULT = { '0': ['1', '2', '3'], '1': ['4', '5'], '2': ['6'], '3': ['7'], '4': [], '5': [], '6': [], '7': [] };
+
+        let referenceGraph = fullTraceGraph;
+        if (!referenceGraph || Object.keys(referenceGraph).length < (isStandard6NodeTree ? 6 : (isStandard8NodeTree ? 8 : 1))) {
+          if (isStandard6NodeTree) referenceGraph = TREE_6_DEFAULT;
+          else if (isStandard8NodeTree) referenceGraph = TREE_8_DEFAULT;
+        }
+
+        // If graphObj is empty or incomplete during building phase, populate full graph topology
+        if (referenceGraph && Object.keys(referenceGraph).length > Object.keys(graphObj).length) {
+          graphObj = Object.assign({}, referenceGraph, graphObj);
+          for (const [k, v] of Object.entries(referenceGraph)) {
+            if (!graphObj[k] || graphObj[k].length === 0) {
+              graphObj[k] = v;
+            }
           }
         }
 
@@ -1363,8 +1404,8 @@ var DataStructuresVisualizer = (function() {
         }
 
         // Live Interactive Stepping Mode:
-        const isTreeGraph8 = nodeKeys.length === 8 && nodeKeys.includes('0') && nodeKeys.includes('7');
-        const isTreeGraph6 = (nodeKeys.includes('A') && (nodeKeys.includes('B') || nodeKeys.includes('C'))) || (nodeKeys.length === 6 && nodeKeys.includes('A'));
+        const isTreeGraph8 = isStandard8NodeTree || (nodeKeys.length === 8 && nodeKeys.includes('0') && nodeKeys.includes('7'));
+        const isTreeGraph6 = isStandard6NodeTree || (nodeKeys.includes('A') && (nodeKeys.includes('B') || nodeKeys.includes('C') || nodeKeys.length >= 1));
         const isTreeGraph = isTreeGraph8 || isTreeGraph6;
 
         // Determine live active edges (both forward and backtracking):
@@ -1931,10 +1972,12 @@ var DataStructuresVisualizer = (function() {
         const isFwd = (k) => highlightEdges && highlightEdges.forward && highlightEdges.forward.includes(k);
         const isBack = (k) => highlightEdges && highlightEdges.backtrack && highlightEdges.backtrack.includes(k);
 
-        const useLetters = (nodeKeys && nodeKeys.includes('A')) ||
+        const codeText = (typeof getCodeInput === 'function' && getCodeInput() && getCodeInput().value) ? getCodeInput().value : '';
+        const useLetters = (nodeKeys && (nodeKeys.includes('A') || nodeKeys.includes('B'))) ||
                            (visitedList && visitedList.some(k => ['A', 'B', 'C', 'D', 'E', 'F'].includes(k))) ||
                            (activeNode && ['A', 'B', 'C', 'D', 'E', 'F'].includes(activeNode)) ||
-                           (queueList && queueList.some(k => ['A', 'B', 'C', 'D', 'E', 'F'].includes(k)));
+                           (queueList && queueList.some(k => ['A', 'B', 'C', 'D', 'E', 'F'].includes(k))) ||
+                           (codeText.includes("'A'") || codeText.includes('"A"'));
 
         const TREE_COORDS = useLetters ? {
           'A': { x: 230, y: 55 },
