@@ -938,6 +938,47 @@ print("Total:", total)
       }
       window.loadPreset = loadPreset;
 
+      function loadPresetCode(code, title) {
+        if (!code) return;
+
+        const customBtn = document.getElementById('btn-custom-program');
+        if (customBtn) customBtn.classList.remove('active');
+
+        document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+
+        const presetSelect = document.getElementById('preset-select');
+        if (presetSelect) {
+          presetSelect.value = 'custom';
+        }
+
+        codeInput.value = code;
+        updateGutter();
+
+        const loadedTag = document.getElementById('editor-loaded-tag');
+        if (loadedTag) {
+          loadedTag.textContent = title ? `Loaded: ${title}` : 'Loaded: Custom Program';
+        }
+
+        const needsReal = /import\s+matplotlib|from\s+matplotlib|import\s+pandas|from\s+pandas/i.test(code);
+        if (needsReal) {
+          if (currentEngine !== 'real') {
+            currentEngine = 'real';
+            if (typeof updateEngineToggleUI === 'function') updateEngineToggleUI();
+          }
+          clearPlotOutput(true, 'Rendering Matplotlib Chart...', 'Executing in CPython 3.14 WebAssembly...');
+        } else {
+          clearPlotOutput(false);
+        }
+
+        const storyTabBtn = document.getElementById('tab-btn-story');
+        if (storyTabBtn) {
+          storyTabBtn.click();
+        }
+
+        runCode();
+      }
+      window.loadPresetCode = loadPresetCode;
+
       function escapeHtml(str) {
         if (str === null || str === undefined) return '';
         return String(str)
@@ -1752,7 +1793,8 @@ print("Is Balanced:", is_valid)`
         },
         runCode: () => runCode(),
         clearPlotOutput: (isLoading, title, subtitle) => clearPlotOutput(isLoading, title, subtitle),
-        loadPreset: (key) => loadPreset(key)
+        loadPreset: (key) => loadPreset(key),
+        loadPresetCode: (code, title) => loadPresetCode(code, title)
       };
     })();
 if (typeof window !== "undefined") {
@@ -1760,6 +1802,7 @@ if (typeof window !== "undefined") {
   window.stepForward = UI.stepForward;
   window.stepBackward = UI.stepBackward;
   window.loadPreset = UI.loadPreset;
+  window.loadPresetCode = UI.loadPresetCode;
   window.clearPlotOutput = UI.clearPlotOutput;
 }
 if (typeof global !== "undefined") {
@@ -1767,5 +1810,6 @@ if (typeof global !== "undefined") {
   global.stepForward = UI.stepForward;
   global.stepBackward = UI.stepBackward;
   global.loadPreset = UI.loadPreset;
+  global.loadPresetCode = UI.loadPresetCode;
   global.clearPlotOutput = UI.clearPlotOutput;
 }

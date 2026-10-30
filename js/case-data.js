@@ -345,8 +345,11 @@ print("Req at t=12:", is_allowed("alice", 12)) # True (t=1 expired)`
         const id = btn.getAttribute('data-id');
         const all = [...CBSE_STUDENT_CASES, ...INTERVIEW_CANDIDATE_CASES];
         const item = all.find(x => x.id === id);
-        if (item && window.loadPresetCode) {
-          window.loadPresetCode(item.runnableCode);
+        if (item) {
+          const loadFn = window.loadPresetCode || (typeof UI !== 'undefined' && UI.loadPresetCode);
+          if (typeof loadFn === 'function') {
+            loadFn(item.runnableCode, item.title);
+          }
           const storyTab = document.getElementById('tab-btn-story');
           if (storyTab) storyTab.click();
         }
