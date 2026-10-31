@@ -753,6 +753,7 @@ print("Total:", total)
 `;
 
       function switchToCustomProgram(loadStarter = true) {
+        window.activePresetId = 'custom';
         if (loadStarter) {
           codeInput.value = DEFAULT_CUSTOM_CODE;
         }
@@ -777,6 +778,11 @@ print("Total:", total)
         }
 
         clearPlotOutput(false);
+
+        if (currentEngine !== 'instant') {
+          currentEngine = 'instant';
+          if (typeof updateEngineToggleUI === 'function') updateEngineToggleUI();
+        }
 
         // If currently viewing DS / Plot tab from a previous preset,
         // switch back to neutral Story & Trace Blackboard tab so the user sees their trace
@@ -874,9 +880,11 @@ print("Total:", total)
 
       function loadPreset(key) {
         if (key === 'custom') {
+          window.activePresetId = 'custom';
           switchToCustomProgram(!codeInput.value.trim());
           return;
         }
+        window.activePresetId = key;
         if (PRESETS[key]) {
           const customBtn = document.getElementById('btn-custom-program');
           if (customBtn) customBtn.classList.remove('active');
@@ -940,6 +948,7 @@ print("Total:", total)
 
       function loadPresetCode(code, title) {
         if (!code) return;
+        window.activePresetId = 'custom';
 
         const customBtn = document.getElementById('btn-custom-program');
         if (customBtn) customBtn.classList.remove('active');
@@ -1794,7 +1803,8 @@ print("Is Balanced:", is_valid)`
         runCode: () => runCode(),
         clearPlotOutput: (isLoading, title, subtitle) => clearPlotOutput(isLoading, title, subtitle),
         loadPreset: (key) => loadPreset(key),
-        loadPresetCode: (code, title) => loadPresetCode(code, title)
+        loadPresetCode: (code, title) => loadPresetCode(code, title),
+        getActivePresetId: () => window.activePresetId || 'nestedLoops'
       };
     })();
 if (typeof window !== "undefined") {
@@ -1803,6 +1813,7 @@ if (typeof window !== "undefined") {
   window.stepBackward = UI.stepBackward;
   window.loadPreset = UI.loadPreset;
   window.loadPresetCode = UI.loadPresetCode;
+  window.getActivePresetId = UI.getActivePresetId;
   window.clearPlotOutput = UI.clearPlotOutput;
 }
 if (typeof global !== "undefined") {
@@ -1811,5 +1822,6 @@ if (typeof global !== "undefined") {
   global.stepBackward = UI.stepBackward;
   global.loadPreset = UI.loadPreset;
   global.loadPresetCode = UI.loadPresetCode;
+  global.getActivePresetId = UI.getActivePresetId;
   global.clearPlotOutput = UI.clearPlotOutput;
 }

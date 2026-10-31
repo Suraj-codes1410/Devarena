@@ -7,11 +7,15 @@
 const fs = require('fs');
 const path = require('path');
 const { generateObfuscatedBundle } = require('./scripts/obfuscator.js');
+const { compilePresets } = require('./scripts/compile_presets.js');
 
 const ROOT = __dirname;
 const CSS_DIR = path.join(ROOT, 'css');
 const JS_DIR = path.join(ROOT, 'js');
 const DIST_DIR = path.join(ROOT, 'dist');
+
+// Compile modular presets into js/presets.js and js/animations.js
+compilePresets();
 
 const CSS_FILES = [
   'main.css',
@@ -30,6 +34,7 @@ const JS_FILES = [
   'presets.js',
   'flowchart.js',
   'visualizer.js',
+  'animations.js',
   'ui.js',
   'challenge.js',
   'lab-record.js',

@@ -1,0 +1,10 @@
+{
+  "id": "stackDS",
+  "folder": "stack_ds",
+  "title": "Stack (LIFO)",
+  "category": "ds",
+  "engine": "instant",
+  "viewMode": "live",
+  "badge": "O(1) Push/Pop",
+  "description": "CBSE Class 12 CS: Last-In, First-Out linear structure with vertical spring beaker visualization and TOS pointer"
+}

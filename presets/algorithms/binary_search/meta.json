@@ -1,0 +1,10 @@
+{
+  "id": "binarySearch",
+  "folder": "binary_search",
+  "title": "Binary Search",
+  "category": "algo",
+  "engine": "instant",
+  "viewMode": "live",
+  "badge": "O(log n)",
+  "description": "CBSE Class 12 CS: Divide-and-conquer binary search on a sorted list with low, mid, and high pointers"
+}

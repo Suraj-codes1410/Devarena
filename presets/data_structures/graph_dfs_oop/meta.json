@@ -1,0 +1,10 @@
+{
+  "id": "graphDFSOOP",
+  "folder": "graph_dfs_oop",
+  "title": "Graph DFS (defaultdict & Stack)",
+  "category": "ds",
+  "engine": "real",
+  "viewMode": "live",
+  "badge": "O(V + E) OOP",
+  "description": "OOP Graph DFS using collections.defaultdict with recursive and iterative stack traversals"
+}

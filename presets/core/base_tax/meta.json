@@ -1,0 +1,8 @@
+{
+  "id": "baseTax",
+  "folder": "base_tax",
+  "title": "Variables & Math",
+  "category": "core",
+  "engine": "instant",
+  "description": "CBSE Class 11 CS: Arithmetic operators, expression precedence, and variable reassignment"
+}

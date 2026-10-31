@@ -1,0 +1,9 @@
+{
+  "id": "ipHistogram",
+  "folder": "score_histogram",
+  "title": "Score Frequency Histogram (IP)",
+  "category": "ip",
+  "engine": "real",
+  "viewMode": "plot",
+  "description": "CBSE Class 12 IP (065): Binned student exam score frequency distribution histogram"
+}

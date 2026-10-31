@@ -1,0 +1,10 @@
+{
+  "id": "nextGreater",
+  "folder": "next_greater",
+  "title": "Next Greater Element (Stack)",
+  "category": "ds",
+  "engine": "instant",
+  "viewMode": "live",
+  "badge": "O(n) Monotonic",
+  "description": "Technical Interview Pattern: Monotonic decreasing stack to find the next greater element in O(n) linear time"
+}

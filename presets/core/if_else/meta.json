@@ -1,0 +1,8 @@
+{
+  "id": "ifElse",
+  "folder": "if_else",
+  "title": "If / Elif / Else",
+  "category": "core",
+  "engine": "instant",
+  "description": "CBSE Class 11: Multi-way conditional branching and Boolean evaluation"
+}

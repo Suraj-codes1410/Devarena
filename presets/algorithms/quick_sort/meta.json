@@ -1,0 +1,10 @@
+{
+  "id": "quickSort",
+  "folder": "quick_sort",
+  "title": "Quick Sort",
+  "category": "algo",
+  "engine": "instant",
+  "viewMode": "live",
+  "badge": "O(n log n)",
+  "description": "CBSE Class 12 CS: Divide-and-conquer partition algorithm with pivot selection and subarray recursion"
+}
