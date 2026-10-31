@@ -318,6 +318,70 @@ header {
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
 }
 
+/* ==========================================================================
+   SVG ICON SYSTEM (Professional LeetCode / IDE Aesthetic)
+   ========================================================================== */
+.ui-icon {
+  width: 14px;
+  height: 14px;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+  display: inline-block;
+  vertical-align: -2px;
+  flex-shrink: 0;
+  transition: transform 0.15s ease, stroke 0.15s ease;
+}
+
+.ui-icon-xs {
+  width: 11px;
+  height: 11px;
+  stroke-width: 2;
+  vertical-align: -1px;
+}
+
+.ui-icon-sm {
+  width: 13px;
+  height: 13px;
+  stroke-width: 2;
+  vertical-align: -1.5px;
+}
+
+.ui-icon-md {
+  width: 16px;
+  height: 16px;
+  stroke-width: 1.8;
+  vertical-align: -2.5px;
+}
+
+.ui-icon-lg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 1.8;
+  vertical-align: -3.5px;
+}
+
+.ui-icon-xl {
+  width: 26px;
+  height: 26px;
+  stroke-width: 1.6;
+  vertical-align: -5px;
+}
+
+.ui-icon[fill="currentColor"] {
+  fill: currentColor;
+}
+
+.icon-amber { color: var(--accent-amber) !important; }
+.icon-blue, .icon-sky { color: var(--accent-blue) !important; }
+.icon-green, .icon-emerald { color: var(--accent-green) !important; }
+.icon-purple { color: var(--accent-purple) !important; }
+.icon-rose, .icon-red { color: var(--accent-rose) !important; }
+.icon-muted { color: var(--text-muted) !important; }
+.icon-dim { color: var(--text-dim) !important; }
+
 /* Buttons System */
 .btn {
   display: inline-flex;

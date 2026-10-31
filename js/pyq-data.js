@@ -220,14 +220,14 @@
       qpBtn.onclick = () => {
         if (frame) frame.src = `${paper.file}#page=${paper.qpStartPage}`;
       };
-      qpBtn.textContent = `📄 Question Paper (p. ${paper.qpStartPage})`;
+      qpBtn.innerHTML = `${typeof Icons !== 'undefined' ? Icons.get('fileText', 'ui-icon-xs') : ''} Question Paper (p. ${paper.qpStartPage})`;
     }
 
     if (msBtn) {
       msBtn.onclick = () => {
         if (frame) frame.src = `${paper.file}#page=${paper.msStartPage}`;
       };
-      msBtn.textContent = `💡 Marking Scheme & Answers (p. ${paper.msStartPage})`;
+      msBtn.innerHTML = `${typeof Icons !== 'undefined' ? Icons.get('lightbulb', 'ui-icon-xs') : ''} Marking Scheme &amp; Answers (p. ${paper.msStartPage})`;
     }
 
     if (dlBtn) {

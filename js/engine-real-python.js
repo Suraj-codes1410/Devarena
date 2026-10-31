@@ -94,7 +94,7 @@ const RealPythonEngine = (function() {
     if (snap.incomplete) {
       snap.incomplete = true;
       if (!snap.story) {
-        snap.story = '⚠️ Execution timed out before this statement finished.';
+        snap.story = 'Execution timed out before this statement finished.';
       }
     }
 
@@ -304,7 +304,7 @@ const RealPythonEngine = (function() {
     currentSnapshots.forEach(s => {
       if (!s.vars || Object.keys(s.vars).length === 0) {
         s.incomplete = true;
-        s.story = '⚠️ Execution timed out before this statement finished.';
+        s.story = 'Execution timed out before this statement finished.';
       }
       adaptSnapshot(s);
     });

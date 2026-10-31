@@ -7,7 +7,7 @@
   function initSecurityGuards() {
     try {
       console.log(
-        '%c🔒 DevArena Studio Security Warning\n%cThis application, its AST execution engine, flowchart generator, and curriculum visualizers are protected intellectual property. Unauthorized reproduction, scraping, downloading, or reverse engineering is strictly prohibited.',
+        '%c[DevArena Studio Security Notice]\n%cThis application, its AST execution engine, flowchart generator, and curriculum visualizers are protected intellectual property. Unauthorized reproduction, scraping, downloading, or reverse engineering is strictly prohibited.',
         'color: #ef4444; font-size: 15px; font-weight: 800; font-family: monospace;',
         'color: #94a3b8; font-size: 12px; font-family: sans-serif;'
       );
@@ -72,7 +72,7 @@
     if (btnExpandFlowchart && flowchartCanvas) {
       btnExpandFlowchart.addEventListener('click', () => {
         const isExpanded = flowchartCanvas.classList.toggle('canvas-expanded');
-        btnExpandFlowchart.textContent = isExpanded ? '⛶ Contract Canvas' : '⛶ Expand Canvas';
+        btnExpandFlowchart.innerHTML = `${typeof Icons !== 'undefined' ? Icons.get(isExpanded ? 'minimize' : 'maximize', 'ui-icon-xs') : ''} ${isExpanded ? 'Contract Canvas' : 'Expand Canvas'}`;
         btnExpandFlowchart.title = isExpanded ? 'Contract to standard height' : 'Expand to full screen height';
         if (typeof FlowchartEngine !== 'undefined' && FlowchartEngine.centerActiveFlowNode) {
           FlowchartEngine.centerActiveFlowNode();
@@ -111,26 +111,26 @@
         }
       }
 
-      const icon = isFull ? '🗗' : '⛶';
+      const iconSvg = typeof Icons !== 'undefined' ? Icons.get(isFull ? 'minimize' : 'maximize', 'ui-icon-xs') : '';
       const label = isFull ? 'Standard View' : 'Full Screen';
       const title = isFull ? 'Exit full screen (or press Esc)' : 'Expand blackboard trace table & studio fully on screen';
 
       if (btnExpandDryrun) {
-        btnExpandDryrun.innerHTML = `<span class="expand-icon">${icon}</span> <span class="expand-text">${label}</span>`;
+        btnExpandDryrun.innerHTML = `<span class="expand-icon">${iconSvg}</span> <span class="expand-text">${label}</span>`;
         btnExpandDryrun.title = title;
         btnExpandDryrun.classList.toggle('active', isFull);
         btnExpandDryrun.setAttribute('aria-pressed', String(isFull));
       }
 
       if (btnTabExpand) {
-        btnTabExpand.innerHTML = `<span class="expand-icon">${icon}</span> <span class="expand-text">${isFull ? 'Standard' : 'Full View'}</span>`;
+        btnTabExpand.innerHTML = `<span class="expand-icon">${iconSvg}</span> <span class="expand-text">${isFull ? 'Standard' : 'Full View'}</span>`;
         btnTabExpand.title = title;
         btnTabExpand.classList.toggle('active', isFull);
         btnTabExpand.setAttribute('aria-pressed', String(isFull));
       }
 
       if (btnExpandTrace) {
-        btnExpandTrace.innerHTML = `<span class="expand-icon">${icon}</span> <span class="expand-text">${label}</span>`;
+        btnExpandTrace.innerHTML = `<span class="expand-icon">${iconSvg}</span> <span class="expand-text">${label}</span>`;
         btnExpandTrace.title = isFull ? 'Exit full screen (or press Esc)' : 'Open blackboard trace table fully on screen';
         btnExpandTrace.classList.toggle('active', isFull);
         btnExpandTrace.setAttribute('aria-pressed', String(isFull));
@@ -454,11 +454,11 @@
       if (savedTheme === 'light') {
         document.body.classList.add('light-theme');
         document.body.classList.remove('dark-theme');
-        btnTheme.textContent = '☀️';
+        btnTheme.innerHTML = typeof Icons !== 'undefined' ? Icons.get('sun', 'ui-icon-md') : '';
       } else {
         document.body.classList.add('dark-theme');
         document.body.classList.remove('light-theme');
-        btnTheme.textContent = '🌙';
+        btnTheme.innerHTML = typeof Icons !== 'undefined' ? Icons.get('moon', 'ui-icon-md') : '';
       }
 
       btnTheme.addEventListener('click', () => {
@@ -466,11 +466,11 @@
         const isLight = document.body.classList.toggle('light-theme');
         if (isLight) {
           document.body.classList.remove('dark-theme');
-          btnTheme.textContent = '☀️';
+          btnTheme.innerHTML = typeof Icons !== 'undefined' ? Icons.get('sun', 'ui-icon-md') : '';
           try { localStorage.setItem('devarena_theme', 'light'); } catch (e) {}
         } else {
           document.body.classList.add('dark-theme');
-          btnTheme.textContent = '🌙';
+          btnTheme.innerHTML = typeof Icons !== 'undefined' ? Icons.get('moon', 'ui-icon-md') : '';
           try { localStorage.setItem('devarena_theme', 'dark'); } catch (e) {}
         }
       });

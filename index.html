@@ -66,27 +66,32 @@
 
       <!-- Present / Fullscreen Mode -->
       <button id="btn-present-mode" class="btn" title="Toggle Presentation / Fullscreen Mode">
-        Present
+        <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+        <span>Present</span>
       </button>
 
       <!-- Predictor Challenge -->
       <button id="btn-open-challenge" class="btn btn-special" title="Predict Output Quiz">
-        🎯 Exam Predictor
+        <svg class="ui-icon icon-amber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="22" y1="12" x2="18" y2="12"/><line x1="6" y1="12" x2="2" y2="12"/><line x1="12" y1="6" x2="12" y2="2"/><line x1="12" y1="22" x2="12" y2="18"/></svg>
+        <span>Exam Predictor</span>
       </button>
 
       <!-- CBSE Practical Lab Record -->
       <button id="btn-open-labsheet" class="btn" title="Printable Practical Lab Record">
-        📋 CBSE Lab Record
+        <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg>
+        <span>CBSE Lab Record</span>
       </button>
 
       <!-- Concept Master Bridge Modal -->
       <button id="btn-open-concepts" class="btn" title="Comprehensive Terminology Explanations">
-        📚 Concept Bridge
+        <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+        <span>Concept Bridge</span>
       </button>
 
       <!-- Help & Guide -->
       <button id="btn-open-help" class="btn" title="Supported Features &amp; Guide">
-        ❓ Guide
+        <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        <span>Guide</span>
       </button>
     </div>
   </header>
@@ -113,18 +118,21 @@
               <!-- Hidden Segmented Engine Selector -->
               <div class="engine-toggle-group" id="engine-toggle-group" style="display: none;" role="radiogroup" aria-label="Execution Engine">
                 <button type="button" class="engine-toggle-btn active" id="engine-btn-instant" role="radio" aria-checked="true" title="Instant JS AST Engine (CBSE Core, Instant Execution)">
-                  <span>⚡ Instant</span>
+                  <svg class="ui-icon icon-amber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                  <span>Instant</span>
                 </button>
                 <button type="button" class="engine-toggle-btn" id="engine-btn-real" role="radio" aria-checked="false" title="Real CPython 3.14 Pyodide Engine (Full Standard Library)">
-                  <span>🐍 Real Python</span>
-                  <span class="engine-file-lock" id="engine-file-lock" style="display: none;" title="Offline file:// mode: Real Python requires HTTP server (run python3 serve.py)">🔒</span>
+                  <svg class="ui-icon icon-emerald" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+                  <span>Real Python</span>
+                  <span class="engine-file-lock" id="engine-file-lock" style="display: none;" title="Offline file:// mode: Real Python requires HTTP server (run python3 serve.py)"><svg class="ui-icon ui-icon-xs icon-amber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
                 </button>
               </div>
               <span class="engine-status-badge" id="engine-status-badge" style="display: none;"></span>
 
               <!-- Run & Trace Action Button in Top Toolbar -->
               <button id="btn-run" class="btn btn-primary" title="Execute and record dry run (Ctrl+Enter)">
-                ▶ Run &amp; Trace
+                <svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 4 19 12 6 20 6 4" fill="currentColor"/></svg>
+                <span>Run &amp; Trace</span>
               </button>
             </div>
           </div>
@@ -134,15 +142,16 @@
             <div class="preset-toolbar-left">
               <!-- Dedicated Custom Program Button -->
               <button type="button" id="btn-custom-program" class="btn-custom-program" title="Start a New Custom Program (Clears active preset &amp; resets visualizers)" aria-label="New Custom Program">
-                <span>✏️ New / Custom</span>
+                <svg class="ui-icon icon-amber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                <span>New / Custom</span>
               </button>
 
               <!-- Preset Dropdown Selector ("Choose program") -->
               <div class="preset-dropdown-container">
                 <label for="preset-select" class="preset-select-label" title="Select Python Preset">Choose program:</label>
                 <select id="preset-select" class="preset-dropdown" aria-label="Choose Python Preset">
-                  <option value="custom">✏️ Custom Program (Scratchpad)</option>
-                  <optgroup label="🐍 Python Core &amp; Loops">
+                  <option value="custom">Custom Program (Scratchpad)</option>
+                  <optgroup label="Python Core &amp; Loops">
                     <option value="nestedLoops" selected>Nested Loops (i, j)</option>
                     <option value="baseTax">Variables &amp; Math</option>
                     <option value="starPattern">Star Pattern</option>
@@ -152,7 +161,7 @@
                     <option value="recursion">Recursion fact(4)</option>
                     <option value="whileLoop">While Countdown</option>
                   </optgroup>
-                  <optgroup label="📊 Searching &amp; Sorting Algorithms">
+                  <optgroup label="Searching &amp; Sorting Algorithms">
                     <option value="linearSearch">Linear Search</option>
                     <option value="binarySearch">Binary Search</option>
                     <option value="bubbleSort">Bubble Sort</option>
@@ -161,7 +170,7 @@
                     <option value="quickSort">Quick Sort</option>
                     <option value="mergeSort">Merge Sort</option>
                   </optgroup>
-                  <optgroup label="🥞 Linear &amp; Non-Linear Data Structures">
+                  <optgroup label="Linear &amp; Non-Linear Data Structures">
                     <option value="stackDS">Stack (LIFO)</option>
                     <option value="nextGreater">Next Greater Element (Stack)</option>
                     <option value="queueDS">Queue (FIFO)</option>
@@ -170,7 +179,7 @@
                     <option value="graphBFSNodes">Graph BFS (Nodes &amp; OOP)</option>
                     <option value="graphDFSOOP">Graph DFS (defaultdict &amp; Stack)</option>
                   </optgroup>
-                  <optgroup label="📈 CBSE Informatics Practices (IP 065)">
+                  <optgroup label="CBSE Informatics Practices (IP 065)">
                     <option value="ipBarChart">Comparative Bar Chart (IP)</option>
                     <option value="ipLinePlot">Quarterly Line Plot (IP)</option>
                     <option value="ipHistogram">Score Frequency Histogram (IP)</option>
@@ -182,7 +191,7 @@
 
             <!-- Drawer Toggle Button -->
             <button id="btn-toggle-presets" class="preset-toggle-btn" title="Toggle Presets Drawer" aria-expanded="true">
-              <span id="preset-toggle-icon">▲</span> <span id="preset-toggle-text">Close Presets</span>
+              <span id="preset-toggle-icon"><svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="18 15 12 9 6 15"/></svg></span> <span id="preset-toggle-text">Close Presets</span>
             </button>
           </div>
         </div>
@@ -190,15 +199,16 @@
         <!-- Educational Engine Fallback Banner -->
         <div id="engine-fallback-banner" class="engine-fallback-banner" style="display: none;" role="alert">
           <div class="engine-fallback-content">
-            <span class="engine-fallback-icon">💡</span>
+            <span class="engine-fallback-icon"><svg class="ui-icon icon-amber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.76.76 1.23 1.52 1.41 2.5"/></svg></span>
             <span class="engine-fallback-msg" id="engine-fallback-msg">This code uses Python features not supported by Instant Engine. Run with Real Python?</span>
           </div>
           <div class="engine-fallback-actions">
             <button type="button" id="btn-fallback-switch" class="btn btn-sm btn-primary">
-              🐍 Run with Real Python
+              <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+              <span>Run with Real Python</span>
             </button>
             <button type="button" id="btn-fallback-dismiss" class="btn btn-sm btn-ghost" title="Dismiss" aria-label="Dismiss">
-              ✕
+              <svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
             </button>
           </div>
         </div>
@@ -208,21 +218,21 @@
           <!-- Shelf Header: Title & Close Button -->
           <div class="preset-shelf-header">
             <div class="preset-shelf-title">
-              <span class="preset-shelf-icon">📚</span>
+              <span class="preset-shelf-icon"><svg class="ui-icon icon-blue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></span>
               <span>Presets Library</span>
             </div>
             <button type="button" id="btn-close-presets" class="preset-close-btn" title="Close Presets Drawer (Collapse)" aria-label="Close Presets">
-              ✕ Close
+              <svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg> Close
             </button>
           </div>
 
           <!-- Category Filter Pills -->
           <div class="preset-filter-pills" role="tablist" aria-label="Preset Categories">
             <button class="preset-pill active" data-category="all">All (26)</button>
-            <button class="preset-pill" data-category="core">🐍 Core (8)</button>
-            <button class="preset-pill" data-category="algo">📊 Algorithms (7)</button>
-            <button class="preset-pill" data-category="ds">🥞 Data Structures (7)</button>
-            <button class="preset-pill" data-category="ip">📈 IP (065) (4)</button>
+            <button class="preset-pill" data-category="core"><svg class="ui-icon icon-emerald" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg> Core (8)</button>
+            <button class="preset-pill" data-category="algo"><svg class="ui-icon icon-blue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg> Algorithms (7)</button>
+            <button class="preset-pill" data-category="ds"><svg class="ui-icon icon-purple" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 12 12 17 22 12"/><polyline points="2 17 12 22 22 17"/></svg> Data Structures (7)</button>
+            <button class="preset-pill" data-category="ip"><svg class="ui-icon icon-amber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg> IP (065) (4)</button>
           </div>
 
           <!-- Preset Chips -->
@@ -274,10 +284,12 @@
           </div>
           <div class="editor-actions-right">
             <button id="btn-clear-code" class="btn btn-sm btn-ghost" title="Clear Editor">
-              🗑️ Clear
+              <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
+              <span>Clear</span>
             </button>
             <button id="btn-run-secondary" class="btn btn-sm btn-ghost" title="Execute and record dry run (Ctrl+Enter)" onclick="document.getElementById('btn-run').click()">
-              ▶ Run &amp; Trace <kbd class="btn-run-kbd">Ctrl+↵</kbd>
+              <svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 4 19 12 6 20 6 4" fill="currentColor"/></svg>
+              <span>Run &amp; Trace</span> <kbd class="btn-run-kbd">Ctrl+↵</kbd>
             </button>
           </div>
         </div>
@@ -291,38 +303,48 @@
       <div class="tab-bar-wrap">
         <div class="tab-bar" role="tablist">
           <button id="tab-btn-story" class="tab-btn active" role="tab" aria-selected="true" aria-controls="tab-content-story">
-            📖 Story &amp; Blackboard
+            <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+            <span>Story &amp; Blackboard</span>
           </button>
           <button id="tab-btn-practice" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-content-practice">
-            ⚡ Practice
+            <svg class="ui-icon icon-amber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            <span>Practice</span>
           </button>
           <button id="tab-btn-examtools" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-content-examtools">
-            🎓 Exam Tools
+            <svg class="ui-icon icon-purple" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+            <span>Exam Tools</span>
           </button>
           <button id="tab-btn-ds" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-content-ds">
-            📊 Algorithms &amp; Data Structures
+            <svg class="ui-icon icon-blue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+            <span>Algorithms &amp; Data Structures</span>
           </button>
           <button id="tab-btn-ast" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-content-ast">
-            🗺️ Live Code Flowchart
+            <svg class="ui-icon icon-emerald" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><circle cx="18" cy="6" r="3"/><path d="M18 9v1a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V9"/><path d="M12 12v3"/></svg>
+            <span>Live Code Flowchart</span>
           </button>
           <button id="tab-btn-plot" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-content-plot">
-            📈 Plot Output &amp; IP
+            <svg class="ui-icon icon-amber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+            <span>Plot Output &amp; IP</span>
           </button>
           <button id="tab-btn-hood" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-content-hood">
-            ⚙️ Virtual Machine &amp; CPU (PVM)
+            <svg class="ui-icon icon-sky" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/></svg>
+            <span>Virtual Machine &amp; CPU (PVM)</span>
           </button>
           <button id="tab-btn-pyq" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-content-pyq">
-            📝 CBSE PYQs
+            <svg class="ui-icon icon-rose" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            <span>CBSE PYQs</span>
           </button>
           <button id="tab-btn-interview" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-content-interview">
-            💼 Interview Questions
+            <svg class="ui-icon icon-blue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+            <span>Interview Questions</span>
           </button>
           <button id="tab-btn-case" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-content-case">
-            🧩 Case-Based Questions
+            <svg class="ui-icon icon-purple" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+            <span>Case-Based Questions</span>
           </button>
         </div>
         <button id="btn-tab-expand" class="tab-expand-btn" title="Expand Dry Run Explainer to Full View (Esc to exit)" aria-pressed="false">
-          <span class="expand-icon">⛶</span> <span class="expand-text">Full View</span>
+          <span class="expand-icon"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg></span> <span class="expand-text">Full View</span>
         </button>
       </div>
 
@@ -333,10 +355,10 @@
         <div class="player-card">
           <div class="player-controls-row">
             <div class="player-btn-group">
-              <button id="btn-reset" class="player-btn" title="Reset to Start (Home)" aria-label="Reset">⏮</button>
-              <button id="btn-back" class="player-btn" title="Step Back (Left Arrow)" aria-label="Step Back">◀</button>
-              <button id="btn-play" class="player-btn play-btn" title="Play / Pause (Space)" aria-label="Play or Pause">▶</button>
-              <button id="btn-next" class="player-btn" title="Step Forward (Right Arrow)" aria-label="Step Forward">▶</button>
+              <button id="btn-reset" class="player-btn" title="Reset to Start (Home)" aria-label="Reset"><svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="19 20 9 12 19 4 19 20" fill="currentColor"/><line x1="5" y1="19" x2="5" y2="5" stroke-width="2"/></svg></button>
+              <button id="btn-back" class="player-btn" title="Step Back (Left Arrow)" aria-label="Step Back"><svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg></button>
+              <button id="btn-play" class="player-btn play-btn" title="Play / Pause (Space)" aria-label="Play or Pause"><svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 4 19 12 6 20 6 4" fill="currentColor"/></svg></button>
+              <button id="btn-next" class="player-btn" title="Step Forward (Right Arrow)" aria-label="Step Forward"><svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg></button>
             </div>
 
             <!-- Scrubber & Step Badge -->
@@ -358,13 +380,13 @@
             <!-- Expand Dry Run View & Code Peek Buttons -->
             <div style="display: flex; align-items: center; gap: 6px;">
               <button id="btn-open-trace-full" class="btn btn-sm btn-ghost" title="Open Blackboard Trace Table fully on the screen">
-                📊 Trace Table
+                <svg class="ui-icon icon-blue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg> Trace Table
               </button>
               <button id="btn-toggle-code-peek" class="btn btn-sm btn-ghost" title="Toggle Code Peek panel in Full View" style="display: none;">
-                📄 Code Peek
+                <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg> Code Peek
               </button>
               <button id="btn-expand-dryrun" class="btn btn-sm btn-expand-dryrun" title="Toggle Full View (Esc to exit)" aria-pressed="false">
-                <span class="expand-icon">⛶</span> <span class="expand-text">Full View</span>
+                <span class="expand-icon"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg></span> <span class="expand-text">Full View</span>
               </button>
             </div>
           </div>
@@ -393,7 +415,7 @@
         <!-- CODE PEEK PANEL (available in Full View) -->
         <div class="dryrun-code-peek-panel" id="dryrun-code-peek-panel">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; border-bottom: 1px solid var(--border-color); padding-bottom: 6px;">
-            <span style="font-size: 0.76rem; font-weight: 700; color: var(--accent-blue);">📄 Python Source Peek (Active Step)</span>
+            <span style="font-size: 0.76rem; font-weight: 700; color: var(--accent-blue);"><svg class="ui-icon icon-blue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg> Python Source Peek (Active Step)</span>
             <span style="font-size: 0.72rem; color: var(--text-dim);">Live executing line sync</span>
           </div>
           <div id="dryrun-code-peek-content"></div>
@@ -411,8 +433,8 @@
               <div class="section-header">
                 <div class="section-title">
                   <span data-term="helperClone">Helper Clones</span>
-                  <span class="term-badge" data-badge="helperClone">🎓 Call Frames</span>
-                  <button class="info-icon-btn" data-concept="helperClone" title="Explain Call Frames">ℹ️</button>
+                  <span class="term-badge" data-badge="helperClone"><svg class="ui-icon ui-icon-xs icon-purple" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg> Call Frames</span>
+                  <button class="info-icon-btn" data-concept="helperClone" title="Explain Call Frames"><svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg></button>
                 </div>
               </div>
               <div class="call-stack-list" id="call-stack-container"></div>
@@ -423,8 +445,8 @@
               <div class="section-header">
                 <div class="section-title">
                   <span data-term="memoryBoxes">Memory Boxes</span>
-                  <span class="term-badge" data-badge="memoryBoxes">🎓 Symbol Table</span>
-                  <button class="info-icon-btn" data-concept="memoryBoxes" title="Explain Symbol Table">ℹ️</button>
+                  <span class="term-badge" data-badge="memoryBoxes"><svg class="ui-icon ui-icon-xs icon-amber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg> Symbol Table</span>
+                  <button class="info-icon-btn" data-concept="memoryBoxes" title="Explain Symbol Table"><svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg></button>
                 </div>
                 <span style="font-size: 0.75rem; color: var(--text-muted);" id="var-count-label">0 variables in memory</span>
               </div>
@@ -463,7 +485,7 @@
         <div class="card">
           <div class="section-header" style="margin-bottom: 10px;">
             <div class="section-title">
-              <span>📊 Algorithms &amp; Data Structures Visualizer</span>
+              <span><svg class="ui-icon icon-blue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg> Algorithms &amp; Data Structures Visualizer</span>
               <span class="term-badge">CBSE Curriculum Engine</span>
             </div>
             <span id="ds-active-algo-badge" class="step-pill" style="font-size: 0.74rem;">Ready</span>
@@ -472,11 +494,11 @@
           <!-- Sub-mode Selector Bar -->
           <div class="ds-controls-bar">
             <div class="ds-submode-group" role="radiogroup" aria-label="Visualizer Sub-Mode">
-              <button class="ds-submode-btn active" data-mode="auto" title="Auto-detect based on program variables">✨ Auto</button>
-              <button class="ds-submode-btn" data-mode="array" title="Array, Linear &amp; Binary Search, Bubble Sort">📊 Array / Sort</button>
-              <button class="ds-submode-btn" data-mode="stack" title="Stack (LIFO) Bucket">🥞 Stack (LIFO)</button>
-              <button class="ds-submode-btn" data-mode="queue" title="Queue (FIFO) Conveyor">🚊 Queue (FIFO)</button>
-              <button class="ds-submode-btn" data-mode="graph" title="Graph Traversal (BFS &amp; DFS)">🌲 Graph (BFS/DFS)</button>
+              <button class="ds-submode-btn active" data-mode="auto" title="Auto-detect based on program variables"><svg class="ui-icon icon-amber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 4.8 4.8 1.9-4.8 1.9L12 16.4l-1.9-4.8L5.3 9.7l4.8-1.9L12 3z"/><path d="M19 15l.9 2.2 2.2.9-2.2.9-.9 2.2-.9-2.2-2.2-.9 2.2-.9.9-2.2z"/></svg> Auto</button>
+              <button class="ds-submode-btn" data-mode="array" title="Array, Linear &amp; Binary Search, Bubble Sort"><svg class="ui-icon icon-blue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg> Array / Sort</button>
+              <button class="ds-submode-btn" data-mode="stack" title="Stack (LIFO) Bucket"><svg class="ui-icon icon-purple" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 12 12 17 22 12"/><polyline points="2 17 12 22 22 17"/></svg> Stack (LIFO)</button>
+              <button class="ds-submode-btn" data-mode="queue" title="Queue (FIFO) Conveyor"><svg class="ui-icon icon-emerald" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><line x1="6" y1="10" x2="6" y2="14"/><line x1="10" y1="10" x2="10" y2="14"/><line x1="14" y1="10" x2="14" y2="14"/><line x1="18" y1="10" x2="18" y2="14"/></svg> Queue (FIFO)</button>
+              <button class="ds-submode-btn" data-mode="graph" title="Graph Traversal (BFS &amp; DFS)"><svg class="ui-icon icon-sky" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5" r="3"/><circle cx="5" cy="19" r="3"/><circle cx="19" cy="19" r="3"/><line x1="7" y1="17" x2="10.5" y2="7.5"/><line x1="17" y1="17" x2="13.5" y2="7.5"/></svg> Graph (BFS/DFS)</button>
             </div>
 
             <div id="ds-status-summary" style="font-size: 0.78rem; font-weight: 700; color: var(--accent-blue);">
@@ -493,8 +515,8 @@
 
           <!-- CBSE Syllabus & Complexity Footer -->
           <div id="ds-concept-footer" style="margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border-color); font-size: 0.78rem; color: var(--text-muted); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
-            <span id="ds-complexity-note">💡 <strong>CBSE Tip:</strong> Linear search works on unsorted lists; Binary search strictly requires sorted data.</span>
-            <button id="ds-goto-concepts-btn" class="btn" style="padding: 4px 10px; font-size: 0.74rem;">📖 Read CBSE Concept Guide</button>
+            <span id="ds-complexity-note"><svg class="ui-icon icon-amber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.76.76 1.23 1.52 1.41 2.5"/></svg> <strong>CBSE Tip:</strong> Linear search works on unsorted lists; Binary search strictly requires sorted data.</span>
+            <button id="ds-goto-concepts-btn" class="btn" style="padding: 4px 10px; font-size: 0.74rem;"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg> Read CBSE Concept Guide</button>
           </div>
         </div>
       </div>
@@ -504,15 +526,15 @@
         <div class="card">
           <div class="section-header" style="margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
             <div class="section-title">
-              <span>🗺️ Live Execution Flowchart</span>
+              <span><svg class="ui-icon icon-emerald" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><circle cx="18" cy="6" r="3"/><path d="M18 9v1a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V9"/><path d="M12 12v3"/></svg> Live Execution Flowchart</span>
               <span class="term-badge">CBSE / ISO 5807 Standard</span>
             </div>
             <div class="flowchart-controls">
-              <button class="btn btn-sm btn-ghost" id="flowchart-btn-zoomin" title="Zoom In">🔍 +</button>
-              <button class="btn btn-sm btn-ghost" id="flowchart-btn-zoomout" title="Zoom Out">🔍 -</button>
-              <button class="btn btn-sm btn-ghost" id="flowchart-btn-reset" title="Reset 100%">⟲ 100%</button>
-              <button class="btn btn-sm btn-ghost" id="flowchart-btn-active" title="Focus Current Step">🎯 Current Step</button>
-              <button class="btn btn-sm btn-secondary" id="flowchart-btn-expand" title="Expand / Collapse Flowchart Canvas">⛶ Expand Canvas</button>
+              <button class="btn btn-sm btn-ghost" id="flowchart-btn-zoomin" title="Zoom In"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg></button>
+              <button class="btn btn-sm btn-ghost" id="flowchart-btn-zoomout" title="Zoom Out"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="8" y1="11" x2="14" y2="11"/></svg></button>
+              <button class="btn btn-sm btn-ghost" id="flowchart-btn-reset" title="Reset 100%"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 4v6h6"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg> 100%</button>
+              <button class="btn btn-sm btn-ghost" id="flowchart-btn-active" title="Focus Current Step"><svg class="ui-icon icon-amber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="22" y1="12" x2="18" y2="12"/><line x1="6" y1="12" x2="2" y2="12"/><line x1="12" y1="6" x2="12" y2="2"/><line x1="12" y1="22" x2="12" y2="18"/></svg> Current Step</button>
+              <button class="btn btn-sm btn-secondary" id="flowchart-btn-expand" title="Expand / Collapse Flowchart Canvas"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg> <span class="flowchart-expand-text">Expand Canvas</span></button>
               <span style="font-size: 0.76rem; color: var(--text-muted); margin-left: 6px;">Click block to view line</span>
             </div>
           </div>
@@ -540,15 +562,15 @@
         <div class="card plot-output-card">
           <div class="section-header plot-header">
             <div class="section-title">
-              <span>📈 Matplotlib &amp; CBSE IP Data Visualizer</span>
+              <span><svg class="ui-icon icon-amber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg> Matplotlib &amp; CBSE IP Data Visualizer</span>
               <span id="plot-step-badge" class="term-badge" style="display: none;">Ready</span>
             </div>
             <div class="plot-actions" id="plot-actions-bar">
-              <button id="plot-btn-zoomin" class="btn btn-sm btn-ghost" title="Zoom In (+15%)">🔍 +</button>
-              <button id="plot-btn-zoomout" class="btn btn-sm btn-ghost" title="Zoom Out (-15%)">🔍 -</button>
-              <button id="plot-btn-reset" class="btn btn-sm btn-ghost" title="Reset View (100%)">↺ 100%</button>
+              <button id="plot-btn-zoomin" class="btn btn-sm btn-ghost" title="Zoom In (+15%)"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg></button>
+              <button id="plot-btn-zoomout" class="btn btn-sm btn-ghost" title="Zoom Out (-15%)"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="8" y1="11" x2="14" y2="11"/></svg></button>
+              <button id="plot-btn-reset" class="btn btn-sm btn-ghost" title="Reset View (100%)"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 4v6h6"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg> 100%</button>
               <button id="plot-btn-download" class="btn btn-sm btn-primary" title="Download High-Res PNG for CBSE Lab File" disabled>
-                💾 Save Chart PNG
+                <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> Save Chart PNG
               </button>
             </div>
           </div>
@@ -556,13 +578,13 @@
           <!-- Plot Canvas Viewport -->
           <div id="plot-viewport" class="plot-viewport">
             <div id="plot-empty-state" class="plot-empty-state">
-              <div class="plot-empty-icon">📊</div>
+              <div class="plot-empty-icon"><svg class="ui-icon ui-icon-xl icon-blue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></div>
               <h3 class="plot-empty-title">No Matplotlib Chart Rendered Yet</h3>
               <p class="plot-empty-subtitle">
                 Select an IP preset like <strong>Comparative Bar Chart</strong> or run Python code containing <code>plt.show()</code> using Real Python Engine.
               </p>
               <div class="plot-empty-hint">
-                <span>💡 CBSE Class 11 &amp; 12 Informatics Practices (065) curriculum ready</span>
+                <span><svg class="ui-icon icon-amber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.76.76 1.23 1.52 1.41 2.5"/></svg> CBSE Class 11 &amp; 12 Informatics Practices (065) curriculum ready</span>
                 <button id="btn-load-sample-ip-plot" class="btn btn-sm btn-secondary" style="margin-top: 10px;">Load Sample IP Bar Chart</button>
               </div>
             </div>
@@ -580,7 +602,7 @@
         <div class="card" style="background: linear-gradient(135deg, rgba(30, 41, 59, 0.7), rgba(15, 23, 42, 0.9));">
           <div class="section-header" style="margin-bottom: 12px;">
             <div class="section-title">
-              <span>⚡ Python Execution Pipeline</span>
+              <span><svg class="ui-icon icon-amber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> Python Execution Pipeline</span>
               <span class="term-badge">CBSE Execution Model</span>
             </div>
             <span style="font-size: 0.74rem; color: var(--accent-blue); font-weight: 700;">From Source to Machine</span>
@@ -588,25 +610,25 @@
 
           <div class="pipeline-conveyor">
             <div class="pipeline-step" id="pipe-stage-src">
-              <div class="pipeline-icon">📝</div>
+              <div class="pipeline-icon"><svg class="ui-icon ui-icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></div>
               <div class="pipeline-label">1. Source (.py)</div>
               <div class="pipeline-desc">High-level Python code</div>
             </div>
-            <div class="pipeline-arrow">➔</div>
+            <div class="pipeline-arrow"><svg class="ui-icon icon-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></div>
             <div class="pipeline-step" id="pipe-stage-bc">
-              <div class="pipeline-icon">⚡</div>
+              <div class="pipeline-icon"><svg class="ui-icon ui-icon-lg icon-amber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div>
               <div class="pipeline-label">2. Bytecode (.pyc)</div>
               <div class="pipeline-desc">Compiled intermediate ops</div>
             </div>
-            <div class="pipeline-arrow">➔</div>
+            <div class="pipeline-arrow"><svg class="ui-icon icon-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></div>
             <div class="pipeline-step active" id="pipe-stage-pvm">
-              <div class="pipeline-icon">⚙️</div>
+              <div class="pipeline-icon"><svg class="ui-icon ui-icon-lg icon-blue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></div>
               <div class="pipeline-label">3. PVM Virtual Engine</div>
               <div class="pipeline-desc">Line-by-line interpreter</div>
             </div>
-            <div class="pipeline-arrow">➔</div>
+            <div class="pipeline-arrow"><svg class="ui-icon icon-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></div>
             <div class="pipeline-step" id="pipe-stage-cpu">
-              <div class="pipeline-icon">🖥️</div>
+              <div class="pipeline-icon"><svg class="ui-icon ui-icon-lg icon-emerald" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></div>
               <div class="pipeline-label">4. CPU / Screen</div>
               <div class="pipeline-desc">Hardware output</div>
             </div>
@@ -617,7 +639,7 @@
         <div class="card">
           <div class="section-header" style="margin-bottom: 12px;">
             <div class="section-title">
-              <span>🧠 Virtual CPU Core &amp; ALU Display</span>
+              <span><svg class="ui-icon icon-purple" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/></svg> Virtual CPU Core &amp; ALU Display</span>
               <span class="term-badge">Arithmetic &amp; Logic Unit</span>
             </div>
             <span id="cpu-clock-badge" class="step-pill" style="font-size: 0.72rem;">Clock: Idle</span>
@@ -626,7 +648,7 @@
           <div class="cpu-dashboard-grid">
             <!-- ALU Box -->
             <div class="alu-display-card">
-              <div class="alu-title">⚡ ALU Live Calculation Unit</div>
+              <div class="alu-title"><svg class="ui-icon icon-amber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> ALU Live Calculation Unit</div>
               <div class="alu-screen" id="alu-live-screen">
                 <div class="alu-operand" id="alu-op-left">--</div>
                 <div class="alu-operator" id="alu-op-symbol">WAIT</div>
@@ -639,7 +661,7 @@
 
             <!-- CPU Registers & Pointer Box -->
             <div class="registers-card">
-              <div class="reg-header">📟 CPU Registers &amp; Pointers</div>
+              <div class="reg-header"><svg class="ui-icon icon-blue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><line x1="4" y1="9" x2="20" y2="9"/><line x1="9" y1="20" x2="9" y2="9"/></svg> CPU Registers &amp; Pointers</div>
               <div class="reg-grid">
                 <div class="reg-cell">
                   <span class="reg-name">PC (Program Counter):</span>
@@ -668,8 +690,8 @@
           <div class="card">
             <div class="section-header" style="margin-bottom: 10px;">
               <div class="section-title">
-                <span>🥞 Cafeteria Tray Stack</span>
-                <span class="term-badge">🎓 LIFO Evaluation Stack</span>
+                <span><svg class="ui-icon icon-amber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 12 12 17 22 12"/><polyline points="2 17 12 22 22 17"/></svg> Cafeteria Tray Stack</span>
+                <span class="term-badge">LIFO Evaluation Stack</span>
               </div>
               <span id="tray-count-label" style="font-size: 0.72rem; color: var(--text-muted);">0 Trays</span>
             </div>
@@ -692,7 +714,7 @@
           <div class="card">
             <div class="section-header" style="margin-bottom: 10px;">
               <div class="section-title">
-                <span>📜 PVM Bytecode Stream</span>
+                <span><svg class="ui-icon icon-blue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg> PVM Bytecode Stream</span>
                 <span class="term-badge">Recipe Steps</span>
               </div>
             </div>
@@ -704,7 +726,7 @@
         <div class="card">
           <div class="section-header" style="margin-bottom: 8px;">
             <div class="section-title">
-              <span>🔍 Lexer Token Chips (Word Detective)</span>
+              <span><svg class="ui-icon icon-sky" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg> Lexer Token Chips (Word Detective)</span>
               <span class="term-badge">Lexical Stream</span>
             </div>
           </div>
@@ -719,7 +741,7 @@
           <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 10px;">
             <div>
               <h2 style="font-size: 1.15rem; font-weight: 800; margin-bottom: 4px; color: var(--text-main);">
-                📝 CBSE Official Class 12 Previous Year Question Papers &amp; Solutions
+                <svg class="ui-icon icon-rose" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg> CBSE Official Class 12 Previous Year Question Papers &amp; Solutions
               </h2>
               <p style="font-size: 0.84rem; color: var(--text-muted); line-height: 1.45; margin: 0;">
                 Original CBSE Board Exam Question Papers with full official Examiner Marking Scheme answers and step-by-step scoring solutions.
@@ -728,10 +750,10 @@
             <!-- Stream Switcher: CS vs IP -->
             <div class="pyq-stream-bar" id="pyq-stream-filters">
               <button class="pyq-stream-btn active" id="btn-stream-cs" data-stream="cs">
-                🐍 Computer Science (083)
+                <svg class="ui-icon icon-emerald" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg> Computer Science (083)
               </button>
               <button class="pyq-stream-btn" id="btn-stream-ip" data-stream="ip">
-                📊 Informatics Practices (065)
+                <svg class="ui-icon icon-blue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg> Informatics Practices (065)
               </button>
             </div>
           </div>
@@ -756,16 +778,16 @@
             </div>
             <div class="pyq-nav-actions">
               <button class="pyq-jump-btn" id="pyq-btn-jump-qp" title="Jump to start of Question Paper">
-                📄 Question Paper (p. 1)
+                <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg> Question Paper (p. 1)
               </button>
               <button class="pyq-jump-btn btn-marking" id="pyq-btn-jump-ms" title="Jump directly to official CBSE Marking Scheme & Answers">
-                💡 Marking Scheme &amp; Answers
+                <svg class="ui-icon icon-amber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.76.76 1.23 1.52 1.41 2.5"/></svg> Marking Scheme &amp; Answers
               </button>
               <a class="pyq-jump-btn" id="pyq-btn-download" href="#" download title="Download official PDF to device">
-                📥 Download PDF
+                <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Download PDF
               </a>
               <a class="pyq-jump-btn" id="pyq-btn-open-tab" href="#" target="_blank" title="Open PDF in Full Browser Window / Tab">
-                ⛶ Open New Tab
+                <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg> Open New Tab
               </a>
             </div>
           </div>
@@ -788,14 +810,14 @@
           <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
             <div>
               <h2 style="font-size: 1.15rem; font-weight: 800; color: var(--text-main); margin: 0 0 4px 0;">
-                💼 Technical &amp; Algorithmic Interview Questions
+                <svg class="ui-icon icon-blue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg> Technical &amp; Algorithmic Interview Questions
               </h2>
               <p style="font-size: 0.84rem; color: var(--text-muted); margin: 0;">
                 Curated patterns, time/space complexity analysis, intuition mental models, and live IDE dry-run.
               </p>
             </div>
             <div style="flex-grow: 1; max-width: 320px;">
-              <input type="text" id="interview-search-input" placeholder="🔍 Search questions, companies..." class="interview-search-input" aria-label="Search interview questions">
+              <input type="text" id="interview-search-input" placeholder="Search questions, companies..." class="interview-search-input" aria-label="Search interview questions">
             </div>
           </div>
 
@@ -804,19 +826,19 @@
             <div class="interview-filter-row">
               <span class="interview-filter-label">Pattern:</span>
               <button class="interview-filter-btn active" data-cat="all">All Topics (6)</button>
-              <button class="interview-filter-btn" data-cat="stack">🥞 Monotonic Stack</button>
-              <button class="interview-filter-btn" data-cat="pointers">⚡ Two Pointers</button>
-              <button class="interview-filter-btn" data-cat="search">🔍 Binary Search</button>
-              <button class="interview-filter-btn" data-cat="graph">🌲 Graph / BFS</button>
-              <button class="interview-filter-btn" data-cat="internals">🐍 Python Internals</button>
+              <button class="interview-filter-btn" data-cat="stack"><svg class="ui-icon icon-purple" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 12 12 17 22 12"/><polyline points="2 17 12 22 22 17"/></svg> Monotonic Stack</button>
+              <button class="interview-filter-btn" data-cat="pointers"><svg class="ui-icon icon-amber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> Two Pointers</button>
+              <button class="interview-filter-btn" data-cat="search"><svg class="ui-icon icon-blue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg> Binary Search</button>
+              <button class="interview-filter-btn" data-cat="graph"><svg class="ui-icon icon-emerald" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5" r="3"/><circle cx="5" cy="19" r="3"/><circle cx="19" cy="19" r="3"/><line x1="7" y1="17" x2="10.5" y2="7.5"/><line x1="17" y1="17" x2="13.5" y2="7.5"/></svg> Graph / BFS</button>
+              <button class="interview-filter-btn" data-cat="internals"><svg class="ui-icon icon-sky" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg> Python Internals</button>
             </div>
 
             <div class="interview-filter-row">
               <span class="interview-filter-label">Difficulty:</span>
               <button class="interview-filter-btn active" data-diff="all">All</button>
-              <button class="interview-filter-btn" data-diff="easy">🟢 Easy</button>
-              <button class="interview-filter-btn" data-diff="medium">🟡 Medium</button>
-              <button class="interview-filter-btn" data-diff="hard">🔴 Hard</button>
+              <button class="interview-filter-btn" data-diff="easy"><span style="color: #10b981; font-size: 0.8rem; margin-right: 4px;">●</span> Easy</button>
+              <button class="interview-filter-btn" data-diff="medium"><span style="color: #f59e0b; font-size: 0.8rem; margin-right: 4px;">●</span> Medium</button>
+              <button class="interview-filter-btn" data-diff="hard"><span style="color: #ef4444; font-size: 0.8rem; margin-right: 4px;">●</span> Hard</button>
             </div>
           </div>
         </div>
@@ -831,7 +853,7 @@
         <div class="card" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
           <div>
             <h2 style="font-size: 1.15rem; font-weight: 800; color: var(--text-main); margin: 0 0 4px 0;">
-              🧩 Case-Based Real-World Questions
+              <svg class="ui-icon icon-purple" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg> Case-Based Real-World Questions
             </h2>
             <p style="font-size: 0.84rem; color: var(--text-muted); margin: 0;">
               Multi-part contextual scenario problems with marking rubrics and runnable studio code.
@@ -841,10 +863,10 @@
           <!-- Persona Switcher -->
           <div class="case-persona-switch">
             <button class="persona-toggle-btn active" data-persona="cbse" id="btn-persona-cbse">
-              🎓 CBSE Class 12 (4–5 Marks)
+              <svg class="ui-icon icon-purple" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg> CBSE Class 12 (4–5 Marks)
             </button>
             <button class="persona-toggle-btn" data-persona="interview" id="btn-persona-interview">
-              💼 Technical Architecture
+              <svg class="ui-icon icon-amber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg> Technical Architecture
             </button>
           </div>
         </div>
@@ -861,7 +883,8 @@
           <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
             <div>
               <h2 style="font-size: 1.28rem; font-weight: 800; color: #fff; margin: 0 0 4px 0; display: flex; align-items: center; gap: 8px;">
-                <span>⚡ Practice</span>
+                <svg class="ui-icon icon-amber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                <span>Practice</span>
                 <span class="term-badge" style="background: rgba(59, 130, 246, 0.2); color: var(--accent-blue); border-color: rgba(59, 130, 246, 0.4);">Progressive Layers</span>
               </h2>
               <p style="font-size: 0.88rem; color: var(--text-muted); margin: 0;">
@@ -968,13 +991,13 @@ print("Nums:", nums)
 print("Next Greater:", res)</pre>
               <div style="display: flex; gap: 8px; flex-wrap: wrap;">
                 <button class="btn btn-primary btn-sm btn-load-practice" data-problem="nge">
-                  ▶ Load in Studio &amp; Run Trace
+                  <svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 4 19 12 6 20 6 4" fill="currentColor"/></svg> Load in Studio &amp; Run Trace
                 </button>
                 <button class="btn btn-sm btn-ghost btn-copy-practice" data-problem="nge">
-                  📋 Copy Code
+                  <svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy Code
                 </button>
                 <button class="btn btn-sm btn-ghost btn-reset-practice" data-problem="nge">
-                  🔄 Reset Layers
+                  <svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg> Reset Layers
                 </button>
               </div>
             </div>
@@ -983,7 +1006,7 @@ print("Next Greater:", res)</pre>
           <!-- REVEAL BUTTON BAR -->
           <div id="nge-reveal-bar">
             <button class="layer-reveal-btn" id="btn-reveal-nge" data-problem="nge" data-current-layer="1">
-              🔓 Reveal Layer 2: Intuition &amp; Stack Strategy ▾
+              <svg class="ui-icon icon-amber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg> Reveal Layer 2: Intuition &amp; Stack Strategy ▾
             </button>
           </div>
         </div>
@@ -1086,13 +1109,13 @@ print("Input brackets:", chars)
 print("Is Balanced:", is_valid)</pre>
               <div style="display: flex; gap: 8px; flex-wrap: wrap;">
                 <button class="btn btn-primary btn-sm btn-load-practice" data-problem="parens">
-                  ▶ Load in Studio &amp; Run Trace
+                  <svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 4 19 12 6 20 6 4" fill="currentColor"/></svg> Load in Studio &amp; Run Trace
                 </button>
                 <button class="btn btn-sm btn-ghost btn-copy-practice" data-problem="parens">
-                  📋 Copy Code
+                  <svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy Code
                 </button>
                 <button class="btn btn-sm btn-ghost btn-reset-practice" data-problem="parens">
-                  🔄 Reset Layers
+                  <svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg> Reset Layers
                 </button>
               </div>
             </div>
@@ -1101,7 +1124,7 @@ print("Is Balanced:", is_valid)</pre>
           <!-- REVEAL BUTTON BAR -->
           <div id="parens-reveal-bar">
             <button class="layer-reveal-btn" id="btn-reveal-parens" data-problem="parens" data-current-layer="1">
-              🔓 Reveal Layer 2: LIFO Intuition ▾
+              <svg class="ui-icon icon-amber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg> Reveal Layer 2: LIFO Intuition ▾
             </button>
           </div>
         </div>
@@ -1114,7 +1137,8 @@ print("Is Balanced:", is_valid)</pre>
           <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
             <div>
               <h2 style="font-size: 1.28rem; font-weight: 800; color: #fff; margin: 0 0 4px 0; display: flex; align-items: center; gap: 8px;">
-                <span>🎓 Exam tools</span>
+                <svg class="ui-icon icon-purple" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+                <span>Exam tools</span>
                 <span class="term-badge" style="background: rgba(168, 85, 247, 0.2); color: var(--accent-purple); border-color: rgba(168, 85, 247, 0.4);">Official CBSE Prep</span>
               </h2>
               <p style="font-size: 0.88rem; color: var(--text-muted); margin: 0;">
@@ -1132,7 +1156,7 @@ print("Is Balanced:", is_valid)</pre>
           <!-- CARD 1: EXAM PREDICTOR -->
           <div class="examtool-card">
             <div class="examtool-header">
-              <span class="examtool-icon">🎯</span>
+              <span class="examtool-icon"><svg class="ui-icon ui-icon-xl icon-amber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="22" y1="12" x2="18" y2="12"/><line x1="6" y1="12" x2="2" y2="12"/><line x1="12" y1="6" x2="12" y2="2"/><line x1="12" y1="22" x2="12" y2="18"/></svg></span>
               <div>
                 <h3 class="examtool-title">Exam Predictor</h3>
                 <p class="examtool-tagline">See which topics are most likely to appear, based on past papers.</p>
@@ -1150,7 +1174,7 @@ print("Is Balanced:", is_valid)</pre>
             </div>
             <div class="examtool-footer">
               <button id="btn-examtool-launch-predictor" class="btn btn-primary btn-block">
-                🚀 Launch Exam Predictor Quiz
+                <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="M12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6.05 11a22.35 22.35 0 0 1-3.95 2z"/></svg> Launch Exam Predictor Quiz
               </button>
             </div>
           </div>
@@ -1158,7 +1182,7 @@ print("Is Balanced:", is_valid)</pre>
           <!-- CARD 2: CBSE LAB RECORD -->
           <div class="examtool-card">
             <div class="examtool-header">
-              <span class="examtool-icon">📋</span>
+              <span class="examtool-icon"><svg class="ui-icon ui-icon-xl icon-blue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg></span>
               <div>
                 <h3 class="examtool-title">CBSE Lab Record</h3>
                 <p class="examtool-tagline">Turn your traced programs into practical-file pages.</p>
@@ -1176,7 +1200,7 @@ print("Is Balanced:", is_valid)</pre>
             </div>
             <div class="examtool-footer">
               <button id="btn-examtool-launch-lab" class="btn btn-primary btn-block">
-                📄 Generate Practical Lab Sheet
+                <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg> Generate Practical Lab Sheet
               </button>
             </div>
           </div>
@@ -1184,7 +1208,7 @@ print("Is Balanced:", is_valid)</pre>
           <!-- CARD 3: CONCEPT BRIDGE -->
           <div class="examtool-card">
             <div class="examtool-header">
-              <span class="examtool-icon">📚</span>
+              <span class="examtool-icon"><svg class="ui-icon ui-icon-xl icon-purple" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></span>
               <div>
                 <h3 class="examtool-title">Concept Bridge</h3>
                 <p class="examtool-tagline">Connect each program to the syllabus chapter it belongs to.</p>
@@ -1202,7 +1226,7 @@ print("Is Balanced:", is_valid)</pre>
             </div>
             <div class="examtool-footer">
               <button id="btn-examtool-launch-concepts" class="btn btn-primary btn-block">
-                📖 Open Concept Bridge &amp; Glossary
+                <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg> Open Concept Bridge &amp; Glossary
               </button>
             </div>
           </div>
@@ -1220,28 +1244,28 @@ print("Is Balanced:", is_valid)</pre>
   <section class="trace-card" id="trace-card-section" aria-label="CBSE Trace Table">
     <div class="section-header trace-card-header">
       <div class="section-title">
-        <span>📊 CBSE Blackboard Trace Table</span>
+        <span><svg class="ui-icon icon-blue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg> CBSE Blackboard Trace Table</span>
         <span class="term-badge">Standard Exam Format</span>
         <span id="trace-active-step-badge" class="step-pill" style="font-size: 0.72rem; display: none;">Step 1 of 1</span>
       </div>
       <div class="trace-header-actions">
         <!-- In Full View Stepping Toolbar -->
         <div class="trace-playback-group" id="trace-playback-controls" style="display: none; align-items: center; gap: 4px;">
-          <button id="btn-trace-prev" class="player-btn" title="Step Back (←)" aria-label="Step Back">◀</button>
-          <button id="btn-trace-play" class="player-btn play-btn" title="Play / Pause (Space)" aria-label="Play or Pause">▶</button>
-          <button id="btn-trace-next" class="player-btn" title="Step Forward (→)" aria-label="Step Forward">▶</button>
+          <button id="btn-trace-prev" class="player-btn" title="Step Back (←)" aria-label="Step Back"><svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg></button>
+          <button id="btn-trace-play" class="player-btn play-btn" title="Play / Pause (Space)" aria-label="Play or Pause"><svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 4 19 12 6 20 6 4" fill="currentColor"/></svg></button>
+          <button id="btn-trace-next" class="player-btn" title="Step Forward (→)" aria-label="Step Forward"><svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg></button>
         </div>
         <button id="btn-jump-active-trace" class="btn btn-sm btn-ghost" title="Scroll to active step in trace table" style="display: none;">
-          🎯 Active Step
+          <svg class="ui-icon icon-amber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="22" y1="12" x2="18" y2="12"/><line x1="6" y1="12" x2="2" y2="12"/><line x1="12" y1="6" x2="12" y2="2"/><line x1="12" y1="22" x2="12" y2="18"/></svg> Active Step
         </button>
         <span class="trace-hint-text" style="font-size: 0.78rem; color: var(--text-muted);">
           Click any row to jump directly to that step
         </span>
         <button id="btn-trace-expand-height" class="btn btn-sm btn-trace-size" title="Toggle Table Height: Compact (5-6 rows) / Expanded (15+ rows)" aria-label="Toggle trace table height" aria-expanded="false">
-          <span class="trace-size-icon">↕</span> <span id="trace-size-text" class="trace-size-text">Expand Height</span>
+          <span class="trace-size-icon"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="8 3 12 1 16 3"/><line x1="12" y1="1" x2="12" y2="23"/><polyline points="8 21 12 23 16 21"/></svg></span> <span id="trace-size-text" class="trace-size-text">Expand Height</span>
         </button>
         <button id="btn-expand-trace" class="btn btn-sm btn-expand-trace" title="Toggle Full Screen View (Esc to exit)" aria-pressed="false">
-          <span class="expand-icon">⛶</span> <span class="expand-text">Full Screen View</span>
+          <span class="expand-icon"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg></span> <span class="expand-text">Full Screen View</span>
         </button>
       </div>
     </div>
@@ -1284,7 +1308,7 @@ print("Is Balanced:", is_valid)</pre>
     <div class="modal-card">
       <button class="modal-close" id="btn-close-challenge" aria-label="Close Quiz">&times;</button>
       <div style="display: flex; align-items: center; gap: 10px;">
-        <span style="font-size: 1.6rem;">🎯</span>
+        <span style="display: inline-flex;"><svg class="ui-icon ui-icon-xl icon-amber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="22" y1="12" x2="18" y2="12"/><line x1="6" y1="12" x2="2" y2="12"/><line x1="12" y1="6" x2="12" y2="2"/><line x1="12" y1="22" x2="12" y2="18"/></svg></span>
         <div>
           <h2 id="challenge-title" style="font-size: 1.2rem;">CBSE Board Exam Question Generator</h2>
           <div style="font-size: 0.78rem; color: var(--text-muted);">Predict-the-Output / Trace Challenge for Class 11 &amp; 12 CS/IP</div>
@@ -1300,7 +1324,7 @@ print("Is Balanced:", is_valid)</pre>
       <div id="challenge-feedback" style="display: none; padding: 12px; border-radius: var(--radius-md); font-size: 0.88rem;"></div>
 
       <div style="display: flex; justify-content: flex-end; gap: 8px;">
-        <button id="btn-challenge-next" class="btn btn-primary" style="display: none;">Continue Stepping ➔</button>
+        <button id="btn-challenge-next" class="btn btn-primary" style="display: none;">Continue Stepping <svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></button>
       </div>
     </div>
   </div>
@@ -1310,8 +1334,8 @@ print("Is Balanced:", is_valid)</pre>
     <div class="modal-card" style="max-width: 800px;">
       <button class="modal-close" id="btn-close-labsheet" aria-label="Close Lab Sheet">&times;</button>
       <div style="display: flex; justify-content: space-between; align-items: center;">
-        <h2 id="labsheet-title" style="font-size: 1.25rem;">📋 CBSE Practical Record &amp; Viva Sheet</h2>
-        <button id="btn-print-labsheet" class="btn btn-primary">🖨️ Print / Save PDF</button>
+        <h2 id="labsheet-title" style="font-size: 1.25rem;"><svg class="ui-icon icon-blue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg> CBSE Practical Record &amp; Viva Sheet</h2>
+        <button id="btn-print-labsheet" class="btn btn-primary"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg> Print / Save PDF</button>
       </div>
 
       <div id="labsheet-print-area" style="background: var(--bg-surface); color: var(--text-main); padding: 16px; border: 1px solid var(--border-color); border-radius: var(--radius-md); font-family: var(--font-sans); font-size: 0.88rem; line-height: 1.6;"></div>
@@ -1322,10 +1346,10 @@ print("Is Balanced:", is_valid)</pre>
   <div class="modal-backdrop" id="modal-help" role="dialog" aria-modal="true" aria-labelledby="help-title">
     <div class="modal-card">
       <button class="modal-close" id="btn-close-help" aria-label="Close Help">&times;</button>
-      <h2 id="help-title" style="font-size: 1.25rem;">Python Dry-Run Guide &amp; Specifications</h2>
+      <h2 id="help-title" style="font-size: 1.25rem;"><svg class="ui-icon icon-amber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> Python Dry-Run Guide &amp; Specifications</h2>
       <div style="font-size: 0.88rem; color: var(--text-muted); display: flex; flex-direction: column; gap: 12px; line-height: 1.6;">
-        <p><strong>🎯 Target Audience:</strong> CBSE Class 11 &amp; 12 Computer Science (Code 083) and Informatics Practices (Code 065).</p>
-        <p><strong>✅ Supported Python Features:</strong></p>
+        <p><strong>Target Audience:</strong> CBSE Class 11 &amp; 12 Computer Science (Code 083) and Informatics Practices (Code 065).</p>
+        <p><strong>Supported Python Features:</strong></p>
         <ul style="padding-left: 20px;">
           <li>Data Types: <code>int</code>, <code>float</code>, <code>str</code> (standard &amp; f-strings <code>f"{var}"</code>), <code>bool</code>, <code>None</code>, <code>list</code>, <code>dict</code></li>
           <li>Operators: <code>+</code>, <code>-</code>, <code>*</code>, <code>/</code>, <code>//</code>, <code>%</code>, <code>**</code>, <code>==</code>, <code>!=</code>, <code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code>, <code>&gt;=</code>, <code>and</code>, <code>or</code>, <code>not</code>, <code>in</code>, <code>not in</code></li>
@@ -1336,7 +1360,7 @@ print("Is Balanced:", is_valid)</pre>
           <li>Lists &amp; Dictionaries: Indexing <code>a[0]</code>, <code>d['key']</code>, Slicing <code>a[1:3]</code>, <code>.append()</code>, <code>.pop()</code>, <code>.pop(0)</code></li>
           <li>Data Structures Visualizer: Linear Search, Binary Search, Bubble Sort, Stack (LIFO), Queue (FIFO), Graph (BFS)</li>
         </ul>
-        <p><strong>🛡️ Safety Thresholds:</strong> Max 2,000 steps, max 200 output lines, max call stack depth 50 to prevent infinite loops.</p>
+        <p><strong>Safety Thresholds:</strong> Max 2,000 steps, max 200 output lines, max call stack depth 50 to prevent infinite loops.</p>
       </div>
     </div>
   </div>
@@ -1347,20 +1371,20 @@ print("Is Balanced:", is_valid)</pre>
       <button class="modal-close" id="btn-close-concepts" aria-label="Close Concepts">&times;</button>
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 10px;">
         <div>
-          <h2 id="concepts-title" style="font-size: 1.25rem;">🎓 CBSE Class 11 &amp; 12 Concept Reference Dictionary</h2>
+          <h2 id="concepts-title" style="font-size: 1.25rem;"><svg class="ui-icon icon-purple" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg> CBSE Class 11 &amp; 12 Concept Reference Dictionary</h2>
           <div style="font-size: 0.78rem; color: var(--text-muted);">Examiner Marking Criteria &amp; Quick Lookups</div>
         </div>
         <div class="concept-search-wrap">
-          <input type="text" id="concept-search-input" placeholder="🔍 Search CBSE topics..." class="concept-search-input" aria-label="Search CBSE topics">
+          <input type="text" id="concept-search-input" placeholder="Search CBSE topics..." class="concept-search-input" aria-label="Search CBSE topics">
         </div>
       </div>
       <div class="concept-filter-bar" style="margin-bottom: 12px;">
         <button class="concept-filter-btn active" data-cat="all">All Topics (16)</button>
-        <button class="concept-filter-btn" data-cat="core">🐍 Python Core</button>
-        <button class="concept-filter-btn" data-cat="ds">🥞 Stacks &amp; Queues</button>
-        <button class="concept-filter-btn" data-cat="algo">📊 Search &amp; Sort</button>
-        <button class="concept-filter-btn" data-cat="system">⚙️ PVM</button>
-        <button class="concept-filter-btn" data-cat="method">🗺️ Flowcharts</button>
+        <button class="concept-filter-btn" data-cat="core"><svg class="ui-icon icon-emerald" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg> Python Core</button>
+        <button class="concept-filter-btn" data-cat="ds"><svg class="ui-icon icon-purple" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 12 12 17 22 12"/><polyline points="2 17 12 22 22 17"/></svg> Stacks &amp; Queues</button>
+        <button class="concept-filter-btn" data-cat="algo"><svg class="ui-icon icon-blue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg> Search &amp; Sort</button>
+        <button class="concept-filter-btn" data-cat="system"><svg class="ui-icon icon-sky" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/></svg> PVM</button>
+        <button class="concept-filter-btn" data-cat="method"><svg class="ui-icon icon-amber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><circle cx="18" cy="6" r="3"/><path d="M18 9v1a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V9"/><path d="M12 12v3"/></svg> Flowcharts</button>
       </div>
       <div class="glossary-grid" id="glossary-container"></div>
     </div>
@@ -1374,7 +1398,27 @@ print("Is Balanced:", is_valid)</pre>
 
 
   <!-- MODULAR JAVASCRIPT ARCHITECTURE -->
+  <script src="js/icons.js?v=2.4"></script>
   <script src="js/utils.js?v=2.4"></script>
+  <script src="js/terminology.js?v=2.4"></script>
+  <script src="js/lexer.js?v=2.4"></script>
+  <script src="js/parser.js?v=2.4"></script>
+  <script src="js/interpreter.js?v=2.4"></script>
+  <script src="js/presets.js?v=2.4"></script>
+  <script src="js/flowchart.js?v=2.4"></script>
+  <script src="js/visualizer.js?v=2.4"></script>
+  <script src="js/animations.js?v=2.4"></script>
+  <script src="js/engine-real-python.js?v=2.4"></script>
+  <script src="js/ui.js?v=2.4"></script>
+  <script src="js/challenge.js?v=2.4"></script>
+  <script src="js/lab-record.js?v=2.4"></script>
+  <script src="js/pyq-data.js?v=2.4"></script>
+  <script src="js/interview-data.js?v=2.4"></script>
+  <script src="js/case-data.js?v=2.4"></script>
+  <script src="js/tests.js?v=2.4"></script>
+  <script src="js/app.js?v=2.4"></script>
+</body>
+</html>
   <script src="js/terminology.js?v=2.4"></script>
   <script src="js/lexer.js?v=2.4"></script>
   <script src="js/parser.js?v=2.4"></script>

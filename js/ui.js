@@ -109,11 +109,11 @@
         if (snap.event === 'error') {
           storyEventType.textContent = 'RUNTIME ERROR';
           storyEventType.style.color = 'var(--accent-red)';
-          storyStepInfo.innerHTML = `Line ${snap.line} • Step ${snap.step} <span class="badge-error" style="display: inline-block; background: var(--accent-red, #ef4444); color: #fff; font-weight: 700; padding: 2px 6px; border-radius: 4px; font-size: 0.72rem; margin-left: 6px;">💥 Error</span>`;
+          storyStepInfo.innerHTML = `Line ${snap.line} • Step ${snap.step} <span class="badge-error" style="display: inline-flex; align-items: center; gap: 4px; background: var(--accent-red, #ef4444); color: #fff; font-weight: 700; padding: 2px 6px; border-radius: 4px; font-size: 0.72rem; margin-left: 6px;">${typeof Icons !== 'undefined' ? Icons.get('alertCircle', 'ui-icon-xs') : ''} Error</span>`;
         } else if (snap.incomplete) {
           storyEventType.textContent = snap.event.toUpperCase();
           storyEventType.style.color = '';
-          storyStepInfo.innerHTML = `Line ${snap.line} • Step ${snap.step} <span class="badge-incomplete" style="display: inline-block; background: #f59e0b; color: #111827; font-weight: 700; padding: 2px 6px; border-radius: 4px; font-size: 0.72rem; margin-left: 6px;">⏱️ Interrupted</span>`;
+          storyStepInfo.innerHTML = `Line ${snap.line} • Step ${snap.step} <span class="badge-incomplete" style="display: inline-flex; align-items: center; gap: 4px; background: #f59e0b; color: #111827; font-weight: 700; padding: 2px 6px; border-radius: 4px; font-size: 0.72rem; margin-left: 6px;">${typeof Icons !== 'undefined' ? Icons.get('alertTriangle', 'ui-icon-xs') : ''} Interrupted</span>`;
         } else {
           storyEventType.textContent = snap.event.toUpperCase();
           storyEventType.style.color = '';
@@ -191,11 +191,11 @@
               <div class="var-box var-box-dataframe ${isChanged ? 'just-changed' : ''}">
                 <div class="changed-cue">Updated</div>
                 <div class="var-header">
-                  <span class="var-name">📊 ${escapeHtml(name)}</span>
+                  <span class="var-name" style="display: inline-flex; align-items: center; gap: 4px;">${typeof Icons !== 'undefined' ? Icons.get('table', 'ui-icon-xs icon-blue') : ''} ${escapeHtml(name)}</span>
                   <span class="var-type df-badge">DATAFRAME (${rows}×${cols})</span>
                 </div>
                 <div class="df-card-content">
-                  <div class="df-card-shape">⚡ ${rows} rows × ${cols} columns</div>
+                  <div class="df-card-shape" style="display: inline-flex; align-items: center; gap: 4px;">${typeof Icons !== 'undefined' ? Icons.get('zap', 'ui-icon-xs icon-amber') : ''} ${rows} rows × ${cols} columns</div>
                   ${colList ? `<div class="df-cols-row"><span class="df-cols-label">Cols:</span> ${colList}</div>` : ''}
                 </div>
               </div>`;
@@ -206,7 +206,7 @@
             <div class="var-box ${isComplex ? 'var-box-complex' : ''} ${isChanged ? 'just-changed' : ''}">
               <div class="changed-cue">Updated</div>
               <div class="var-header">
-                <span class="var-name">${isDict ? '📖' : '🏷️'} ${escapeHtml(name)}</span>
+                <span class="var-name" style="display: inline-flex; align-items: center; gap: 4px;">${typeof Icons !== 'undefined' ? Icons.get(isDict ? 'bookOpen' : 'tag', 'ui-icon-xs ' + (isDict ? 'icon-purple' : 'icon-blue')) : ''} ${escapeHtml(name)}</span>
                 <span class="var-type">${escapeHtml(val.type)}</span>
               </div>
               <div class="var-value ${isComplex ? 'var-value-complex' : ''}">${escapeHtml(val.display)}</div>
@@ -220,11 +220,11 @@
           html += `
             <div class="list-box-container ${isChanged ? 'just-changed' : ''}">
               <div class="list-alias-header">
-                <span>📦 Heap Object #${id}:</span>
+                <span style="display: inline-flex; align-items: center; gap: 4px;">${typeof Icons !== 'undefined' ? Icons.get('box', 'ui-icon-xs icon-purple') : ''} Heap Object #${id}:</span>
                 <div class="alias-labels">
-                  ${group.names.map(n => `<span class="alias-tag">🏷️ ${escapeHtml(n)}</span>`).join('')}
+                  ${group.names.map(n => `<span class="alias-tag" style="display: inline-flex; align-items: center; gap: 4px;">${typeof Icons !== 'undefined' ? Icons.get('tag', 'ui-icon-xs icon-blue') : ''} ${escapeHtml(n)}</span>`).join('')}
                 </div>
-                ${group.names.length > 1 ? '<span style="color: var(--accent-amber); font-size: 0.74rem;">(⚡ Both labels point to 1 object in memory!)</span>' : ''}
+                ${group.names.length > 1 ? `<span style="color: var(--accent-amber); font-size: 0.74rem; display: inline-flex; align-items: center; gap: 4px;">(${typeof Icons !== 'undefined' ? Icons.get('zap', 'ui-icon-xs icon-amber') : ''} Both labels point to 1 object in memory!)</span>` : ''}
               </div>
               <div class="list-cells-row">
                 ${listItems.length === 0 ? '<div style="color: var(--text-muted); font-size: 0.8rem; padding: 4px;">[ Empty List ]</div>' : ''}
@@ -426,11 +426,11 @@
             return `
               <div class="tray-card ${isTop ? 'top-tray' : ''}">
                 <div style="display: flex; align-items: center; gap: 8px;">
-                  <span>🥞</span>
+                  <span>${typeof Icons !== 'undefined' ? Icons.get('stack', 'ui-icon-sm icon-amber') : ''}</span>
                   <span>${escapeHtml(String(item))}</span>
                 </div>
                 <span style="font-size: 0.7rem; color: var(--text-muted); font-weight: normal;">
-                  ${isTop ? '★ TOS (Top of Stack)' : `Slot #${idx + 1}`}
+                  ${isTop ? 'TOS (Top of Stack)' : `Slot #${idx + 1}`}
                 </span>
               </div>
             `;
@@ -466,7 +466,7 @@
           currentIndex = 0;
         }
         isPlaying = true;
-        btnPlay.textContent = '⏸';
+        btnPlay.innerHTML = typeof Icons !== 'undefined' ? Icons.get('pause', 'ui-icon-sm') : '⏸';
         btnPlay.setAttribute('title', 'Pause Execution (Space)');
 
         const interval = parseInt(speedSelect.value, 10) || 800;
@@ -483,7 +483,7 @@
         isPlaying = false;
         clearInterval(playTimer);
         playTimer = null;
-        btnPlay.textContent = '▶';
+        btnPlay.innerHTML = typeof Icons !== 'undefined' ? Icons.get('play', 'ui-icon-sm') : '';
         btnPlay.setAttribute('title', 'Play Execution (Space)');
       }
 
@@ -602,12 +602,12 @@
         if (currentEngine === 'real') {
           if (isFileProtocol) {
             statusIndicator.className = 'status-msg error';
-            statusIndicator.innerHTML = `<span>🔒 Real Python requires an HTTP origin. Run <code>python3 serve.py</code></span>`;
+            statusIndicator.innerHTML = `<span style="display: inline-flex; align-items: center; gap: 5px;">${typeof Icons !== 'undefined' ? Icons.get('lock', 'ui-icon-xs icon-amber') : ''} Real Python requires an HTTP origin. Run <code>python3 serve.py</code></span>`;
             return;
           }
 
           statusIndicator.className = 'status-msg';
-          statusIndicator.innerHTML = '<span>● Executing in CPython 3.14...</span>';
+          statusIndicator.innerHTML = `<span style="display: inline-flex; align-items: center; gap: 5px;">${typeof Icons !== 'undefined' ? Icons.get('refresh', 'ui-icon-xs spin') : '●'} Executing in CPython 3.14...</span>`;
           memoryContainer.innerHTML = '<div style="color: var(--text-muted); font-size: 0.82rem; font-style: italic; grid-column: 1/-1;">Executing in CPython 3.14...</div>';
           varCountLabel.textContent = '0 variables in memory';
           storyEventType.textContent = 'EXECUTING (CPYTHON)';
@@ -617,7 +617,7 @@
 
           if (typeof RealPythonEngine === 'undefined') {
             statusIndicator.className = 'status-msg error';
-            statusIndicator.innerHTML = '<span>⚠️ Real Python Engine module not loaded.</span>';
+            statusIndicator.innerHTML = `<span style="display: inline-flex; align-items: center; gap: 5px;">${typeof Icons !== 'undefined' ? Icons.get('alertTriangle', 'ui-icon-xs icon-amber') : ''} Real Python Engine module not loaded.</span>`;
             return;
           }
 
@@ -672,7 +672,7 @@
               window.snapshots = snapshots;
               scrubber.max = snapshots.length;
               statusIndicator.className = 'status-msg success';
-              statusIndicator.innerHTML = `<span>✓ CPython 3.14 (${snapshots.length} steps)</span>`;
+              statusIndicator.innerHTML = `<span style="display: inline-flex; align-items: center; gap: 5px;">${typeof Icons !== 'undefined' ? Icons.get('check', 'ui-icon-xs icon-emerald') : ''} CPython 3.14 (${snapshots.length} steps)</span>`;
               renderSnapshot(0);
               if (result && result.plots && result.plots.length > 0) {
                 handlePlotOutput(result.plots[result.plots.length - 1]);
@@ -683,7 +683,7 @@
               window.snapshots = snapshots;
               scrubber.max = snapshots.length;
               statusIndicator.className = 'status-msg error';
-              statusIndicator.innerHTML = `<span>⚠️ ${escapeHtml(result.message)}</span>`;
+              statusIndicator.innerHTML = `<span style="display: inline-flex; align-items: center; gap: 5px;">${typeof Icons !== 'undefined' ? Icons.get('alertTriangle', 'ui-icon-xs icon-rose') : ''} ${escapeHtml(result.message)}</span>`;
               storyEventType.textContent = 'EXECUTION TIMEOUT';
               storyBody.innerHTML = `
                 <div style="font-weight: 700; color: var(--accent-red); margin-bottom: 6px;">Watchdog Interruption (3.0s limit)</div>
@@ -697,13 +697,13 @@
             },
             onError: (err) => {
               statusIndicator.className = 'status-msg error';
-              statusIndicator.innerHTML = `<span>⚠️ ${escapeHtml(err.message)}</span>`;
+              statusIndicator.innerHTML = `<span style="display: inline-flex; align-items: center; gap: 5px;">${typeof Icons !== 'undefined' ? Icons.get('alertCircle', 'ui-icon-xs icon-rose') : ''} ${escapeHtml(err.message)}</span>`;
               storyEventType.textContent = 'PYTHON ERROR';
               storyBody.textContent = err.message;
             }
           }).catch(err => {
             statusIndicator.className = 'status-msg error';
-            statusIndicator.innerHTML = `<span>⚠️ ${escapeHtml(err.message)}</span>`;
+            statusIndicator.innerHTML = `<span style="display: inline-flex; align-items: center; gap: 5px;">${typeof Icons !== 'undefined' ? Icons.get('alertCircle', 'ui-icon-xs icon-rose') : ''} ${escapeHtml(err.message)}</span>`;
           });
           return;
         }
@@ -719,18 +719,18 @@
 
           scrubber.max = snapshots.length;
           statusIndicator.className = 'status-msg success';
-          statusIndicator.innerHTML = `<span>✓ Compiled (${snapshots.length} steps)</span>`;
+          statusIndicator.innerHTML = `<span style="display: inline-flex; align-items: center; gap: 5px;">${typeof Icons !== 'undefined' ? Icons.get('check', 'ui-icon-xs icon-emerald') : ''} Compiled (${snapshots.length} steps)</span>`;
 
           renderSnapshot(0);
         } catch (err) {
           if (err.isEngineLimitation) {
             statusIndicator.className = 'status-msg warning';
-            statusIndicator.innerHTML = `<span>💡 Unsupported Instant Engine feature: ${escapeHtml(err.feature || 'syntax')}. Run with Real Python?</span>`;
+            statusIndicator.innerHTML = `<span style="display: inline-flex; align-items: center; gap: 5px;">${typeof Icons !== 'undefined' ? Icons.get('lightbulb', 'ui-icon-xs icon-amber') : ''} Unsupported Instant Engine feature: ${escapeHtml(err.feature || 'syntax')}. Run with Real Python?</span>`;
             storyEventType.textContent = 'ENGINE LIMITATION';
             storyBody.innerHTML = `
               <div style="font-weight: 700; color: #38bdf8; margin-bottom: 6px;">Unsupported Instant Engine Feature: ${escapeHtml(err.feature || '')}</div>
               <div style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.5;">${escapeHtml(err.message)}</div>
-              ${!isFileProtocol ? `<button id="btn-fallback-story" class="btn btn-primary" style="margin-top: 10px; font-weight: 700; font-size: 0.82rem; padding: 6px 12px; cursor: pointer;">🐍 Run with Real Python</button>` : `<div style="margin-top: 8px; color: #f59e0b; font-size: 0.8rem;">🔒 Real Python requires an HTTP origin. Run <code>python3 serve.py</code></div>`}
+              ${!isFileProtocol ? `<button id="btn-fallback-story" class="btn btn-primary" style="margin-top: 10px; font-weight: 700; font-size: 0.82rem; padding: 6px 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">${typeof Icons !== 'undefined' ? Icons.get('terminal', 'ui-icon-sm') : ''} Run with Real Python</button>` : `<div style="margin-top: 8px; color: #f59e0b; font-size: 0.8rem; display: inline-flex; align-items: center; gap: 5px;">${typeof Icons !== 'undefined' ? Icons.get('lock', 'ui-icon-xs icon-amber') : ''} Real Python requires an HTTP origin. Run <code>python3 serve.py</code></div>`}
             `;
             if (fallbackBanner) {
               fallbackBanner.style.display = 'flex';
@@ -758,10 +758,10 @@
 
           let fixBtnHtml = '';
           if (isIndentErr) {
-            fixBtnHtml = `<button id="btn-fix-indent" class="btn" style="margin-left: 8px; padding: 2px 8px; font-size: 0.72rem; background: #f59e0b; color: #000; font-weight: 700; border-radius: 4px; cursor: pointer;">🪄 Auto-Fix Indentation</button>`;
+            fixBtnHtml = `<button id="btn-fix-indent" class="btn" style="margin-left: 8px; padding: 2px 8px; font-size: 0.72rem; background: #f59e0b; color: #000; font-weight: 700; border-radius: 4px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;">${typeof Icons !== 'undefined' ? Icons.get('sparkles', 'ui-icon-xs') : ''} Auto-Fix Indentation</button>`;
           }
 
-          statusIndicator.innerHTML = `<span>⚠️ ${escapeHtml(err.message)}</span>${fixBtnHtml}`;
+          statusIndicator.innerHTML = `<span style="display: inline-flex; align-items: center; gap: 5px;">${typeof Icons !== 'undefined' ? Icons.get('alertTriangle', 'ui-icon-xs icon-rose') : ''} ${escapeHtml(err.message)}</span>${fixBtnHtml}`;
           storyEventType.textContent = isIndentErr ? 'INDENTATION ERROR' : 'SYNTAX ERROR';
 
           if (isIndentErr) {
@@ -770,8 +770,8 @@
               <div style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.5;">
                 In Python, statements at the outer level must start at the very left edge (no leading spaces). Indentation is only allowed inside a block (after a line ending with <code>:</code>).
               </div>
-              <button id="btn-fix-indent-story" class="btn" style="margin-top: 10px; background: #f59e0b; color: #000; font-weight: 700; font-size: 0.82rem; padding: 6px 12px; cursor: pointer;">
-                🪄 Click to Auto-Fix Indentation &amp; Run
+              <button id="btn-fix-indent-story" class="btn" style="margin-top: 10px; background: #f59e0b; color: #000; font-weight: 700; font-size: 0.82rem; padding: 6px 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
+                ${typeof Icons !== 'undefined' ? Icons.get('sparkles', 'ui-icon-sm') : ''} Click to Auto-Fix Indentation &amp; Run
               </button>
             `;
             setTimeout(() => {
@@ -885,12 +885,12 @@ print("Total:", total)
           const hintEl = emptyState.querySelector('.plot-empty-hint');
 
           if (isLoading) {
-            if (iconEl) iconEl.textContent = '⏳';
+            if (iconEl) iconEl.innerHTML = typeof Icons !== 'undefined' ? Icons.get('refresh', 'ui-icon-xl icon-amber spin') : '⏳';
             if (titleEl) titleEl.textContent = title;
             if (subtitleEl) subtitleEl.textContent = subtitle;
             if (hintEl) hintEl.style.display = 'none';
           } else {
-            if (iconEl) iconEl.textContent = '📊';
+            if (iconEl) iconEl.innerHTML = typeof Icons !== 'undefined' ? Icons.get('barChart', 'ui-icon-xl icon-dim') : '';
             if (titleEl) titleEl.textContent = 'No Matplotlib Chart Rendered Yet';
             if (subtitleEl) subtitleEl.innerHTML = 'Select an IP preset like <strong>Comparative Bar Chart</strong> or run Python code containing <code>plt.show()</code> using Real Python Engine.';
             if (hintEl) hintEl.style.display = '';
@@ -1201,34 +1201,34 @@ print("Total:", total)
                 engineStatusBadge.style.display = 'inline-flex';
                 const pct = (meta && meta.percent !== undefined) ? `${meta.percent}%` : '';
                 const loadedMb = (meta && meta.loadedBytes) ? ` (${(meta.loadedBytes / 1048576).toFixed(1)} MB)` : '';
-                engineStatusBadge.textContent = `⏳ Loading ${pct}${loadedMb}`;
+                engineStatusBadge.innerHTML = `${typeof Icons !== 'undefined' ? Icons.get('refresh', 'ui-icon-xs spin') : ''} Loading ${pct}${loadedMb}`;
                 if (statusIndicator && currentEngine === 'real' && !statusIndicator.textContent.includes('time limit exceeded')) {
                   statusIndicator.className = 'status-msg';
-                  statusIndicator.innerHTML = `<span>🔄 Downloading CPython 3.14 ${pct}${loadedMb}...</span>`;
+                  statusIndicator.innerHTML = `<span style="display: inline-flex; align-items: center; gap: 5px;">${typeof Icons !== 'undefined' ? Icons.get('refresh', 'ui-icon-xs spin') : ''} Downloading CPython 3.14 ${pct}${loadedMb}...</span>`;
                 }
               } else if (st === 'ready') {
                 engineStatusBadge.style.display = (currentEngine === 'real' || checkEnginePreviewFlag()) ? 'inline-flex' : 'none';
-                engineStatusBadge.textContent = '✓ Ready';
+                engineStatusBadge.innerHTML = `${typeof Icons !== 'undefined' ? Icons.get('check', 'ui-icon-xs icon-emerald') : ''} Ready`;
                 if (statusIndicator && currentEngine === 'real' && statusIndicator.textContent.includes('Downloading')) {
                   statusIndicator.className = 'status-msg success';
-                  statusIndicator.innerHTML = `<span>● CPython 3.14 Ready</span>`;
+                  statusIndicator.innerHTML = `<span style="display: inline-flex; align-items: center; gap: 5px;">${typeof Icons !== 'undefined' ? Icons.get('check', 'ui-icon-xs icon-emerald') : ''} CPython 3.14 Ready</span>`;
                 }
               } else if (st === 'executing') {
                 engineStatusBadge.style.display = 'inline-flex';
-                engineStatusBadge.textContent = '⚡ Running...';
+                engineStatusBadge.innerHTML = `${typeof Icons !== 'undefined' ? Icons.get('zap', 'ui-icon-xs icon-amber') : ''} Running...`;
                 if (statusIndicator) {
                   statusIndicator.className = 'status-msg';
-                  statusIndicator.innerHTML = `<span>● Running in CPython 3.14...</span>`;
+                  statusIndicator.innerHTML = `<span style="display: inline-flex; align-items: center; gap: 5px;">${typeof Icons !== 'undefined' ? Icons.get('zap', 'ui-icon-xs icon-amber') : ''} Running in CPython 3.14...</span>`;
                 }
               } else if (st === 'interrupted') {
                 engineStatusBadge.style.display = 'inline-flex';
-                engineStatusBadge.textContent = '⚠️ Timed Out';
+                engineStatusBadge.innerHTML = `${typeof Icons !== 'undefined' ? Icons.get('alertTriangle', 'ui-icon-xs icon-amber') : ''} Timed Out`;
               } else if (st === 'error') {
                 engineStatusBadge.style.display = 'inline-flex';
-                engineStatusBadge.textContent = '⚠️ Error';
+                engineStatusBadge.innerHTML = `${typeof Icons !== 'undefined' ? Icons.get('alertCircle', 'ui-icon-xs icon-rose') : ''} Error`;
               } else if (st === 'unavailable') {
                 engineStatusBadge.style.display = 'inline-flex';
-                engineStatusBadge.textContent = '🔒 file:// mode';
+                engineStatusBadge.innerHTML = `${typeof Icons !== 'undefined' ? Icons.get('lock', 'ui-icon-xs icon-dim') : ''} file:// mode`;
               }
             });
           }
@@ -1449,9 +1449,9 @@ print("Total:", total)
             nge: {
               maxLayers: 4,
               btnNextLabels: [
-                '🔓 Reveal Layer 2: Intuition & Stack Strategy ▾',
-                '🔓 Reveal Layer 3: Algorithm Step-by-Step ▾',
-                '🔓 Reveal Layer 4: Verified Python Code & Live Trace ▾'
+                `${typeof Icons !== 'undefined' ? Icons.get('unlock', 'ui-icon-xs') : ''} Reveal Layer 2: Intuition & Stack Strategy ▾`,
+                `${typeof Icons !== 'undefined' ? Icons.get('unlock', 'ui-icon-xs') : ''} Reveal Layer 3: Algorithm Step-by-Step ▾`,
+                `${typeof Icons !== 'undefined' ? Icons.get('unlock', 'ui-icon-xs') : ''} Reveal Layer 4: Verified Python Code & Live Trace ▾`
               ],
               code: `# Practice: Next Greater Element (Monotonic Stack)
 # Given nums = [2, 1, 2, 4, 3], find first greater element to right
@@ -1472,9 +1472,9 @@ print("Next Greater:", res)`
             parens: {
               maxLayers: 4,
               btnNextLabels: [
-                '🔓 Reveal Layer 2: LIFO Intuition ▾',
-                '🔓 Reveal Layer 3: Algorithm Steps ▾',
-                '🔓 Reveal Layer 4: Verified Python Code & Live Trace ▾'
+                `${typeof Icons !== 'undefined' ? Icons.get('unlock', 'ui-icon-xs') : ''} Reveal Layer 2: LIFO Intuition ▾`,
+                `${typeof Icons !== 'undefined' ? Icons.get('unlock', 'ui-icon-xs') : ''} Reveal Layer 3: Algorithm Steps ▾`,
+                `${typeof Icons !== 'undefined' ? Icons.get('unlock', 'ui-icon-xs') : ''} Reveal Layer 4: Verified Python Code & Live Trace ▾`
               ],
               code: `# Practice: Balanced Parentheses (Stack Matching)
 chars = ["{", "[", "(", ")", "]", "}"]
@@ -1524,8 +1524,8 @@ print("Is Balanced:", is_valid)`
                 }
                 btnReveal.setAttribute('data-current-layer', String(next));
                 if (pill) {
-                  pill.textContent = next === prob.maxLayers 
-                    ? 'All 4 Layers Unlocked ✓' 
+                  pill.innerHTML = next === prob.maxLayers 
+                    ? `${typeof Icons !== 'undefined' ? Icons.get('check', 'ui-icon-xs icon-emerald') : ''} All 4 Layers Unlocked` 
                     : `Layer ${next} of 4 Unlocked`;
                   if (next === prob.maxLayers) {
                     pill.style.background = 'rgba(16, 185, 129, 0.2)';
@@ -1594,7 +1594,7 @@ print("Is Balanced:", is_valid)`
               if (prob && prob.code) {
                 navigator.clipboard.writeText(prob.code).then(() => {
                   const orig = btn.innerHTML;
-                  btn.innerHTML = '✓ Copied!';
+                  btn.innerHTML = `${typeof Icons !== 'undefined' ? Icons.get('check', 'ui-icon-xs icon-emerald') : ''} Copied!`;
                   setTimeout(() => { btn.innerHTML = orig; }, 1500);
                 });
               }
