@@ -16,12 +16,12 @@
     const Lexer = (function() {
       const KEYWORDS = new Set([
         'and', 'or', 'not', 'if', 'elif', 'else', 'while', 'for', 'in',
-        'def', 'return', 'break', 'continue', 'pass', 'True', 'False', 'None'
+        'def', 'return', 'break', 'continue', 'pass', 'try', 'except', 'finally', 'as', 'True', 'False', 'None'
       ]);
 
       const UNSUPPORTED = new Set([
-        'class', 'import', 'from', 'try', 'except', 'finally', 'raise',
-        'with', 'as', 'lambda', 'yield', 'global', 'nonlocal', 'async',
+        'class', 'import', 'from', 'raise',
+        'with', 'lambda', 'yield', 'global', 'nonlocal', 'async',
         'await', 'assert', 'del'
       ]);
 

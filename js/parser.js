@@ -78,6 +78,42 @@
           const line = p.line;
           const rawText = lines[line - 1] ? lines[line - 1].trim() : '';
 
+          if (match('try')) {
+            const tryLine = line;
+            const tryBlock = parseBlock();
+            const handlers = [];
+            while (match('except')) {
+              const excLine = prev().line;
+              let excType = null;
+              let asName = null;
+              if (check('NAME')) {
+                excType = advance().value;
+                if (match('as')) {
+                  asName = consume('NAME', "expected identifier after 'as'").value;
+                }
+              }
+              const handlerBody = parseBlock();
+              handlers.push({ excType, asName, body: handlerBody, line: excLine });
+            }
+            let elseBody = null;
+            if (match('else')) {
+              elseBody = parseBlock();
+            }
+            let finallyBody = null;
+            if (match('finally')) {
+              finallyBody = parseBlock();
+            }
+            return {
+              type: 'TryStmt',
+              tryBlock,
+              handlers,
+              elseBody,
+              finallyBody,
+              line: tryLine,
+              raw: rawText
+            };
+          }
+
           if (match('if')) {
             const branches = [];
             const ifCond = parseExpression();

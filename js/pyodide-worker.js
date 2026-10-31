@@ -140,12 +140,12 @@ const loadedPackages = new Set();
 
 async function ensureCurriculumPackages(code) {
   if (!code) return;
-  const needsMatplotlib = /import\s+matplotlib|from\s+matplotlib|import\s+pyplot|from\s+pyplot/i.test(code);
+  const needsMatplotlib = /import\s+matplotlib|from\s+matplotlib|import\s+pyplot|from\s+pyplot|\.plot\s*\(/i.test(code);
   const needsNumpy = /import\s+numpy|from\s+numpy/i.test(code);
-  const needsPandas = /import\s+pandas|from\s+pandas/i.test(code);
+  const needsPandas = /import\s+pandas|from\s+pandas|\.plot\s*\(/i.test(code);
 
   const packagesToLoad = [];
-  if ((needsMatplotlib || needsNumpy) && !loadedPackages.has('matplotlib')) {
+  if ((needsMatplotlib || needsNumpy || needsPandas) && !loadedPackages.has('matplotlib')) {
     packagesToLoad.push('matplotlib', 'numpy');
   }
   if (needsPandas && !loadedPackages.has('pandas')) {
