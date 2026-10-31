@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>DevArena Studio — User Guide Handbook</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 16mm 14mm 16mm 14mm;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 9.8pt;
+      line-height: 1.55;
+      color: #1f2937;
+      background: #ffffff;
+      margin: 0;
+      padding: 0;
+    }
+
+    .cover-card {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #ffffff;
+      border-radius: 8px;
+      padding: 24px 28px;
+      margin-bottom: 24px;
+      border: 1px solid #334155;
+      page-break-after: avoid;
+    }
+
+    .cover-badge-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 7.5pt;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 4px;
+    }
+
+    .badge-primary   { background: #3b82f6; color: #ffffff; }
+    .badge-success   { background: #10b981; color: #ffffff; }
+    .badge-amber     { background: #f59e0b; color: #111827; }
+    .badge-purple    { background: #8b5cf6; color: #ffffff; }
+
+    .cover-title {
+      font-size: 21pt;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 0 0 8px 0;
+      color: #f8fafc;
+      line-height: 1.25;
+    }
+
+    .cover-subtitle {
+      font-size: 10.5pt;
+      color: #94a3b8;
+      margin: 0 0 16px 0;
+      line-height: 1.45;
+    }
+
+    .cover-meta {
+      display: flex;
+      gap: 20px;
+      font-size: 8pt;
+      color: #cbd5e1;
+      border-top: 1px solid #334155;
+      padding-top: 12px;
+      flex-wrap: wrap;
+    }
+
+    .cover-meta span strong {
+      color: #38bdf8;
+    }
+
+    .doc-h2 {
+      font-size: 13.5pt;
+      font-weight: 700;
+      color: #0f172a;
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 6px;
+      margin-top: 26px;
+      margin-bottom: 12px;
+      page-break-after: avoid;
+      page-break-inside: avoid;
+    }
+
+    .doc-h3 {
+      font-size: 11pt;
+      font-weight: 700;
+      color: #1e293b;
+      margin-top: 18px;
+      margin-bottom: 6px;
+      page-break-after: avoid;
+    }
+
+    .doc-p {
+      margin: 0 0 10px 0;
+      text-align: justify;
+    }
+
+    .doc-quote {
+      border-left: 3.5px solid #3b82f6;
+      background: #f8fafc;
+      margin: 12px 0;
+      padding: 8px 14px;
+      font-size: 9.2pt;
+      color: #475569;
+      font-style: italic;
+      border-radius: 0 4px 4px 0;
+    }
+
+    .doc-divider {
+      border: 0;
+      border-top: 1px solid #e2e8f0;
+      margin: 20px 0;
+    }
+
+    .doc-list, .doc-olist {
+      margin: 0 0 12px 0;
+      padding-left: 22px;
+    }
+
+    .doc-list li, .doc-olist li {
+      margin-bottom: 4px;
+      line-height: 1.5;
+    }
+
+    .inline-code {
+      font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+      font-size: 8.5pt;
+      background: #f1f5f9;
+      color: #0369a1;
+      padding: 1.5px 5px;
+      border-radius: 3px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .code-block {
+      background: #1e2227;
+      color: #abb2bf;
+      border-radius: 6px;
+      padding: 12px 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 8.2pt;
+      line-height: 1.45;
+      overflow-x: auto;
+      margin: 12px 0;
+      border: 1px solid #333842;
+      page-break-inside: avoid;
+    }
+
+    .tok-keyword { color: #e06c75; font-weight: 600; }
+    .tok-type    { color: #e5c07b; }
+    .tok-string  { color: #98c379; }
+    .tok-comment { color: #5c6370; font-style: italic; }
+
+    .table-wrap {
+      margin: 14px 0;
+      page-break-inside: avoid;
+    }
+
+    .doc-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 8.5pt;
+      text-align: left;
+    }
+
+    .doc-table th {
+      background: #0f172a;
+      color: #f8fafc;
+      font-weight: 600;
+      padding: 7px 10px;
+      border: 1px solid #334155;
+    }
+
+    .doc-table td {
+      padding: 7px 10px;
+      border: 1px solid #e2e8f0;
+      vertical-align: top;
+      line-height: 1.4;
+    }
+
+    .doc-table tr:nth-child(even) td {
+      background: #f8fafc;
+    }
+  </style>
+</head>
+<body>
+  <div class="cover-card">
+    <div class="cover-badge-row">
+      <span class="badge badge-primary">Official Handbook</span>
+      <span class="badge badge-success">Track A: Educators</span>
+      <span class="badge badge-amber">Track B: Students</span>
+      <span class="badge badge-purple">Track C: Interview Prep</span>
+    </div>
+    <h1 class="cover-title">DevArena Studio: User Guide &amp; Handbook</h1>
+    <div class="cover-subtitle">A Complete Operational Guide Tailored for Teachers, Students &amp; Coding Interview Candidates</div>
+    <div class="cover-meta">
+      <span><strong>Document:</strong> GUIDE-MANUAL-2026</span>
+      <span><strong>Curricula:</strong> CBSE CS (083) &amp; IP (065)</span>
+      <span><strong>DSA Topics:</strong> Arrays, Stacks, Queues, Graphs, Trees</span>
+      <span><strong>Target:</strong> Classroom, Homework &amp; Tech Interviews</span>
+    </div>
+  </div>
+
+  <h1 class="doc-title">DevArena Studio — Universal User Guide & Handbook</h1>
+<blockquote class="doc-quote"><strong>The Definitive Handbook for Educators, Students, and Technical Interview Candidates</strong>  </blockquote>
+<blockquote class="doc-quote"><em>CBSE Class 11 & 12 Computer Science (083) • Informatics Practices (065) • Data Structures & Algorithms</em></blockquote>
+<hr class="doc-divider"/>
+<h2 class="doc-h2" id="table-of-contents"><span class="h2-num"></span>Table of Contents</h2>
+<ol class="doc-olist">
+<li><a href="#1-master-studio-walkthrough" class="doc-link">Master Studio Walkthrough</a></li>
+<li><a href="#2-track-a-the-educator--teachers-classroom-manual" class="doc-link">Track A: The Educator & Teacher's Classroom Manual</a></li>
+<li><a href="#3-track-b-the-students-self-paced-study-companion" class="doc-link">Track B: The Student's Self-Paced Study Companion</a></li>
+<li><a href="#4-track-c-the-technical-interview--dsa-candidate-playbook" class="doc-link">Track C: The Technical Interview & DSA Candidate Playbook</a></li>
+<li><a href="#5-feature-matrix-by-audience" class="doc-link">Feature Matrix by Audience</a></li>
+<li><a href="#6-keyboard-shortcuts--rapid-navigation-reference" class="doc-link">Keyboard Shortcuts & Rapid Navigation Reference</a></li>
+<li><a href="#7-curriculum-presets-library-reference" class="doc-link">Curriculum Presets Library Reference</a></li>
+</ol>
+<hr class="doc-divider"/>
+<h2 class="doc-h2" id="1-master-studio-walkthrough"><span class="h2-num"></span>1. Master Studio Walkthrough</h2>
+<p class="doc-p">DevArena Studio is an interactive, step-by-step visual execution studio designed to eliminate the "black box" of coding.</p>
+<pre class="code-block" data-lang=""><code>┌────────────────────────────────────────────────────────────────────────────────────────────────────┐
+│ TOP NAVIGATION: [DevArena STUDIO]  [Visualize] [Practice] [Exam tools]   [Friendly|Exam] [Present] │
+├────────────────────────────────────────┬───────────────────────────────────────────────────────────┤
+│ LEFT PANE: CODE &amp; PRESETS              │ RIGHT PANE: VISUALIZATION WORKSPACE                       │
+│ • main.py Editor (Line numbering)      │ • Time-Travel Player (⏮  ◀  ▶  ▶  Scrubber  Speed: 1.0x)  │
+│ • Toolbar: [▶ Run &amp; Trace]             │ • Story Card: Plain-English + Code Explanation            │
+│ • [✏️ New / Custom] [▼ Presets Library]│ • Memory Boxes: Local Scope, Heap Objects, DataFrames     │
+│ • Engine Toggle: [⚡ Instant | 🐍 Real] │ • Program Output (STDOUT): Monospace Terminal Output      │
+│ • Editor Gutter &amp; Active Line Glow     │ • CBSE Blackboard Trace Table: Exam Dry-Run Matrix        │
+│                                        │ • Tab Bar: [Story] [DS] [Flowchart] [Plot] [PVM] [PYQs]   │
+└────────────────────────────────────────┴───────────────────────────────────────────────────────────┘</code></pre>
+<h3 class="doc-h3">1.1 Key Workspace Controls</h3>
+<ul class="doc-list">
+<li><strong>Code Editor</strong>: Write or paste Python code. Features auto-indentation, line numbers, and active execution highlights.</li>
+<li><strong>Run & Trace (<code class="inline-code">Ctrl + Enter</code>)</strong>: Compiles and executes code, capturing a complete timeline of variable mutations.</li>
+<li><strong>Time-Travel Scrubber</strong>:</li>
+<li><code class="inline-code">Space</code>: Play or pause smooth animation.</li>
+<li><code class="inline-code">←</code> / <code class="inline-code">→</code>: Step backward or forward one line at a time.</li>
+<li><code class="inline-code">Home</code>: Reset to the very beginning (Step 1).</li>
+<li>Drag Slider: Scrub through hundreds of loop iterations instantly.</li>
+<li><strong>Speed Selector</strong>: Choose between <code class="inline-code">0.5x Slow</code> (classroom demonstration), <code class="inline-code">1.0x Normal</code>, and <code class="inline-code">2.5x Fast</code> (rapid loop skipping).</li>
+<li><strong>Engine Selector</strong>:</li>
+<li><code class="inline-code">⚡ Instant Engine</code>: Compiles and executes standard Python algorithms in under <strong>2 milliseconds</strong>.</li>
+<li><code class="inline-code">🐍 Real Python Engine</code>: Executes full <strong>CPython 3.14</strong> via WebAssembly for data science (<code class="inline-code">pandas</code>, <code class="inline-code">matplotlib</code>, <code class="inline-code">datetime</code>). The studio automatically routes to Real Python when library imports are detected.</li>
+</ul>
+<hr class="doc-divider"/>
+<h2 class="doc-h2" id="2-track-a-the-educator-teacher-s-classroom-manual"><span class="h2-num"></span>2. Track A: The Educator & Teacher's Classroom Manual</h2>
+<p class="doc-p">Designed for teachers conducting lectures in computer science labs, smart classrooms, or over online video streaming.</p>
+<h3 class="doc-h3">2.1 Setting Up for Classroom Lectures</h3>
+<ol class="doc-olist">
+<li><strong>Activate Presentation Mode (<code class="inline-code">Present</code> Button)</strong>:</li>
+<ul class="doc-list">
+<li>Click <strong>Present</strong> in the top header (or press <code class="inline-code">F11</code>).</li>
+<li>The UI maximizes to fill the smartboard or projector screen, boosting font sizes and hiding browser clutter.</li>
+<li><strong>Switch to Board Exam Terminology</strong>:</li>
+<li>In the top header, switch the toggle from <strong>Friendly</strong> to <strong>Exam terms</strong>.</li>
+<li>Story explanations will immediately adopt official CBSE marking scheme phrasing (e.g., <em>"Assignment statement: bound identifier 'total' to integer 15 in symbol table"</em>).</li>
+<li><strong>Control Demonstration Pacing</strong>:</li>
+<li>Set speed to <strong>0.5x Slow</strong> for automated playback during introductory explanations.</li>
+<li>Use the <code class="inline-code">Space</code> key to pause exactly at critical decision points (e.g., inside an <code class="inline-code">if</code> branch or before a recursive call).</li>
+</ul>
+</ol>
+<h3 class="doc-h3">2.2 Teaching Board Exam "Dry Runs" with the Blackboard Trace Table</h3>
+<p class="doc-p">CBSE CS (083) board examinations assign significant marks to <strong>dry-run question analysis</strong> (finding outputs of nested loops, while loops, and conditionals).</p>
+<pre class="code-block" data-lang=""><code>CBSE Blackboard Trace Table (Standard Exam Format)
+┌────────┬──────┬────────────────────────┬───────────┬────────────────────┬───────────┬────────────────┐
+│ STEP # │ LINE │ STATEMENT              │ ITERATION │ VARIABLES MODIFIED │ CONDITION │ PRINTED OUTPUT │
+├────────┼──────┼────────────────────────┼───────────┼────────────────────┼───────────┼────────────────┤
+│ 1      │ 1    │ total = 0              │ —         │ total = 0          │ —         │ —              │
+│ 2      │ 2    │ for i in range(1, 4):  │ Round 1   │ i = 1              │ True      │ —              │
+│ 3      │ 3    │     total += i         │ Round 1   │ total = 1          │ —         │ —              │
+│ 4      │ 2    │ for i in range(1, 4):  │ Round 2   │ i = 2              │ True      │ —              │
+│ 5      │ 3    │     total += i         │ Round 2   │ total = 3          │ —         │ —              │
+└────────┴──────┴────────────────────────┴───────────┴────────────────────┴───────────┴────────────────┘</code></pre>
+<ul class="doc-list">
+<li><strong>Interactive Row Selection</strong>: Click <strong>any row</strong> in the trace table during a lecture to jump the visualizer straight to that exact historical moment in memory!</li>
+<li><strong>Tracing Conditions</strong>: The <strong>Condition</strong> column clearly marks why an <code class="inline-code">if</code> statement executed or why a <code class="inline-code">while</code> loop terminated (<code class="inline-code">False</code>).</li>
+</ul>
+<h3 class="doc-h3">2.3 Generating Practical Lab Records Instantly</h3>
+<p class="doc-p">At the end of a programming lab, teachers often spend hours verifying handwritten practical records:</p>
+<ol class="doc-olist">
+<li>Load any preset or enter student code.</li>
+<li>Click <strong>📋 CBSE Lab Record</strong> in the top navigation.</li>
+<li>The studio automatically formats an official practical lab report containing:</li>
+<ul class="doc-list">
+<li><strong>Experiment Title & Objective (Aim)</strong></li>
+<li><strong>Formal Step-by-Step Algorithm</strong></li>
+<li><strong>Formatted Python Source Code</strong></li>
+<li><strong>Verified Console Output</strong></li>
+<li>Click <strong>Print / Save PDF</strong> to generate ready-to-sign student lab record sheets.</li>
+</ul>
+</ol>
+<h3 class="doc-h3">2.4 Utilizing the 26 Curriculum Presets</h3>
+<p class="doc-p">Click <strong>▼ Presets</strong> in the toolbar to access all 26 verified CBSE programs grouped into 4 syllabus categories:</p>
+<ul class="doc-list">
+<li><strong>Core (8)</strong>: Variables & Math, Star Patterns, Nested Loops, If/Elif/Else, List Aliasing Trap, Functions & Scope, Recursion <code class="inline-code">fact(4)</code>, While Countdown.</li>
+<li><strong>Algorithms (7)</strong>: Linear Search, Binary Search, Bubble Sort, Selection Sort, Insertion Sort, Quick Sort, Merge Sort.</li>
+<li><strong>Data Structures (7)</strong>: Stack LIFO, Queue FIFO, Next Greater Element, Graph BFS (List), Graph DFS (List), Graph BFS (Nodes), Graph DFS (OOP).</li>
+<li><strong>Informatics Practices (4)</strong>: Comparative Bar Chart, Quarterly Line Plot, Score Histogram, Pandas DataFrame Plot.</li>
+</ul>
+<hr class="doc-divider"/>
+<h2 class="doc-h2" id="3-track-b-the-student-s-self-paced-study-companion"><span class="h2-num"></span>3. Track B: The Student's Self-Paced Study Companion</h2>
+<p class="doc-p">Designed for Class 11 & 12 students learning independently, doing homework, or preparing for board practicals.</p>
+<h3 class="doc-h3">3.1 Demystifying Python Memory: Variables & List Aliasing</h3>
+<p class="doc-p">Students often struggle with Python's reference semantics. DevArena makes memory concrete:</p>
+<ul class="doc-list">
+<li><strong>Primitive Variables</strong>: Numbers and strings appear as standalone cards displaying their current values.</li>
+<li><strong>List Aliasing (The Trap)</strong>:</li>
+<p class="doc-p">  ```python</p>
+<p class="doc-p">  a = [10, 20]</p>
+<p class="doc-p">  b = a</p>
+<p class="doc-p">  b.append(30)</p>
+<p class="doc-p">  print(a)  # Why is a also [10, 20, 30]?</p>
+<p class="doc-p">  ```</p>
+<p class="doc-p">  In DevArena's <strong>Memory Boxes</strong>, you will see a single purple dashed box: <strong>Heap Object #101</strong>. Both tags <code class="inline-code">a</code> and <code class="inline-code">b</code> point to this same object, accompanied by the alert:  </p>
+<p class="doc-p">  <em>⚡ Both labels point to 1 object in memory!</em>  </p>
+<p class="doc-p">  This visual proof eliminates confusion instantly.</p>
+</ul>
+<h3 class="doc-h3">3.2 Stepping Through Recursion & Call Stacks</h3>
+<p class="doc-p">When studying recursive functions like <code class="inline-code">fact(n)</code>:</p>
+<ol class="doc-olist">
+<li>Load the <strong>Recursion fact(4)</strong> preset.</li>
+<li>Step through the execution and watch the <strong>Call Stack</strong> panel.</li>
+<li>Each recursive call adds a new physical tray:</li>
+<ul class="doc-list">
+<li><code class="inline-code">Frame #1: fact(n=4) [Locals: {n: 4}]</code></li>
+<li><code class="inline-code">Frame #2: fact(n=3) [Locals: {n: 3}]</code></li>
+<li><code class="inline-code">Frame #3: fact(n=2) [Locals: {n: 2}]</code></li>
+<li><code class="inline-code">Frame #4: fact(n=1) [Base Case Reached]</code></li>
+<li>Watch how the stack unwinds in reverse (LIFO order), returning values back down the chain.</li>
+</ul>
+</ol>
+<h3 class="doc-h3">3.3 Mastering CBSE Class 12 IP (065): Pandas & Matplotlib</h3>
+<p class="doc-p">For Informatics Practices students:</p>
+<ol class="doc-olist">
+<li>Open the <strong>📈 Plot Output & IP</strong> tab.</li>
+<li>Write Pandas code:</li>
+<p class="doc-p">   ```python</p>
+<p class="doc-p">   import pandas as pd</p>
+<p class="doc-p">   data = {'Student': ['Aarav', 'Diya', 'Ishaan'], 'Marks': [92, 88, 95]}</p>
+<p class="doc-p">   df = pd.DataFrame(data)</p>
+<p class="doc-p">   print(df)</p>
+<p class="doc-p">   ```</p>
+<li>Look at the <strong>Memory Boxes</strong>:</li>
+<ul class="doc-list">
+<li><code class="inline-code">df</code> appears as a dedicated <strong>DataFrame Card</strong>: <code class="inline-code">⚡ 3 rows × 2 columns</code>, with column pills <code class="inline-code">[Student]</code> and <code class="inline-code">[Marks]</code>.</li>
+<li>In <strong>PROGRAM OUTPUT (STDOUT)</strong>:</li>
+<li>The table renders with monospaced column alignment, exactly like an authentic terminal.</li>
+<li>In <strong>Plot Output</strong>:</li>
+<li>When calling <code class="inline-code">df.plot(kind='bar')</code>, Matplotlib renders high-resolution plots directly in your browser without requiring extra software!</li>
+</ul>
+</ol>
+<h3 class="doc-h3">3.4 Self-Assessment with the "Exam Predictor" Quiz</h3>
+<ol class="doc-olist">
+<li>Click <strong>🎯 Exam Predictor</strong> in the header.</li>
+<li>The studio generates a code snippet and asks: <em>"What will this code print?"</em></li>
+<li>Enter your prediction. If incorrect, the studio highlights the exact line where your mental trace diverged from reality!</li>
+</ol>
+<hr class="doc-divider"/>
+<h2 class="doc-h2" id="4-track-c-the-technical-interview-dsa-candidate-playbook"><span class="h2-num"></span>4. Track C: The Technical Interview & DSA Candidate Playbook</h2>
+<p class="doc-p">Designed for software engineers and college graduates preparing for technical interviews, LeetCode, or competitive programming contests.</p>
+<h3 class="doc-h3">4.1 Practicing on the "Interview Questions" Tab</h3>
+<p class="doc-p">Click the <strong>💼 Interview Questions</strong> tab in the right pane:</p>
+<ul class="doc-list">
+<li>Explore curated problem sets grouped by pattern:</li>
+<li><strong>Arrays & Two Pointers</strong>: Two Sum, Container With Most Water, Trapping Rain Water.</li>
+<li><strong>Fast & Slow Pointers</strong>: Linked List Cycle Detection.</li>
+<li><strong>Sliding Window</strong>: Longest Substring Without Repeating Characters.</li>
+<li><strong>Stacks & Monotonic Deques</strong>: Valid Parentheses, Next Greater Element, Min Stack.</li>
+<li><strong>Graph Traversals</strong>: BFS Level-Order, DFS Cycle Finding, Connected Components.</li>
+<li><strong>Binary Search</strong>: Peak Element, Search in Rotated Sorted Array.</li>
+<li><strong>Progressive Hint System</strong>: Avoid looking up solutions immediately. Reveal Hint 1 (Pattern clue), Hint 2 (Approach sketch), and finally the optimal solution.</li>
+<li><strong>"Load into Editor" Action</strong>: Instantly injects the interview code into the editor to trace it live with custom test inputs!</li>
+</ul>
+<h3 class="doc-h3">4.2 Algorithm Animation Plugins</h3>
+<p class="doc-p">When running algorithms from the library, DevArena Studio activates specialized <strong>visualizer plugins</strong> in the <strong>Algorithms & Data Structures</strong> tab:</p>
+<ul class="doc-list">
+<li><strong>Binary Search</strong>: Watch <code class="inline-code">low</code>, <code class="inline-code">mid</code>, and <code class="inline-code">high</code> pointers move dynamically. The visualizer highlights the active search space and grays out rejected halves.</li>
+<li><strong>Sorting Algorithms</strong>:</li>
+<li><strong>Bubble Sort</strong>: Adjacent array bars highlight red during comparison and swap with sound effects.</li>
+<li><strong>Selection Sort</strong>: Unsorted partition marker advances as minimum elements are selected.</li>
+<li><strong>Quick Sort</strong>: Displays the pivot element in gold, with partition pointers scanning from left and right.</li>
+<li><strong>Merge Sort</strong>: Visualizes recursive divide-and-conquer sub-arrays recombining in sorted order.</li>
+<li><strong>Graph BFS & DFS</strong>:</li>
+<li>Live node graphs with glowing edges.</li>
+<li>Active visited set and queue/stack state update in real-time.</li>
+</ul>
+<h3 class="doc-h3">4.3 Time & Space Complexity Auditing</h3>
+<p class="doc-p">In the <strong>⚙️ Virtual Machine & CPU (PVM)</strong> tab:</p>
+<ul class="doc-list">
+<li>Inspect real Python Virtual Machine bytecode instructions (<code class="inline-code">LOAD_FAST</code>, <code class="inline-code">BINARY_OP</code>, <code class="inline-code">COMPARE_OP</code>, <code class="inline-code">POP_JUMP_IF_FALSE</code>).</li>
+<li>Count exact instruction executions across different inputs to empirically verify theoretical $O(N)$ vs $O(N^2)$ time complexity.</li>
+<li>Observe heap memory allocation patterns to analyze auxiliary space complexity.</li>
+</ul>
+<h3 class="doc-h3">4.4 Debugging Complex Edge Cases</h3>
+<p class="doc-p">When an algorithm fails a tricky interview test case:</p>
+<ol class="doc-olist">
+<li>Paste the failing input into <code class="inline-code">main.py</code>.</li>
+<li>Click <strong>Run & Trace</strong>.</li>
+<li>Use the <strong>Time-Travel Scrubber</strong> to jump to the exact step where an invariant was broken.</li>
+<li>Step backward with the <code class="inline-code">←</code> key to observe which variable assignment caused the corruption.</li>
+</ol>
+<hr class="doc-divider"/>
+<h2 class="doc-h2" id="5-feature-matrix-by-audience"><span class="h2-num"></span>5. Feature Matrix by Audience</h2>
+<div class="table-wrap"><table class="doc-table">
+<thead><tr><th>Feature / Tool</th><th>Primary Audience</th><th>Key Benefit</th></tr></thead><tbody>
+<tr><td><strong>Present Mode (Fullscreen)</strong></td><td>Teachers</td><td>Enlarges font size, maximizes contrast, and hides editor panels for smartboard lectures.</td></tr>
+<tr><td><strong>Exam Terms Toggle</strong></td><td>Teachers & Students</td><td>Aligns step narratives with official CBSE Board Exam marking schemes.</td></tr>
+<tr><td><strong>Blackboard Trace Table</strong></td><td>Teachers & Students</td><td>Auto-generates standard 7-column board exam dry-run tables.</td></tr>
+<tr><td><strong>CBSE Lab Record Generator</strong></td><td>Teachers & Students</td><td>One-click export of complete, formatted practical lab sheets (Aim, Algorithm, Code, Output).</td></tr>
+<tr><td><strong>Live SVG Flowchart</strong></td><td>Students</td><td>Synchronously visualizes loops, branches, and function jumps in vector graphics.</td></tr>
+<tr><td><strong>List Aliasing Trap Visualizer</strong></td><td>Students</td><td>Visually distinguishes shared heap pointers from distinct list objects.</td></tr>
+<tr><td><strong>Pandas & Matplotlib Tab</strong></td><td>Students (IP 065)</td><td>Native DataFrame inspections and offline chart rendering.</td></tr>
+<tr><td><strong>Interview Questions Tab</strong></td><td>Interview Candidates</td><td>Curated LeetCode patterns with progressive hints and test-case dry runs.</td></tr>
+<tr><td><strong>Algorithm Animation Plugins</strong></td><td>Interview Candidates</td><td>Dynamic pointer tracking (Binary Search) and array bar swaps (Sorting).</td></tr>
+<tr><td><strong>Virtual Machine & CPU (PVM)</strong></td><td>Interview Candidates</td><td>Step-by-step bytecode disassembly and operand tray stack inspection.</td></tr>
+</tbody></table></div>
+<hr class="doc-divider"/>
+<h2 class="doc-h2" id="6-keyboard-shortcuts-rapid-navigation-reference"><span class="h2-num"></span>6. Keyboard Shortcuts & Rapid Navigation Reference</h2>
+<p class="doc-p">Master these shortcuts for efficient teaching, studying, or coding:</p>
+<div class="table-wrap"><table class="doc-table">
+<thead><tr><th>Shortcut</th><th>Context</th><th>Action</th></tr></thead><tbody>
+<tr><td><code class="inline-code">Ctrl + Enter</code></td><td>Code Editor</td><td>Execute code & record dry run (<strong>Run & Trace</strong>)</td></tr>
+<tr><td><code class="inline-code">Space</code></td><td>Global Workspace</td><td>Play or Pause automated timeline execution</td></tr>
+<tr><td><code class="inline-code">→</code> (Right Arrow)</td><td>Global Workspace</td><td>Step Forward one execution line</td></tr>
+<tr><td><code class="inline-code">←</code> (Left Arrow)</td><td>Global Workspace</td><td>Step Backward one execution line</td></tr>
+<tr><td><code class="inline-code">Home</code></td><td>Global Workspace</td><td>Reset execution to the very beginning (Step 1)</td></tr>
+<tr><td><code class="inline-code">End</code></td><td>Global Workspace</td><td>Jump to final execution state</td></tr>
+<tr><td><code class="inline-code">F11</code> or <code class="inline-code">Present</code></td><td>Top Header</td><td>Toggle Fullscreen Presentation Mode</td></tr>
+<tr><td><code class="inline-code">Esc</code></td><td>Full View / Modals</td><td>Exit Full View or close open dialogs</td></tr>
+<tr><td><code class="inline-code">Ctrl + F</code></td><td>Code Editor</td><td>Search within student Python code</td></tr>
+</tbody></table></div>
+<hr class="doc-divider"/>
+<h2 class="doc-h2" id="7-curriculum-presets-library-reference"><span class="h2-num"></span>7. Curriculum Presets Library Reference</h2>
+<p class="doc-p">All 26 preloaded presets are verified for syntax accuracy and algorithmic fidelity:</p>
+<h3 class="doc-h3">Core Python (Class 11 CS 083)</h3>
+<ol class="doc-olist">
+<li><code class="inline-code">baseTax</code>: Variables & Math (Tax and discount arithmetic)</li>
+<li><code class="inline-code">starPattern</code>: Nested loop geometric star pyramid</li>
+<li><code class="inline-code">nestedLoops</code>: Nested loops coordinate iteration <code class="inline-code">(i, j)</code></li>
+<li><code class="inline-code">ifElse</code>: Grade calculation using <code class="inline-code">if / elif / else</code> branches</li>
+<li><code class="inline-code">aliasing</code>: The classic list assignment reference trap (<code class="inline-code">b = a</code>)</li>
+<li><code class="inline-code">funcCall</code>: Function definition, parameters, and variable scope</li>
+<li><code class="inline-code">recursion</code>: Factorial calculation <code class="inline-code">fact(4)</code> with call stack tracking</li>
+<li><code class="inline-code">whileLoop</code>: While countdown iteration and loop termination</li>
+</ol>
+<h3 class="doc-h3">Classic Algorithms (Class 12 CS 083)</h3>
+<ol class="doc-olist">
+<li><code class="inline-code">linearSearch</code>: Sequential array searching</li>
+<li><code class="inline-code">binarySearch</code>: Logarithmic divide-and-conquer search with pointer visualization</li>
+<li><code class="inline-code">bubbleSort</code>: Adjacent element comparison and swapping animation</li>
+<li><code class="inline-code">selectionSort</code>: Minimum element extraction sorting</li>
+<li><code class="inline-code">insertionSort</code>: In-place sorted subarray insertion</li>
+<li><code class="inline-code">quickSort</code>: Pivot-based divide-and-conquer partitioning</li>
+<li><code class="inline-code">mergeSort</code>: Two-way merge sort visualization</li>
+</ol>
+<h3 class="doc-h3">Data Structures (Class 12 CS 083)</h3>
+<ol class="doc-olist">
+<li><code class="inline-code">stackDS</code>: Stack LIFO operations (<code class="inline-code">push</code>, <code class="inline-code">pop</code>, <code class="inline-code">peek</code>)</li>
+<li><code class="inline-code">queueDS</code>: Queue FIFO operations with list indexing</li>
+<li><code class="inline-code">nextGreater</code>: Monotonic stack algorithm for next greater elements</li>
+<li><code class="inline-code">graphBFS</code>: Breadth-First Search using adjacency list and visited queue</li>
+<li><code class="inline-code">graphDFS</code>: Depth-First Search using recursion and visited set</li>
+<li><code class="inline-code">graphBFSNodes</code>: Node-object graph level-order traversal</li>
+<li><code class="inline-code">graphDFSOOP</code>: Object-Oriented graph node traversal with backtracking</li>
+</ol>
+<h3 class="doc-h3">Informatics Practices (Class 11 & 12 IP 065)</h3>
+<ol class="doc-olist">
+<li><code class="inline-code">ipBarChart</code>: Matplotlib comparative categorical bar chart</li>
+<li><code class="inline-code">ipLinePlot</code>: Quarterly financial trends line plot</li>
+<li><code class="inline-code">ipHistogram</code>: Student marks distribution histogram</li>
+<li><code class="inline-code">ipPandasPlot</code>: Pandas DataFrame creation, manipulation, and plotting</li>
+</ol>
+<hr class="doc-divider"/>
+<h2 class="doc-h2" id="8-offline-operation-standalone-distribution"><span class="h2-num"></span>8. Offline Operation & Standalone Distribution</h2>
+<p class="doc-p">DevArena Studio is completely self-contained:</p>
+<ul class="doc-list">
+<li><strong>Zero Internet Required</strong>: Double-click <code class="inline-code">dist/index.html</code> on any Windows, Mac, or Linux computer to run offline.</li>
+<li><strong>Zero Installation</strong>: Runs in any modern browser (Chrome, Edge, Firefox, Safari) without installing Python, Node.js, or browser extensions.</li>
+<li><strong>Safe Sandboxed Execution</strong>: Student code runs in a sandboxed client environment with no access to the host computer's local files or system commands.</li>
+</ul>
+</body>
+</html>
