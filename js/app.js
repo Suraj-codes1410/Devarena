@@ -157,9 +157,18 @@
 
       if (isFull && traceCard) {
         setTimeout(() => {
+          const tableResp = traceCard.querySelector('.table-responsive');
           const activeRow = traceCard.querySelector('tr.active-row');
-          if (activeRow) {
-            activeRow.scrollIntoView({ block: 'center', behavior: 'smooth' });
+          if (activeRow && tableResp) {
+            const rowTop = activeRow.offsetTop;
+            const rowHeight = activeRow.offsetHeight;
+            const containerScroll = tableResp.scrollTop;
+            const containerHeight = tableResp.clientHeight;
+            if (rowTop < containerScroll) {
+              tableResp.scrollTop = rowTop;
+            } else if (rowTop + rowHeight > containerScroll + containerHeight) {
+              tableResp.scrollTop = rowTop + rowHeight - containerHeight;
+            }
           }
         }, 50);
       }
@@ -235,11 +244,181 @@
     if (btnJumpActiveTrace) {
       btnJumpActiveTrace.addEventListener('click', () => {
         const traceCard = document.getElementById('trace-card-section') || document.querySelector('.trace-card');
+        const tableResp = traceCard ? traceCard.querySelector('.table-responsive') : null;
         const activeRow = traceCard ? traceCard.querySelector('tr.active-row') : null;
-        if (activeRow) {
-          activeRow.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        if (activeRow && tableResp) {
+          tableResp.scrollTop = activeRow.offsetTop - (tableResp.clientHeight / 2) + (activeRow.offsetHeight / 2);
         }
       });
+    }
+
+    // Blackboard Trace Table Resizing & Sizing Controls
+    initTraceTableSizing();
+
+    function initTraceTableSizing() {
+      const traceCard = document.getElementById('trace-card-section') || document.querySelector('.trace-card');
+      const tableResponsive = traceCard ? traceCard.querySelector('.table-responsive') : null;
+      const resizeHandle = document.getElementById('trace-resize-handle');
+      const btnExpandHeight = document.getElementById('btn-trace-expand-height');
+      const traceSizeText = document.getElementById('trace-size-text');
+      if (!traceCard || !tableResponsive) return;
+
+      const DEFAULT_COMPACT_HEIGHT = 260;
+      const DEFAULT_EXPANDED_HEIGHT = 520;
+      const MIN_HEIGHT = 160;
+      const MAX_HEIGHT = 1200;
+
+      let savedHeight = null;
+      let savedExpanded = null;
+      try {
+        savedHeight = parseInt(localStorage.getItem('devarena_trace_height'), 10);
+        savedExpanded = localStorage.getItem('devarena_trace_is_expanded') === 'true';
+      } catch (e) {}
+
+      let isExpanded = Boolean(savedExpanded);
+
+      function applyHeight(height, markExpanded = null) {
+        const clampedHeight = Math.max(MIN_HEIGHT, Math.min(MAX_HEIGHT, Math.round(height)));
+        document.documentElement.style.setProperty('--trace-table-height', `${clampedHeight}px`);
+        tableResponsive.style.height = `${clampedHeight}px`;
+
+        if (markExpanded !== null) {
+          isExpanded = markExpanded;
+        } else {
+          isExpanded = clampedHeight >= DEFAULT_EXPANDED_HEIGHT - 30;
+        }
+
+        traceCard.classList.toggle('is-expanded', isExpanded);
+        if (btnExpandHeight) {
+          btnExpandHeight.classList.toggle('active', isExpanded);
+          btnExpandHeight.setAttribute('aria-expanded', String(isExpanded));
+          if (traceSizeText) {
+            traceSizeText.textContent = isExpanded ? 'Compact Height' : 'Expand Height';
+          }
+          btnExpandHeight.title = isExpanded
+            ? 'Switch to Compact Height (5-6 rows)'
+            : 'Expand trace table height to view more rows (15+ rows)';
+        }
+
+        try {
+          localStorage.setItem('devarena_trace_height', String(clampedHeight));
+          localStorage.setItem('devarena_trace_is_expanded', String(isExpanded));
+        } catch (e) {}
+
+        const activeRow = traceCard.querySelector('tr.active-row');
+        if (activeRow && tableResponsive) {
+          const rowTop = activeRow.offsetTop;
+          const rowHeight = activeRow.offsetHeight;
+          const containerScroll = tableResponsive.scrollTop;
+          const containerHeight = tableResponsive.clientHeight;
+          if (rowTop < containerScroll) {
+            tableResponsive.scrollTop = rowTop;
+          } else if (rowTop + rowHeight > containerScroll + containerHeight) {
+            tableResponsive.scrollTop = rowTop + rowHeight - containerHeight;
+          }
+        }
+      }
+
+      // Apply initial height
+      if (!isNaN(savedHeight) && savedHeight >= MIN_HEIGHT) {
+        applyHeight(savedHeight, isExpanded);
+      } else if (isExpanded) {
+        applyHeight(DEFAULT_EXPANDED_HEIGHT, true);
+      } else {
+        applyHeight(DEFAULT_COMPACT_HEIGHT, false);
+      }
+
+      // Toggle button listener
+      if (btnExpandHeight) {
+        btnExpandHeight.addEventListener('click', (e) => {
+          e.preventDefault();
+          if (isExpanded) {
+            applyHeight(DEFAULT_COMPACT_HEIGHT, false);
+          } else {
+            applyHeight(DEFAULT_EXPANDED_HEIGHT, true);
+          }
+        });
+      }
+
+      // Drag to resize handle
+      if (resizeHandle) {
+        let startY = 0;
+        let startHeight = 0;
+        let isDragging = false;
+
+        function onPointerDown(e) {
+          isDragging = true;
+          startY = e.clientY || (e.touches && e.touches[0] ? e.touches[0].clientY : 0);
+          startHeight = tableResponsive.getBoundingClientRect().height;
+          if (document.body) document.body.classList.add('trace-resizing');
+          resizeHandle.classList.add('is-dragging');
+          window.addEventListener('mousemove', onPointerMove, { passive: false });
+          window.addEventListener('mouseup', onPointerUp);
+          window.addEventListener('touchmove', onPointerMove, { passive: false });
+          window.addEventListener('touchend', onPointerUp);
+          e.preventDefault();
+        }
+
+        function onPointerMove(e) {
+          if (!isDragging) return;
+          const clientY = e.clientY !== undefined ? e.clientY : (e.touches && e.touches[0] ? e.touches[0].clientY : undefined);
+          if (clientY === undefined) return;
+          const deltaY = clientY - startY;
+          const newHeight = startHeight + deltaY;
+          applyHeight(newHeight);
+          if (e.cancelable) e.preventDefault();
+        }
+
+        function onPointerUp() {
+          if (!isDragging) return;
+          isDragging = false;
+          if (document.body) document.body.classList.remove('trace-resizing');
+          resizeHandle.classList.remove('is-dragging');
+          window.removeEventListener('mousemove', onPointerMove);
+          window.removeEventListener('mouseup', onPointerUp);
+          window.removeEventListener('touchmove', onPointerMove);
+          window.removeEventListener('touchend', onPointerUp);
+        }
+
+        resizeHandle.addEventListener('mousedown', onPointerDown);
+        resizeHandle.addEventListener('touchstart', onPointerDown, { passive: false });
+
+        // Double-click to toggle compact/expanded
+        resizeHandle.addEventListener('dblclick', () => {
+          if (isExpanded) {
+            applyHeight(DEFAULT_COMPACT_HEIGHT, false);
+          } else {
+            applyHeight(DEFAULT_EXPANDED_HEIGHT, true);
+          }
+        });
+
+        // Keyboard accessibility
+        resizeHandle.addEventListener('keydown', (e) => {
+          const currentH = tableResponsive.getBoundingClientRect().height;
+          if (e.key === 'ArrowDown') {
+            applyHeight(currentH + 40);
+            e.preventDefault();
+          } else if (e.key === 'ArrowUp') {
+            applyHeight(currentH - 40);
+            e.preventDefault();
+          } else if (e.key === 'Home') {
+            applyHeight(DEFAULT_COMPACT_HEIGHT, false);
+            e.preventDefault();
+          } else if (e.key === 'End') {
+            applyHeight(DEFAULT_EXPANDED_HEIGHT, true);
+            e.preventDefault();
+          } else if (e.key === 'Enter' || e.key === ' ') {
+            if (isExpanded) {
+              applyHeight(DEFAULT_COMPACT_HEIGHT, false);
+            } else {
+              applyHeight(DEFAULT_EXPANDED_HEIGHT, true);
+            }
+            e.preventDefault();
+          }
+        });
+      }
+
+      window.setTraceTableHeight = applyHeight;
     }
 
     // Escape key listener to exit full view (for trace table or dry run)

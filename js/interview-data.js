@@ -342,9 +342,12 @@ print("After increment:", counter)`
       btn.addEventListener('click', () => {
         const qId = btn.getAttribute('data-id');
         const item = INTERVIEW_QUESTIONS.find(x => x.id === qId);
-        if (item && window.loadPresetCode) {
-          window.loadPresetCode(item.code);
-          // Switch to Story tab to dry run
+        if (item) {
+          const loadFn = window.loadPresetCode || (typeof UI !== 'undefined' && UI.loadPresetCode);
+          if (typeof loadFn === 'function') {
+            loadFn(item.code, item.title);
+          }
+          // Ensure Story & Blackboard tab is selected
           const storyTab = document.getElementById('tab-btn-story');
           if (storyTab) storyTab.click();
         }

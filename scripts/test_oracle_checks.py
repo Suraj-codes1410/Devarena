@@ -23,7 +23,7 @@ def run_plain_baseline(source_code, stdin_inputs=None):
     """Executes source code in a fresh plain namespace and captures stdout and globals."""
     stdout_capture = io.StringIO()
     old_stdout = sys.stdout
-    user_globals = {}
+    user_globals = {"__name__": "__main__"}
     exc_type = None
     exc_obj = None
 

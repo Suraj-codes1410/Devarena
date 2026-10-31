@@ -136,6 +136,39 @@ tracer._default_tracer.post_message = _bridge_post_message
   }
 }
 
+const loadedPackages = new Set();
+
+async function ensureCurriculumPackages(code) {
+  if (!code) return;
+  const needsMatplotlib = /import\s+matplotlib|from\s+matplotlib|import\s+pyplot|from\s+pyplot/i.test(code);
+  const needsNumpy = /import\s+numpy|from\s+numpy/i.test(code);
+  const needsPandas = /import\s+pandas|from\s+pandas/i.test(code);
+
+  const packagesToLoad = [];
+  if ((needsMatplotlib || needsNumpy) && !loadedPackages.has('matplotlib')) {
+    packagesToLoad.push('matplotlib', 'numpy');
+  }
+  if (needsPandas && !loadedPackages.has('pandas')) {
+    packagesToLoad.push('pandas');
+  }
+
+  if (packagesToLoad.length > 0) {
+    self.postMessage(JSON.stringify({
+      type: 'PACKAGE_LOADING',
+      packages: packagesToLoad,
+      message: `Loading ${packagesToLoad.join(' & ')} WebAssembly wheels...`
+    }));
+
+    await pyodide.loadPackage(packagesToLoad);
+    packagesToLoad.forEach(pkg => loadedPackages.add(pkg));
+
+    self.postMessage(JSON.stringify({
+      type: 'PACKAGE_READY',
+      packages: packagesToLoad
+    }));
+  }
+}
+
 self.onmessage = async function(event) {
   let msg = event.data;
   if (typeof msg === 'string') {
@@ -155,6 +188,12 @@ self.onmessage = async function(event) {
       if (!isInitialized) {
         await initPyodide();
       }
+
+      await ensureCurriculumPackages(code);
+
+      self.postMessage(JSON.stringify({
+        type: 'EXECUTION_STARTING'
+      }));
 
       // Pass input parameters to Python
       pyodide.globals.set('_current_run_code', code || '');

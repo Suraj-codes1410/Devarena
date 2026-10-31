@@ -14,11 +14,11 @@
   <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   
   <!-- MODULAR CSS STYLESHEETS -->
-  <link rel="stylesheet" href="css/main.css">
-  <link rel="stylesheet" href="css/flowchart.css">
-  <link rel="stylesheet" href="css/pvm.css">
-  <link rel="stylesheet" href="css/visualizer.css">
-  <link rel="stylesheet" href="css/modals.css">
+  <link rel="stylesheet" href="css/main.css?v=2.3">
+  <link rel="stylesheet" href="css/flowchart.css?v=2.3">
+  <link rel="stylesheet" href="css/pvm.css?v=2.3">
+  <link rel="stylesheet" href="css/visualizer.css?v=2.3">
+  <link rel="stylesheet" href="css/modals.css?v=2.3">
 </head>
 <body class="dark-theme">
 
@@ -100,67 +100,129 @@
 
         <!-- EDITOR TOP HEADER BAR -->
         <div class="editor-header-bar">
-          <div class="editor-tab-meta">
-            <span class="editor-tab-dot" aria-hidden="true"></span>
-            <span class="editor-filename">main.py</span>
-            <span class="editor-loaded-tag" id="editor-loaded-tag">Loaded: Nested Loops (i, j)</span>
-            <span class="editor-line-badge" id="editor-lines-badge">1 line</span>
-          </div>
-
-          <div class="editor-header-actions">
-            <!-- Preset Dropdown Selector ("Choose program") -->
-            <div class="preset-dropdown-container">
-              <label for="preset-select" class="preset-select-label" title="Select Python Preset">Choose program:</label>
-              <select id="preset-select" class="preset-dropdown" aria-label="Choose Python Preset">
-                <optgroup label="🐍 Python Core &amp; Loops">
-                  <option value="nestedLoops" selected>Nested Loops (i, j)</option>
-                  <option value="baseTax">Variables &amp; Math</option>
-                  <option value="starPattern">Star Pattern</option>
-                  <option value="ifElse">If / Elif / Else</option>
-                  <option value="aliasing">List Aliasing (Trap)</option>
-                  <option value="funcCall">Functions &amp; Scope</option>
-                  <option value="recursion">Recursion fact(4)</option>
-                  <option value="whileLoop">While Countdown</option>
-                </optgroup>
-                <optgroup label="📊 Searching &amp; Sorting Algorithms">
-                  <option value="linearSearch">Linear Search</option>
-                  <option value="binarySearch">Binary Search</option>
-                  <option value="bubbleSort">Bubble Sort</option>
-                  <option value="selectionSort">Selection Sort</option>
-                  <option value="insertionSort">Insertion Sort</option>
-                  <option value="quickSort">Quick Sort</option>
-                  <option value="mergeSort">Merge Sort</option>
-                </optgroup>
-                <optgroup label="🥞 Linear &amp; Non-Linear Data Structures">
-                  <option value="stackDS">Stack (LIFO)</option>
-                  <option value="nextGreater">Next Greater Element (Stack)</option>
-                  <option value="queueDS">Queue (FIFO)</option>
-                  <option value="graphBFS">Graph BFS</option>
-                  <option value="graphDFS">Graph DFS</option>
-                </optgroup>
-              </select>
+          <!-- Top Row: File Tab Meta & Run Action -->
+          <div class="editor-header-top-row">
+            <div class="editor-tab-meta">
+              <span class="editor-tab-dot" aria-hidden="true"></span>
+              <span class="editor-filename">main.py</span>
+              <span class="editor-loaded-tag" id="editor-loaded-tag">Loaded: Nested Loops (i, j)</span>
+              <span class="editor-line-badge" id="editor-lines-badge">1 line</span>
             </div>
 
-            <!-- Run & Trace Action Button in Top Toolbar (from designSite.png) -->
-            <button id="btn-run" class="btn btn-primary" title="Execute and record dry run (Ctrl+Enter)">
-              Run &amp; Trace
-            </button>
+            <div class="editor-header-top-actions">
+              <!-- Hidden Segmented Engine Selector -->
+              <div class="engine-toggle-group" id="engine-toggle-group" style="display: none;" role="radiogroup" aria-label="Execution Engine">
+                <button type="button" class="engine-toggle-btn active" id="engine-btn-instant" role="radio" aria-checked="true" title="Instant JS AST Engine (CBSE Core, Instant Execution)">
+                  <span>⚡ Instant</span>
+                </button>
+                <button type="button" class="engine-toggle-btn" id="engine-btn-real" role="radio" aria-checked="false" title="Real CPython 3.14 Pyodide Engine (Full Standard Library)">
+                  <span>🐍 Real Python</span>
+                  <span class="engine-file-lock" id="engine-file-lock" style="display: none;" title="Offline file:// mode: Real Python requires HTTP server (run python3 serve.py)">🔒</span>
+                </button>
+              </div>
+              <span class="engine-status-badge" id="engine-status-badge" style="display: none;"></span>
+
+              <!-- Run & Trace Action Button in Top Toolbar -->
+              <button id="btn-run" class="btn btn-primary" title="Execute and record dry run (Ctrl+Enter)">
+                ▶ Run &amp; Trace
+              </button>
+            </div>
+          </div>
+
+          <!-- Second Row: Presets Selector Toolbar (Spans 100%, No blank space on left!) -->
+          <div class="editor-header-preset-toolbar">
+            <div class="preset-toolbar-left">
+              <!-- Dedicated Custom Program Button -->
+              <button type="button" id="btn-custom-program" class="btn-custom-program" title="Start a New Custom Program (Clears active preset &amp; resets visualizers)" aria-label="New Custom Program">
+                <span>✏️ New / Custom</span>
+              </button>
+
+              <!-- Preset Dropdown Selector ("Choose program") -->
+              <div class="preset-dropdown-container">
+                <label for="preset-select" class="preset-select-label" title="Select Python Preset">Choose program:</label>
+                <select id="preset-select" class="preset-dropdown" aria-label="Choose Python Preset">
+                  <option value="custom">✏️ Custom Program (Scratchpad)</option>
+                  <optgroup label="🐍 Python Core &amp; Loops">
+                    <option value="nestedLoops" selected>Nested Loops (i, j)</option>
+                    <option value="baseTax">Variables &amp; Math</option>
+                    <option value="starPattern">Star Pattern</option>
+                    <option value="ifElse">If / Elif / Else</option>
+                    <option value="aliasing">List Aliasing (Trap)</option>
+                    <option value="funcCall">Functions &amp; Scope</option>
+                    <option value="recursion">Recursion fact(4)</option>
+                    <option value="whileLoop">While Countdown</option>
+                  </optgroup>
+                  <optgroup label="📊 Searching &amp; Sorting Algorithms">
+                    <option value="linearSearch">Linear Search</option>
+                    <option value="binarySearch">Binary Search</option>
+                    <option value="bubbleSort">Bubble Sort</option>
+                    <option value="selectionSort">Selection Sort</option>
+                    <option value="insertionSort">Insertion Sort</option>
+                    <option value="quickSort">Quick Sort</option>
+                    <option value="mergeSort">Merge Sort</option>
+                  </optgroup>
+                  <optgroup label="🥞 Linear &amp; Non-Linear Data Structures">
+                    <option value="stackDS">Stack (LIFO)</option>
+                    <option value="nextGreater">Next Greater Element (Stack)</option>
+                    <option value="queueDS">Queue (FIFO)</option>
+                    <option value="graphBFS">Graph BFS (Adjacency List)</option>
+                    <option value="graphDFS">Graph DFS (Adjacency List)</option>
+                    <option value="graphBFSNodes">Graph BFS (Nodes &amp; OOP)</option>
+                    <option value="graphDFSOOP">Graph DFS (defaultdict &amp; Stack)</option>
+                  </optgroup>
+                  <optgroup label="📈 CBSE Informatics Practices (IP 065)">
+                    <option value="ipBarChart">Comparative Bar Chart (IP)</option>
+                    <option value="ipLinePlot">Quarterly Line Plot (IP)</option>
+                    <option value="ipHistogram">Score Frequency Histogram (IP)</option>
+                    <option value="ipPandasPlot">Pandas DataFrame Plot (IP)</option>
+                  </optgroup>
+                </select>
+              </div>
+            </div>
 
             <!-- Drawer Toggle Button -->
-            <button id="btn-toggle-presets" class="preset-toggle-btn" title="Toggle Preset Chip Shelf" aria-expanded="true">
-              <span id="preset-toggle-icon">▾</span> Chips
+            <button id="btn-toggle-presets" class="preset-toggle-btn" title="Toggle Presets Drawer" aria-expanded="true">
+              <span id="preset-toggle-icon">▲</span> <span id="preset-toggle-text">Close Presets</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Educational Engine Fallback Banner -->
+        <div id="engine-fallback-banner" class="engine-fallback-banner" style="display: none;" role="alert">
+          <div class="engine-fallback-content">
+            <span class="engine-fallback-icon">💡</span>
+            <span class="engine-fallback-msg" id="engine-fallback-msg">This code uses Python features not supported by Instant Engine. Run with Real Python?</span>
+          </div>
+          <div class="engine-fallback-actions">
+            <button type="button" id="btn-fallback-switch" class="btn btn-sm btn-primary">
+              🐍 Run with Real Python
+            </button>
+            <button type="button" id="btn-fallback-dismiss" class="btn btn-sm btn-ghost" title="Dismiss" aria-label="Dismiss">
+              ✕
             </button>
           </div>
         </div>
 
         <!-- COLLAPSIBLE PRESET DRAWER -->
         <div class="preset-shelf" id="preset-shelf">
+          <!-- Shelf Header: Title & Close Button -->
+          <div class="preset-shelf-header">
+            <div class="preset-shelf-title">
+              <span class="preset-shelf-icon">📚</span>
+              <span>Presets Library</span>
+            </div>
+            <button type="button" id="btn-close-presets" class="preset-close-btn" title="Close Presets Drawer (Collapse)" aria-label="Close Presets">
+              ✕ Close
+            </button>
+          </div>
+
           <!-- Category Filter Pills -->
           <div class="preset-filter-pills" role="tablist" aria-label="Preset Categories">
-            <button class="preset-pill active" data-category="all">All (20)</button>
+            <button class="preset-pill active" data-category="all">All (26)</button>
             <button class="preset-pill" data-category="core">🐍 Core (8)</button>
             <button class="preset-pill" data-category="algo">📊 Algorithms (7)</button>
-            <button class="preset-pill" data-category="ds">🥞 Data Structures (5)</button>
+            <button class="preset-pill" data-category="ds">🥞 Data Structures (7)</button>
+            <button class="preset-pill" data-category="ip">📈 IP (065) (4)</button>
           </div>
 
           <!-- Preset Chips -->
@@ -183,8 +245,14 @@
             <button class="chip" data-category="ds" data-preset="stackDS">Stack (LIFO)</button>
             <button class="chip" data-category="ds" data-preset="nextGreater">Next Greater (Stack)</button>
             <button class="chip" data-category="ds" data-preset="queueDS">Queue (FIFO)</button>
-            <button class="chip" data-category="ds" data-preset="graphBFS">Graph BFS</button>
-            <button class="chip" data-category="ds" data-preset="graphDFS">Graph DFS</button>
+            <button class="chip" data-category="ds" data-preset="graphBFS">Graph BFS (List)</button>
+            <button class="chip" data-category="ds" data-preset="graphDFS">Graph DFS (List)</button>
+            <button class="chip" data-category="ds" data-preset="graphBFSNodes">Graph BFS (Nodes)</button>
+            <button class="chip" data-category="ds" data-preset="graphDFSOOP">Graph DFS (OOP)</button>
+            <button class="chip" data-category="ip" data-preset="ipBarChart">Comparative Bar Chart</button>
+            <button class="chip" data-category="ip" data-preset="ipLinePlot">Quarterly Line Plot</button>
+            <button class="chip" data-category="ip" data-preset="ipHistogram">Score Histogram</button>
+            <button class="chip" data-category="ip" data-preset="ipPandasPlot">Pandas DataFrame Plot</button>
           </div>
         </div>
 
@@ -236,6 +304,9 @@
           </button>
           <button id="tab-btn-ast" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-content-ast">
             🗺️ Live Code Flowchart
+          </button>
+          <button id="tab-btn-plot" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-content-plot">
+            📈 Plot Output &amp; IP
           </button>
           <button id="tab-btn-hood" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-content-hood">
             ⚙️ Virtual Machine &amp; CPU (PVM)
@@ -459,6 +530,44 @@
           <div id="visual-ast-tree" class="flowchart-canvas">
             <div style="color: #64748b; font-style: italic; text-align: center; padding: 36px 20px;">
               Run code to generate your live visual execution flowchart.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: PLOT OUTPUT & IP VISUALIZER -->
+      <div id="tab-content-plot" class="tab-content" style="display: none; flex-direction: column; gap: 16px;">
+        <div class="card plot-output-card">
+          <div class="section-header plot-header">
+            <div class="section-title">
+              <span>📈 Matplotlib &amp; CBSE IP Data Visualizer</span>
+              <span id="plot-step-badge" class="term-badge" style="display: none;">Ready</span>
+            </div>
+            <div class="plot-actions" id="plot-actions-bar">
+              <button id="plot-btn-zoomin" class="btn btn-sm btn-ghost" title="Zoom In (+15%)">🔍 +</button>
+              <button id="plot-btn-zoomout" class="btn btn-sm btn-ghost" title="Zoom Out (-15%)">🔍 -</button>
+              <button id="plot-btn-reset" class="btn btn-sm btn-ghost" title="Reset View (100%)">↺ 100%</button>
+              <button id="plot-btn-download" class="btn btn-sm btn-primary" title="Download High-Res PNG for CBSE Lab File" disabled>
+                💾 Save Chart PNG
+              </button>
+            </div>
+          </div>
+
+          <!-- Plot Canvas Viewport -->
+          <div id="plot-viewport" class="plot-viewport">
+            <div id="plot-empty-state" class="plot-empty-state">
+              <div class="plot-empty-icon">📊</div>
+              <h3 class="plot-empty-title">No Matplotlib Chart Rendered Yet</h3>
+              <p class="plot-empty-subtitle">
+                Select an IP preset like <strong>Comparative Bar Chart</strong> or run Python code containing <code>plt.show()</code> using Real Python Engine.
+              </p>
+              <div class="plot-empty-hint">
+                <span>💡 CBSE Class 11 &amp; 12 Informatics Practices (065) curriculum ready</span>
+                <button id="btn-load-sample-ip-plot" class="btn btn-sm btn-secondary" style="margin-top: 10px;">Load Sample IP Bar Chart</button>
+              </div>
+            </div>
+            <div id="plot-image-container" class="plot-image-container" style="display: none;">
+              <img id="plot-output-img" alt="Matplotlib Rendered Chart" class="plot-output-img" />
             </div>
           </div>
         </div>
@@ -1128,6 +1237,9 @@ print("Is Balanced:", is_valid)</pre>
         <span class="trace-hint-text" style="font-size: 0.78rem; color: var(--text-muted);">
           Click any row to jump directly to that step
         </span>
+        <button id="btn-trace-expand-height" class="btn btn-sm btn-trace-size" title="Toggle Table Height: Compact (5-6 rows) / Expanded (15+ rows)" aria-label="Toggle trace table height" aria-expanded="false">
+          <span class="trace-size-icon">↕</span> <span id="trace-size-text" class="trace-size-text">Expand Height</span>
+        </button>
         <button id="btn-expand-trace" class="btn btn-sm btn-expand-trace" title="Toggle Full Screen View (Esc to exit)" aria-pressed="false">
           <span class="expand-icon">⛶</span> <span class="expand-text">Full Screen View</span>
         </button>
@@ -1156,6 +1268,13 @@ print("Is Balanced:", is_valid)</pre>
           </tr>
         </tbody>
       </table>
+    </div>
+
+    <!-- DRAGGABLE BOTTOM RESIZE HANDLE (Sizable on user decision) -->
+    <div class="trace-resize-handle" id="trace-resize-handle" role="separator" aria-orientation="horizontal" tabindex="0" title="Drag to resize table height (Double-click to reset)" aria-label="Resize Blackboard Trace Table height">
+      <div class="trace-resize-bar">
+        <span class="trace-resize-dots">•••••</span>
+      </div>
     </div>
   </section>
 
@@ -1255,21 +1374,22 @@ print("Is Balanced:", is_valid)</pre>
 
 
   <!-- MODULAR JAVASCRIPT ARCHITECTURE -->
-  <script src="js/utils.js?v=2.2"></script>
-  <script src="js/terminology.js?v=2.2"></script>
-  <script src="js/lexer.js?v=2.2"></script>
-  <script src="js/parser.js?v=2.2"></script>
-  <script src="js/interpreter.js?v=2.2"></script>
-  <script src="js/presets.js?v=2.2"></script>
-  <script src="js/flowchart.js?v=2.2"></script>
-  <script src="js/visualizer.js?v=2.2"></script>
-  <script src="js/ui.js?v=2.2"></script>
-  <script src="js/challenge.js?v=2.2"></script>
-  <script src="js/lab-record.js?v=2.2"></script>
-  <script src="js/pyq-data.js?v=2.2"></script>
-  <script src="js/interview-data.js?v=2.2"></script>
-  <script src="js/case-data.js?v=2.2"></script>
-  <script src="js/tests.js?v=2.2"></script>
-  <script src="js/app.js?v=2.2"></script>
+  <script src="js/utils.js?v=2.3"></script>
+  <script src="js/terminology.js?v=2.3"></script>
+  <script src="js/lexer.js?v=2.3"></script>
+  <script src="js/parser.js?v=2.3"></script>
+  <script src="js/interpreter.js?v=2.3"></script>
+  <script src="js/presets.js?v=2.3"></script>
+  <script src="js/flowchart.js?v=2.3"></script>
+  <script src="js/visualizer.js?v=2.3"></script>
+  <script src="js/engine-real-python.js?v=2.3"></script>
+  <script src="js/ui.js?v=2.3"></script>
+  <script src="js/challenge.js?v=2.3"></script>
+  <script src="js/lab-record.js?v=2.3"></script>
+  <script src="js/pyq-data.js?v=2.3"></script>
+  <script src="js/interview-data.js?v=2.3"></script>
+  <script src="js/case-data.js?v=2.3"></script>
+  <script src="js/tests.js?v=2.3"></script>
+  <script src="js/app.js?v=2.3"></script>
 </body>
 </html>

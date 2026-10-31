@@ -307,6 +307,157 @@ def dfs(node):
 dfs(0)
 print("DFS Output:", visited)`,
 
+      graphBFSNodes: `from collections import deque
+
+class Node:
+    """Represents a single vertex/node in the graph."""
+    def __init__(self, name):
+        self.name = name
+        self.neighbors = []
+
+    def add_neighbor(self, neighbor_node):
+        """Adds a directed edge from this node to the neighbor node."""
+        if neighbor_node not in self.neighbors:
+            self.neighbors.append(neighbor_node)
+
+
+class Graph:
+    """Manages the network of nodes and performs graph algorithms."""
+    def __init__(self):
+        # Maps node names (strings/ints) to their corresponding Node objects
+        self.vertices = {}
+
+    def add_vertex(self, name):
+        """Creates and stores a new node if it doesn't already exist."""
+        if name not in self.vertices:
+            self.vertices[name] = Node(name)
+        return self.vertices[name]
+
+    def add_edge(self, from_name, to_name, bidirectional=False):
+        """Creates nodes if needed and connects them with an edge."""
+        from_node = self.add_vertex(from_name)
+        to_node = self.add_vertex(to_name)
+        
+        from_node.add_neighbor(to_node)
+        if bidirectional:
+            to_node.add_neighbor(from_node)
+
+    def bfs(self, start_name):
+        """Performs Breadth-First Search starting from a given node name."""
+        if start_name not in self.vertices:
+            print(f"Start node '{start_name}' not found in the graph.")
+            return []
+
+        start_node = self.vertices[start_name]
+        visited = set()
+        queue = deque([start_node])
+        
+        # Mark the starting node as visited immediately when enqueued
+        visited.add(start_node)
+        traversal_order = []
+
+        while queue:
+            # Pop the front node from the queue
+            current_node = queue.popleft()
+            traversal_order.append(current_node.name)
+
+            # Check all adjacent neighbors
+            for neighbor in current_node.neighbors:
+                if neighbor not in visited:
+                    visited.add(neighbor)
+                    queue.append(neighbor)
+                    
+        return traversal_order
+
+# --- Example Usage ---
+if __name__ == "__main__":
+    g = Graph()
+    
+    # Building an unweighted, undirected graph
+    g.add_edge('A', 'B', bidirectional=True)
+    g.add_edge('A', 'C', bidirectional=True)
+    g.add_edge('B', 'D', bidirectional=True)
+    g.add_edge('B', 'E', bidirectional=True)
+    g.add_edge('C', 'F', bidirectional=True)
+
+    print("BFS Traversal starting from 'A':")
+    result = g.bfs('A')
+    print(" -> ".join(result))`,
+
+      graphDFSOOP: `from collections import defaultdict
+
+class Graph:
+    def __init__(self):
+        """Initialize the graph using an adjacency list representation."""
+        # Use a default dictionary of lists to store graph edges
+        self.adj_list = defaultdict(list)
+
+    def add_edge(self, u, v, directed=True):
+        """Add an edge between vertex u and vertex v."""
+        self.adj_list[u].append(v)
+        if not directed:
+            self.adj_list[v].append(u)
+
+    def dfs_recursive(self, start_node):
+        """Public wrapper for recursive DFS traversal."""
+        visited = set()
+        traversal_order = []
+        self._dfs_util(start_node, visited, traversal_order)
+        return traversal_order
+
+    def _dfs_util(self, node, visited, traversal_order):
+        """Private helper function that executes the recursive DFS."""
+        # Mark the current node as visited and record it
+        visited.add(node)
+        traversal_order.append(node)
+
+        # Recur for all adjacent vertices that haven't been visited yet
+        for neighbor in self.adj_list[node]:
+            if neighbor not in visited:
+                self._dfs_util(neighbor, visited, traversal_order)
+
+    def dfs_iterative(self, start_node):
+        """Executes DFS traversal using an iterative stack-based approach."""
+        if start_node not in self.adj_list and not any(start_node in neighbors for neighbors in self.adj_list.values()):
+            return []
+
+        visited = set()
+        stack = [start_node]
+        traversal_order = []
+
+        while stack:
+            node = stack.pop()
+
+            if node not in visited:
+                visited.add(node)
+                traversal_order.append(node)
+                
+                # Push all unvisited neighbors to the stack.
+                # Reversed order preserves the same traversal path as the recursive method.
+                for neighbor in reversed(self.adj_list[node]):
+                    if neighbor not in visited:
+                        stack.append(neighbor)
+                        
+        return traversal_order
+
+# --- Execution Example ---
+if __name__ == "__main__":
+    # Create a graph instance
+    g = Graph()
+    
+    # Build a sample graph
+    g.add_edge('A', 'B')
+    g.add_edge('A', 'C')
+    g.add_edge('B', 'D')
+    g.add_edge('B', 'E')
+    g.add_edge('C', 'F')
+
+    print("Recursive DFS starting from 'A':")
+    print(g.dfs_recursive('A'))
+
+    print("\\nIterative DFS starting from 'A':")
+    print(g.dfs_iterative('A'))`,
+
       nextGreater: `# Practice: Next Greater Element (Monotonic Stack)
 # Given nums = [2, 1, 2, 4, 3], find first greater element to right
 nums = [2, 1, 2, 4, 3]
@@ -321,7 +472,92 @@ for i in range(4, -1, -1):
     st.append(nums[i])
 
 print("Nums:", nums)
-print("Next Greater:", res)`
+print("Next Greater:", res)`,
+
+      ipBarChart: `# CBSE Class 12 IP (065): Comparative Bar Chart
+import matplotlib.pyplot as plt
+
+exams = ['Unit Test', 'Mid-Term', 'Pre-Board']
+cs_marks = [82, 88, 94]
+ip_marks = [76, 85, 91]
+
+plt.figure(figsize=(7, 4.5))
+plt.bar(exams, cs_marks, width=0.35, label='CS (083)', color='#38bdf8', align='center')
+plt.bar(exams, ip_marks, width=0.35, label='IP (065)', color='#f59e0b', align='edge', alpha=0.85)
+
+plt.title('Academic Score Comparison (Class 12)', fontsize=13, fontweight='bold')
+plt.xlabel('Examination Terms', fontsize=11)
+plt.ylabel('Average Score (%)', fontsize=11)
+plt.ylim(0, 100)
+plt.legend(loc='upper left')
+plt.grid(True, linestyle='--', alpha=0.5)
+
+print("Displaying Comparative Bar Chart...")
+plt.show()`,
+
+      ipLinePlot: `# CBSE Class 12 IP (065): Multi-Line Trend Chart
+import matplotlib.pyplot as plt
+
+quarters = ['Q1', 'Q2', 'Q3', 'Q4']
+revenue_2025 = [45, 52, 58, 65]
+revenue_2026 = [50, 61, 70, 82]
+
+plt.figure(figsize=(7, 4.5))
+plt.plot(quarters, revenue_2025, marker='o', color='#94a3b8', linestyle='--', linewidth=2, label='FY 2024-25')
+plt.plot(quarters, revenue_2026, marker='s', color='#10b981', linestyle='-', linewidth=2.5, label='FY 2025-26')
+
+plt.title('Quarterly Revenue Growth (in Lakhs ₹)', fontsize=13, fontweight='bold')
+plt.xlabel('Financial Quarters', fontsize=11)
+plt.ylabel('Revenue (Lakhs)', fontsize=11)
+plt.legend()
+plt.grid(True, alpha=0.6)
+
+print("Displaying Quarterly Revenue Trend Plot...")
+plt.show()`,
+
+      ipHistogram: `# CBSE Class 12 IP (065): Student Marks Frequency Distribution
+import matplotlib.pyplot as plt
+
+# Marks obtained by 30 students in IP Board Pre-Board Exam
+scores = [45, 52, 55, 62, 65, 68, 71, 72, 75, 78, 80, 82, 83, 85, 85,
+          87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 98, 99, 100]
+
+intervals = [40, 50, 60, 70, 80, 90, 100]
+
+plt.figure(figsize=(7, 4.5))
+plt.hist(scores, bins=intervals, color='#8b5cf6', edgecolor='#1e1b4b', linewidth=1.2, rwidth=0.9)
+
+plt.title('Pre-Board Score Frequency Distribution', fontsize=13, fontweight='bold')
+plt.xlabel('Score Intervals (%)', fontsize=11)
+plt.ylabel('Number of Students', fontsize=11)
+plt.grid(axis='y', linestyle='--', alpha=0.6)
+
+print("Displaying Frequency Histogram...")
+plt.show()`,
+
+      ipPandasPlot: `# CBSE Class 12 IP (065): Pandas DataFrame Visualization
+import pandas as pd
+import matplotlib.pyplot as plt
+
+data = {
+    'City': ['Delhi', 'Mumbai', 'Bengaluru', 'Kolkata'],
+    'Pollution_Index': [320, 185, 95, 210]
+}
+
+df = pd.DataFrame(data)
+print("Pandas DataFrame:")
+print(df)
+
+plt.figure(figsize=(7, 4.5))
+plt.bar(df['City'], df['Pollution_Index'], color=['#ef4444', '#f59e0b', '#10b981', '#f97316'])
+
+plt.title('Air Quality Index (AQI) by Metro City', fontsize=13, fontweight='bold')
+plt.xlabel('Metro City', fontsize=11)
+plt.ylabel('AQI Value', fontsize=11)
+plt.grid(axis='y', linestyle='--', alpha=0.5)
+
+print("\\nDisplaying City AQI Analysis Plot...")
+plt.show()`
     };
 
 if (typeof window !== 'undefined') {
