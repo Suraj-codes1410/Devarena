@@ -1,0 +1,10 @@
+{
+  "id": "mergeSort",
+  "folder": "merge_sort",
+  "title": "Merge Sort",
+  "category": "algo",
+  "engine": "instant",
+  "viewMode": "live",
+  "badge": "O(n log n)",
+  "description": "CBSE Class 12 CS: Stable divide-and-conquer sorting algorithm dividing into halves and merging sorted sublists"
+}

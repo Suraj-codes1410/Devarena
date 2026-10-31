@@ -1,0 +1,10 @@
+{
+  "id": "bubbleSort",
+  "folder": "bubble_sort",
+  "title": "Bubble Sort",
+  "category": "algo",
+  "engine": "instant",
+  "viewMode": "live",
+  "badge": "O(n²)",
+  "description": "CBSE Class 12 CS: Classic adjacent swap sorting algorithm with pass and arena visualizer modes"
+}

@@ -1,13 +1,15 @@
 /* ==========================================================================
-       MODULE 5: PRESETS & CURRICULUM EXAMPLES
-       ========================================================================== */
-    const PRESETS = {
+   MODULE 5: PRESETS & CURRICULUM EXAMPLES
+   Generated automatically by scripts/compile_presets.js from presets/
+   ========================================================================== */
+const PRESETS = {
       starPattern: `# CBSE Class 11: Nested Loops Star Pattern
 rows = 5
 for i in range(1, rows + 1):
     for j in range(i):
         print("*", end=" ")
-    print()`,
+    print()
+`,
 
       nestedLoops: `# CBSE Class 11/12: Nested Loops with f-string output
 for i in range(3):
@@ -16,7 +18,8 @@ for i in range(3):
     for j in range(2):
         print(f"  Inner loop: j = {j}")
     
-    print("--- Outer loop ends ---\\n")`,
+    print("--- Outer loop ends ---\\n")
+`,
 
       baseTax: `# CBSE Class 11 CS: Variables & Math Dry Run
 base = 100
@@ -25,7 +28,8 @@ discount = 8
 subtotal = base + tax
 final_price = subtotal - discount
 print("Subtotal:", subtotal)
-print("Final Price:", final_price)`,
+print("Final Price:", final_price)
+`,
 
       ifElse: `# CBSE Class 11: Conditional Grade Checker
 score = 85
@@ -35,7 +39,8 @@ elif score >= 80:
     grade = "B"
 else:
     grade = "C"
-print("Score:", score, "Grade:", grade)`,
+print("Score:", score, "Grade:", grade)
+`,
 
       aliasing: `# CBSE Class 12 CS Trap: Mutable List Aliasing
 # Notice how changing 'b' also mutates 'a' on the Heap!
@@ -43,7 +48,8 @@ a = [10, 20]
 b = a
 b.append(30)
 print("List a:", a)
-print("List b:", b)`,
+print("List b:", b)
+`,
 
       funcCall: `# CBSE Class 12: Functions & Local Call Stack
 def compute_bill(price, tax_rate):
@@ -51,7 +57,8 @@ def compute_bill(price, tax_rate):
     return price + tax_amount
 
 bill = compute_bill(500, 0.18)
-print("Total Bill:", bill)`,
+print("Total Bill:", bill)
+`,
 
       recursion: `# CBSE Class 12: Recursive Factorial Call Stack
 def fact(n):
@@ -60,14 +67,16 @@ def fact(n):
     return n * fact(n - 1)
 
 ans = fact(4)
-print("4! =", ans)`,
+print("4! =", ans)
+`,
 
       whileLoop: `# CBSE Class 11: While Loop Countdown
 countdown = 4
 while countdown > 0:
     print("T-minus", countdown)
     countdown -= 1
-print("Blast off! 🚀")`,
+print("Blast off! 🚀")
+`,
 
       linearSearch: `# CBSE Class 12 CS: Linear Search Algorithm
 arr = [14, 33, 27, 25, 42, 10]
@@ -81,7 +90,8 @@ for i in range(len(arr)):
         break
 
 if found_idx == -1:
-    print("Target not found")`,
+    print("Target not found")
+`,
 
       binarySearch: `# CBSE Class 12 CS: Binary Search (Divide & Conquer)
 # Requires a sorted array!
@@ -104,7 +114,8 @@ while low <= high:
         high = mid - 1
 
 if not found:
-    print("Target not in array")`,
+    print("Target not in array")
+`,
 
       bubbleSort: `# CBSE Class 12 CS: Bubble Sort Algorithm
 # Comparing adjacent elements and swapping if out of order
@@ -118,7 +129,8 @@ for i in range(n):
             arr[j] = arr[j + 1]
             arr[j + 1] = temp
 
-print("Sorted Array:", arr)`,
+print("Sorted Array:", arr)
+`,
 
       selectionSort: `# CBSE Class 12 CS: Selection Sort Algorithm
 # Repeatedly finds the minimum element and places it at the beginning
@@ -134,7 +146,8 @@ for i in range(n - 1):
     arr[i] = arr[min_idx]
     arr[min_idx] = temp
 
-print("Sorted Array:", arr)`,
+print("Sorted Array:", arr)
+`,
 
       insertionSort: `# CBSE Class 12 CS: Insertion Sort Algorithm
 # Inserts each element into its correct sorted position (like playing cards)
@@ -152,7 +165,8 @@ for i in range(1, n):
             break
     arr[j + 1] = key
 
-print("Sorted Array:", arr)`,
+print("Sorted Array:", arr)
+`,
 
       quickSort: `# CBSE Class 12 CS: Quick Sort Algorithm
 # Divide & Conquer with pivot element partitioning
@@ -179,7 +193,8 @@ def quick_sort(arr, low, high):
         quick_sort(arr, pi + 1, high)
 
 quick_sort(arr, 0, len(arr) - 1)
-print("Sorted Array:", arr)`,
+print("Sorted Array:", arr)
+`,
 
       mergeSort: `# CBSE Class 12 CS: Merge Sort Algorithm
 # Stable Divide & Conquer algorithm with O(n log n) complexity
@@ -218,7 +233,8 @@ def merge_sort(arr):
             k = k + 1
 
 merge_sort(arr)
-print("Sorted Array:", arr)`,
+print("Sorted Array:", arr)
+`,
 
       stackDS: `# CBSE Class 12 CS: Stack Implementation (LIFO)
 # Last In, First Out using Python List
@@ -237,7 +253,8 @@ print("Top of stack (PEEK):", tos)
 # 3. POP operations
 popped = stack.pop()
 print("Popped item:", popped)
-print("Remaining stack:", stack)`,
+print("Remaining stack:", stack)
+`,
 
       queueDS: `# CBSE Class 12 CS: Queue Implementation (FIFO)
 # First In, First Out using Python List
@@ -256,7 +273,8 @@ print("Front of queue:", front)
 # 3. DEQUEUE operations (Delete from Front)
 served = queue.pop(0)
 print("Dequeued item:", served)
-print("Remaining queue:", queue)`,
+print("Remaining queue:", queue)
+`,
 
       graphBFS: `# CBSE Class 12 CS: Breadth-First Search (BFS)
 # Layer-by-layer traversal using Queue: Layer 0 -> Layer 1 -> Layer 2
@@ -281,7 +299,8 @@ while len(queue) > 0:
         for neighbor in graph[node]:
             queue.append(neighbor)
 
-print("BFS Output:", visited)`,
+print("BFS Output:", visited)
+`,
 
       graphDFS: `# CBSE Class 12 CS: Depth-First Search (DFS)
 # Deep-branch traversal with backtracking: 0 -> 1 -> 4 -> 5 -> 2 -> 6 -> 3 -> 7
@@ -305,7 +324,8 @@ def dfs(node):
             dfs(neighbor)
 
 dfs(0)
-print("DFS Output:", visited)`,
+print("DFS Output:", visited)
+`,
 
       graphBFSNodes: `from collections import deque
 
@@ -382,7 +402,8 @@ if __name__ == "__main__":
 
     print("BFS Traversal starting from 'A':")
     result = g.bfs('A')
-    print(" -> ".join(result))`,
+    print(" -> ".join(result))
+`,
 
       graphDFSOOP: `from collections import defaultdict
 
@@ -456,7 +477,8 @@ if __name__ == "__main__":
     print(g.dfs_recursive('A'))
 
     print("\\nIterative DFS starting from 'A':")
-    print(g.dfs_iterative('A'))`,
+    print(g.dfs_iterative('A'))
+`,
 
       nextGreater: `# Practice: Next Greater Element (Monotonic Stack)
 # Given nums = [2, 1, 2, 4, 3], find first greater element to right
@@ -472,7 +494,8 @@ for i in range(4, -1, -1):
     st.append(nums[i])
 
 print("Nums:", nums)
-print("Next Greater:", res)`,
+print("Next Greater:", res)
+`,
 
       ipBarChart: `# CBSE Class 12 IP (065): Comparative Bar Chart
 import matplotlib.pyplot as plt
@@ -493,7 +516,8 @@ plt.legend(loc='upper left')
 plt.grid(True, linestyle='--', alpha=0.5)
 
 print("Displaying Comparative Bar Chart...")
-plt.show()`,
+plt.show()
+`,
 
       ipLinePlot: `# CBSE Class 12 IP (065): Multi-Line Trend Chart
 import matplotlib.pyplot as plt
@@ -513,7 +537,8 @@ plt.legend()
 plt.grid(True, alpha=0.6)
 
 print("Displaying Quarterly Revenue Trend Plot...")
-plt.show()`,
+plt.show()
+`,
 
       ipHistogram: `# CBSE Class 12 IP (065): Student Marks Frequency Distribution
 import matplotlib.pyplot as plt
@@ -533,7 +558,8 @@ plt.ylabel('Number of Students', fontsize=11)
 plt.grid(axis='y', linestyle='--', alpha=0.6)
 
 print("Displaying Frequency Histogram...")
-plt.show()`,
+plt.show()
+`,
 
       ipPandasPlot: `# CBSE Class 12 IP (065): Pandas DataFrame Visualization
 import pandas as pd
@@ -557,12 +583,258 @@ plt.ylabel('AQI Value', fontsize=11)
 plt.grid(axis='y', linestyle='--', alpha=0.5)
 
 print("\\nDisplaying City AQI Analysis Plot...")
-plt.show()`
-    };
+plt.show()
+`
+};
+
+const PRESET_METADATA = {
+  "starPattern": {
+    "id": "starPattern",
+    "folder": "star_pattern",
+    "title": "Star Pattern",
+    "category": "core",
+    "engine": "instant",
+    "description": "CBSE Class 11: Nested for loops generating dynamic triangular star patterns"
+  },
+  "nestedLoops": {
+    "id": "nestedLoops",
+    "folder": "nested_loops",
+    "title": "Nested Loops (i, j)",
+    "category": "core",
+    "engine": "instant",
+    "description": "CBSE Class 11/12: Outer and inner iteration flow with f-string formatting"
+  },
+  "baseTax": {
+    "id": "baseTax",
+    "folder": "base_tax",
+    "title": "Variables & Math",
+    "category": "core",
+    "engine": "instant",
+    "description": "CBSE Class 11 CS: Arithmetic operators, expression precedence, and variable reassignment"
+  },
+  "ifElse": {
+    "id": "ifElse",
+    "folder": "if_else",
+    "title": "If / Elif / Else",
+    "category": "core",
+    "engine": "instant",
+    "description": "CBSE Class 11: Multi-way conditional branching and Boolean evaluation"
+  },
+  "aliasing": {
+    "id": "aliasing",
+    "folder": "aliasing",
+    "title": "List Aliasing (Trap)",
+    "category": "core",
+    "engine": "instant",
+    "description": "CBSE Class 12 CS Trap: Mutable list referencing and shared heap mutation"
+  },
+  "funcCall": {
+    "id": "funcCall",
+    "folder": "func_call",
+    "title": "Functions & Scope",
+    "category": "core",
+    "engine": "instant",
+    "description": "CBSE Class 12: Function definition, parameter passing, return values, and local frame scope"
+  },
+  "recursion": {
+    "id": "recursion",
+    "folder": "recursion",
+    "title": "Recursion fact(4)",
+    "category": "core",
+    "engine": "instant",
+    "description": "CBSE Class 12: Recursive call stack push and unwinding for factorial calculation"
+  },
+  "whileLoop": {
+    "id": "whileLoop",
+    "folder": "while_loop",
+    "title": "While Countdown",
+    "category": "core",
+    "engine": "instant",
+    "description": "CBSE Class 11: Indefinite while loop condition checking and loop counter decrement"
+  },
+  "linearSearch": {
+    "id": "linearSearch",
+    "folder": "linear_search",
+    "title": "Linear Search",
+    "category": "algo",
+    "engine": "instant",
+    "viewMode": "live",
+    "badge": "O(n)",
+    "description": "CBSE Class 12 CS: Sequential scan algorithm inspecting array items from index 0 to n-1"
+  },
+  "binarySearch": {
+    "id": "binarySearch",
+    "folder": "binary_search",
+    "title": "Binary Search",
+    "category": "algo",
+    "engine": "instant",
+    "viewMode": "live",
+    "badge": "O(log n)",
+    "description": "CBSE Class 12 CS: Divide-and-conquer binary search on a sorted list with low, mid, and high pointers"
+  },
+  "bubbleSort": {
+    "id": "bubbleSort",
+    "folder": "bubble_sort",
+    "title": "Bubble Sort",
+    "category": "algo",
+    "engine": "instant",
+    "viewMode": "live",
+    "badge": "O(n²)",
+    "description": "CBSE Class 12 CS: Classic adjacent swap sorting algorithm with pass and arena visualizer modes"
+  },
+  "selectionSort": {
+    "id": "selectionSort",
+    "folder": "selection_sort",
+    "title": "Selection Sort",
+    "category": "algo",
+    "engine": "instant",
+    "viewMode": "live",
+    "badge": "O(n²)",
+    "description": "CBSE Class 12 CS: Selection sort finding the minimum element per pass with min_idx tracking"
+  },
+  "insertionSort": {
+    "id": "insertionSort",
+    "folder": "insertion_sort",
+    "title": "Insertion Sort",
+    "category": "algo",
+    "engine": "instant",
+    "viewMode": "live",
+    "badge": "O(n²)",
+    "description": "CBSE Class 12 CS: Playing card model insertion sort shifting items to insert key in sorted prefix"
+  },
+  "quickSort": {
+    "id": "quickSort",
+    "folder": "quick_sort",
+    "title": "Quick Sort",
+    "category": "algo",
+    "engine": "instant",
+    "viewMode": "live",
+    "badge": "O(n log n)",
+    "description": "CBSE Class 12 CS: Divide-and-conquer partition algorithm with pivot selection and subarray recursion"
+  },
+  "mergeSort": {
+    "id": "mergeSort",
+    "folder": "merge_sort",
+    "title": "Merge Sort",
+    "category": "algo",
+    "engine": "instant",
+    "viewMode": "live",
+    "badge": "O(n log n)",
+    "description": "CBSE Class 12 CS: Stable divide-and-conquer sorting algorithm dividing into halves and merging sorted sublists"
+  },
+  "stackDS": {
+    "id": "stackDS",
+    "folder": "stack_ds",
+    "title": "Stack (LIFO)",
+    "category": "ds",
+    "engine": "instant",
+    "viewMode": "live",
+    "badge": "O(1) Push/Pop",
+    "description": "CBSE Class 12 CS: Last-In, First-Out linear structure with vertical spring beaker visualization and TOS pointer"
+  },
+  "queueDS": {
+    "id": "queueDS",
+    "folder": "queue_ds",
+    "title": "Queue (FIFO)",
+    "category": "ds",
+    "engine": "instant",
+    "viewMode": "live",
+    "badge": "O(1) Enqueue/Dequeue",
+    "description": "CBSE Class 12 CS: First-In, First-Out linear structure with horizontal pipe visualization, Front exit, and Rear insertion"
+  },
+  "graphBFS": {
+    "id": "graphBFS",
+    "folder": "graph_bfs",
+    "title": "Graph BFS (Adjacency List)",
+    "category": "ds",
+    "engine": "instant",
+    "viewMode": "live",
+    "badge": "O(V + E)",
+    "description": "CBSE Class 12 CS: Level-order breadth-first search traversal on an 8-node tree using FIFO queue"
+  },
+  "graphDFS": {
+    "id": "graphDFS",
+    "folder": "graph_dfs",
+    "title": "Graph DFS (Adjacency List)",
+    "category": "ds",
+    "engine": "instant",
+    "viewMode": "live",
+    "badge": "O(V + E)",
+    "description": "CBSE Class 12 CS: Depth-first search with call stack frame recursion and deep backtracking on an 8-node tree"
+  },
+  "graphBFSNodes": {
+    "id": "graphBFSNodes",
+    "folder": "graph_bfs_nodes",
+    "title": "Graph BFS (Nodes & OOP)",
+    "category": "ds",
+    "engine": "real",
+    "viewMode": "live",
+    "badge": "O(V + E) OOP",
+    "description": "Object-Oriented Graph BFS traversal using Vertex Node instances and collections.deque"
+  },
+  "graphDFSOOP": {
+    "id": "graphDFSOOP",
+    "folder": "graph_dfs_oop",
+    "title": "Graph DFS (defaultdict & Stack)",
+    "category": "ds",
+    "engine": "real",
+    "viewMode": "live",
+    "badge": "O(V + E) OOP",
+    "description": "OOP Graph DFS using collections.defaultdict with recursive and iterative stack traversals"
+  },
+  "nextGreater": {
+    "id": "nextGreater",
+    "folder": "next_greater",
+    "title": "Next Greater Element (Stack)",
+    "category": "ds",
+    "engine": "instant",
+    "viewMode": "live",
+    "badge": "O(n) Monotonic",
+    "description": "Technical Interview Pattern: Monotonic decreasing stack to find the next greater element in O(n) linear time"
+  },
+  "ipBarChart": {
+    "id": "ipBarChart",
+    "folder": "comparative_bar_chart",
+    "title": "Comparative Bar Chart (IP)",
+    "category": "ip",
+    "engine": "real",
+    "viewMode": "plot",
+    "description": "CBSE Class 12 IP (065): Multi-column comparative bar chart using Matplotlib Pyplot"
+  },
+  "ipLinePlot": {
+    "id": "ipLinePlot",
+    "folder": "multi_line_trend",
+    "title": "Quarterly Line Plot (IP)",
+    "category": "ip",
+    "engine": "real",
+    "viewMode": "plot",
+    "description": "CBSE Class 12 IP (065): Multi-series quarterly financial trend line chart with custom styling"
+  },
+  "ipHistogram": {
+    "id": "ipHistogram",
+    "folder": "score_histogram",
+    "title": "Score Frequency Histogram (IP)",
+    "category": "ip",
+    "engine": "real",
+    "viewMode": "plot",
+    "description": "CBSE Class 12 IP (065): Binned student exam score frequency distribution histogram"
+  },
+  "ipPandasPlot": {
+    "id": "ipPandasPlot",
+    "folder": "pandas_dataframe",
+    "title": "Pandas DataFrame Plot (IP)",
+    "category": "ip",
+    "engine": "real",
+    "viewMode": "plot",
+    "description": "CBSE Class 12 IP (065): Tabular data analysis with Pandas DataFrame and Matplotlib AQI bar visualization"
+  }
+};
 
 if (typeof window !== 'undefined') {
   window.PRESETS = PRESETS;
+  window.PRESET_METADATA = PRESET_METADATA;
 }
 if (typeof global !== 'undefined') {
   global.PRESETS = PRESETS;
+  global.PRESET_METADATA = PRESET_METADATA;
 }

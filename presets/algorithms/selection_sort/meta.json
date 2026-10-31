@@ -1,0 +1,10 @@
+{
+  "id": "selectionSort",
+  "folder": "selection_sort",
+  "title": "Selection Sort",
+  "category": "algo",
+  "engine": "instant",
+  "viewMode": "live",
+  "badge": "O(n²)",
+  "description": "CBSE Class 12 CS: Selection sort finding the minimum element per pass with min_idx tracking"
+}

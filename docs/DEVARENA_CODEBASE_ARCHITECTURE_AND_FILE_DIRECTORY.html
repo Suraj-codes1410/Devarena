@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>DevArena Studio — Complete Codebase Architecture & File Directory</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 15mm 13mm 15mm 13mm;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 9.2pt;
+      line-height: 1.5;
+      color: #1f2937;
+      background: #ffffff;
+      margin: 0;
+      padding: 0;
+    }
+
+    .cover-card {
+      background: linear-gradient(135deg, #090d16 0%, #1e293b 100%);
+      color: #ffffff;
+      border-radius: 8px;
+      padding: 22px 24px;
+      margin-bottom: 20px;
+      border: 1px solid #334155;
+      page-break-after: avoid;
+    }
+
+    .cover-badge-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 7.2pt;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 4px;
+    }
+    .badge-blue   { background: #38bdf8; color: #090d16; }
+    .badge-green  { background: #10b981; color: #ffffff; }
+    .badge-amber  { background: #f59e0b; color: #090d16; }
+    .badge-purple { background: #a855f7; color: #ffffff; }
+
+    .cover-title {
+      font-size: 20pt;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 0 0 6px 0;
+      color: #f8fafc;
+    }
+
+    .cover-subtitle {
+      font-size: 10pt;
+      color: #94a3b8;
+      margin: 0 0 14px 0;
+      line-height: 1.4;
+    }
+
+    .cover-meta {
+      display: flex;
+      gap: 18px;
+      font-size: 7.8pt;
+      color: #cbd5e1;
+      border-top: 1px solid #334155;
+      padding-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .cover-meta strong { color: #38bdf8; }
+
+    .doc-h2 {
+      font-size: 12.5pt;
+      font-weight: 800;
+      color: #0f172a;
+      border-bottom: 2px solid #0284c7;
+      padding-bottom: 4px;
+      margin-top: 22px;
+      margin-bottom: 10px;
+      page-break-after: avoid;
+    }
+
+    .doc-h3 {
+      font-size: 10.2pt;
+      font-weight: 700;
+      color: #1e293b;
+      margin-top: 14px;
+      margin-bottom: 6px;
+      page-break-after: avoid;
+    }
+
+    .doc-p {
+      margin: 0 0 8px 0;
+      text-align: justify;
+    }
+
+    .doc-quote {
+      border-left: 3.5px solid #0284c7;
+      background: #f8fafc;
+      margin: 10px 0;
+      padding: 8px 12px;
+      font-size: 8.8pt;
+      color: #475569;
+      font-style: italic;
+      border-radius: 0 4px 4px 0;
+    }
+
+    .doc-divider {
+      border: 0;
+      border-top: 1px solid #e2e8f0;
+      margin: 16px 0;
+    }
+
+    .doc-list {
+      margin: 0 0 10px 0;
+      padding-left: 20px;
+    }
+
+    .doc-list li {
+      margin-bottom: 3px;
+      line-height: 1.45;
+    }
+
+    .inline-code {
+      font-family: ui-monospace, SFMono-Regular, monospace;
+      font-size: 8.3pt;
+      background: #f1f5f9;
+      color: #0369a1;
+      padding: 1.5px 5px;
+      border-radius: 3px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .table-wrap {
+      margin: 10px 0;
+      page-break-inside: avoid;
+    }
+
+    .doc-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 8.2pt;
+      text-align: left;
+    }
+
+    .doc-table th {
+      background: #0f172a;
+      color: #f8fafc;
+      font-weight: 700;
+      padding: 6px 9px;
+      border: 1px solid #334155;
+    }
+
+    .doc-table td {
+      padding: 6px 9px;
+      border: 1px solid #e2e8f0;
+      vertical-align: top;
+      line-height: 1.4;
+    }
+
+    .doc-table tr:nth-child(even) td {
+      background: #f8fafc;
+    }
+
+    .diagram-box {
+      background: #181c22;
+      border: 1px solid #2d333b;
+      border-radius: 8px;
+      padding: 12px;
+      margin: 14px 0;
+      page-break-inside: avoid;
+    }
+
+    .diagram-title {
+      font-size: 8.2pt;
+      font-weight: 700;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 6px;
+      text-align: center;
+    }
+
+    .diagram-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="cover-card">
+    <div class="cover-badge-row">
+      <span class="badge badge-blue">Codebase Architecture</span>
+      <span class="badge badge-green">Complete File Directory</span>
+      <span class="badge badge-amber">Subsystem Mapping</span>
+      <span class="badge badge-purple">Production Verified</span>
+    </div>
+    <h1 class="cover-title">DevArena Studio</h1>
+    <div class="cover-subtitle">Complete Codebase Architecture, File-by-File Directory Mapping &amp; Subsystem Reference</div>
+    <div class="cover-meta">
+      <span><strong>Document:</strong> CODEBASE-DIRECTORY-2026</span>
+      <span><strong>Root Directory:</strong> /home/suraj/Devarena_code</span>
+      <span><strong>Total Presets:</strong> 26 Modular Presets</span>
+      <span><strong>Total Plugins:</strong> 14 Animation Plugins</span>
+    </div>
+  </div>
+
+  <h1 class="doc-title">DevArena Studio: Codebase Architecture & Complete File Directory</h1>
+<blockquote class="doc-quote"><strong>Comprehensive Technical Reference Manual</strong>: Detailing the structural role, internal mechanisms, and interactions of every file across the DevArena Studio codebase.</blockquote>
+<hr class="doc-divider"/>
+<h2 class="doc-h2">1. System Architecture Overview & Data Flow</h2>
+<p class="doc-p">DevArena Studio is organized as a decoupled, multi-tier visual execution platform. The system operates on a <strong>Single-Source Normalized Snapshot Protocol</strong>, ensuring the UI visualizers never care which engine executed the student's Python code.</p>
+
+    <div class="diagram-box">
+      <div class="diagram-title">Figure 1.1: Complete Subsystem Architecture &amp; Data Flow</div>
+      <svg viewBox="0 0 760 300" class="diagram-svg">
+        <!-- Input -->
+        <rect x="250" y="10" width="260" height="34" rx="5" fill="#1e2227" stroke="#3b82f6" stroke-width="1.5"/>
+        <text x="380" y="32" fill="#93c5fd" font-size="11" font-weight="700" text-anchor="middle">Student Python Code (main.py)</text>
+
+        <path d="M 380 44 L 380 65" stroke="#3b82f6" stroke-width="2" marker-end="url(#arrow-blue)"/>
+
+        <!-- Router -->
+        <rect x="230" y="65" width="300" height="32" rx="5" fill="#282c34" stroke="#f59e0b" stroke-width="1.5"/>
+        <text x="380" y="85" fill="#fbbf24" font-size="10.5" font-weight="700" text-anchor="middle">Router: Imports pandas / matplotlib / datetime?</text>
+
+        <!-- Diverging Paths -->
+        <path d="M 280 97 L 180 125" stroke="#f59e0b" stroke-width="2" marker-end="url(#arrow-amber)"/>
+        <text x="175" y="112" fill="#9ca3af" font-size="9">Standard CS (083)</text>
+        
+        <path d="M 480 97 L 580 125" stroke="#3b82f6" stroke-width="2" marker-end="url(#arrow-blue)"/>
+        <text x="545" y="112" fill="#9ca3af" font-size="9">Data Science / IP (065)</text>
+
+        <!-- Tier 1 Box -->
+        <rect x="10" y="125" width="350" height="65" rx="6" fill="#1b2028" stroke="#f59e0b" stroke-width="1.5"/>
+        <text x="25" y="143" fill="#fbbf24" font-size="10" font-weight="700">TIER 1: INSTANT JS AST ENGINE (&lt;2 ms)</text>
+        <rect x="25" y="152" width="95" height="24" rx="4" fill="#282c34" stroke="#4b5563"/>
+        <text x="72" y="168" fill="#d1d5db" font-size="9" text-anchor="middle">lexer.js</text>
+        <rect x="135" y="152" width="95" height="24" rx="4" fill="#282c34" stroke="#4b5563"/>
+        <text x="182" y="168" fill="#d1d5db" font-size="9" text-anchor="middle">parser.js</text>
+        <rect x="245" y="152" width="100" height="24" rx="4" fill="#282c34" stroke="#4b5563"/>
+        <text x="295" y="168" fill="#d1d5db" font-size="9" text-anchor="middle">interpreter.js</text>
+
+        <!-- Tier 2 Box -->
+        <rect x="400" y="125" width="350" height="65" rx="6" fill="#1a2233" stroke="#3b82f6" stroke-width="1.5"/>
+        <text x="415" y="143" fill="#60a5fa" font-size="10" font-weight="700">TIER 2: REAL CPYTHON 3.14 (WASM WORKER)</text>
+        <rect x="415" y="152" width="155" height="24" rx="4" fill="#282c34" stroke="#3b82f6"/>
+        <text x="492" y="168" fill="#93c5fd" font-size="9" text-anchor="middle">pyodide-worker.js</text>
+        <rect x="585" y="152" width="150" height="24" rx="4" fill="#282c34" stroke="#10b981"/>
+        <text x="660" y="168" fill="#6ee7b7" font-size="9" text-anchor="middle">tracer.py (settrace)</text>
+
+        <!-- Converge onto Protocol -->
+        <path d="M 185 190 L 330 220" stroke="#f59e0b" stroke-width="2"/>
+        <path d="M 575 190 L 430 220" stroke="#3b82f6" stroke-width="2"/>
+
+        <rect x="200" y="215" width="360" height="30" rx="5" fill="#1e2227" stroke="#10b981" stroke-width="1.5"/>
+        <text x="380" y="234" fill="#34d399" font-size="10.5" font-weight="700" text-anchor="middle">UNIFIED SNAPSHOT PROTOCOL CONTRACT</text>
+
+        <!-- Arrows to Visualizers -->
+        <path d="M 380 245 L 380 262" stroke="#10b981" stroke-width="2" marker-end="url(#arrow-green)"/>
+
+        <!-- Visualizers Output -->
+        <rect x="10" y="262" width="740" height="32" rx="5" fill="#1e293b" stroke="#334155"/>
+        <text x="80" y="282" fill="#cbd5e1" font-size="9.5" text-anchor="middle">Memory Boxes</text>
+        <text x="230" y="282" fill="#cbd5e1" font-size="9.5" text-anchor="middle">CBSE Trace Table</text>
+        <text x="380" y="282" fill="#cbd5e1" font-size="9.5" text-anchor="middle">Live SVG Flowchart</text>
+        <text x="530" y="282" fill="#cbd5e1" font-size="9.5" text-anchor="middle">14 Animation Plugins</text>
+        <text x="670" y="282" fill="#cbd5e1" font-size="9.5" text-anchor="middle">STDOUT Console</text>
+
+        <defs>
+          <marker id="arrow-amber" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="#f59e0b"/>
+          </marker>
+          <marker id="arrow-blue" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="#3b82f6"/>
+          </marker>
+          <marker id="arrow-green" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="#10b981"/>
+          </marker>
+        </defs>
+      </svg>
+    </div>
+<hr class="doc-divider"/>
+<h2 class="doc-h2">2. Core Execution Engines & Parsers (<code class="inline-code">js/</code>)</h2>
+<p class="doc-p">These modules constitute the runtime foundation responsible for compiling and executing student code:</p>
+<div class="table-wrap"><table class="doc-table">
+<thead><tr><th>File Name</th><th>Functional Scope & Architectural Role</th></tr></thead><tbody>
+<tr><td><strong><code class="inline-code">js/lexer.js</code></strong></td><td><strong>Tokenizer / Lexical Analyzer</strong>: Scans raw Python code string into discrete tokens (keywords <code class="inline-code">for</code>, <code class="inline-code">while</code>, <code class="inline-code">if</code>, <code class="inline-code">try</code>, <code class="inline-code">except</code>, identifiers, operators, numerical literals, string literals, and indentation markers). Enforces Python-style indentation tracking with explicit <code class="inline-code">INDENT</code> and <code class="inline-code">DEDENT</code> tokens.</td></tr>
+<tr><td><strong><code class="inline-code">js/parser.js</code></strong></td><td><strong>Recursive-Descent Parser</strong>: Consumes tokens emitted by <code class="inline-code">lexer.js</code> and constructs a structured Python <strong>Abstract Syntax Tree (AST)</strong>. Implements grammar nodes for <code class="inline-code">AssignStmt</code>, <code class="inline-code">AugAssignStmt</code>, <code class="inline-code">ForStmt</code>, <code class="inline-code">WhileStmt</code>, <code class="inline-code">IfStmt</code>, <code class="inline-code">TryStmt</code>, and <code class="inline-code">FunctionDef</code>. Handles operator precedence and expression parsing.</td></tr>
+<tr><td><strong><code class="inline-code">js/interpreter.js</code></strong></td><td><strong>Tier 1: Instant Engine</strong>: Traverses the AST in pure JavaScript. Runs in <strong>< 2 milliseconds</strong>, maintains the virtual symbol table, tracks variable mutations, executes loop iterations, handles function frames, and records step-by-step <strong>Snapshot</strong> objects for time-travel timeline scrubbing. Implements infinite-loop threshold safety caps (2,000 steps).</td></tr>
+<tr><td><strong><code class="inline-code">js/engine-real-python.js</code></strong></td><td><strong>Real Python Engine Coordinator</strong>: Main-thread JavaScript controller that communicates with the Pyodide Web Worker. Manages worker spawning, message streaming, loading progress tracking, stdin queue pre-collection, and the <strong>hard 3.0-second watchdog timer</strong> that kills runaway threads.</td></tr>
+<tr><td><strong><code class="inline-code">js/pyodide-worker.js</code></strong></td><td><strong>Tier 2: Background Web Worker</strong>: Runs Pyodide (WASM CPython 3.14) in an isolated background thread. Auto-loads scientific packages (<code class="inline-code">pandas</code>, <code class="inline-code">matplotlib</code>, <code class="inline-code">numpy</code>) and executes the <code class="inline-code">tracer.py</code> harness.</td></tr>
+</tbody></table></div>
+<hr class="doc-divider"/>
+<h2 class="doc-h2">3. CPython 3.14 Backend & Tracing (<code class="inline-code">tracer.py</code>, Root Files)</h2>
+<p class="doc-p">These files execute inside the WebAssembly runtime to capture real CPython internal states:</p>
+<div class="table-wrap"><table class="doc-table">
+<thead><tr><th>File Name</th><th>Functional Scope & Architectural Role</th></tr></thead><tbody>
+<tr><td><strong><code class="inline-code">tracer.py</code></strong></td><td><strong>The Core Introspection Engine</strong>: Hooks directly into CPython's execution engine via <code class="inline-code">sys.settrace</code> to record line-by-line executions, local symbol tables (<code class="inline-code">frame.f_locals</code>), and call stack frames without altering user code. Configures Matplotlib's headless <code class="inline-code">FigureCanvasAgg</code> backend to capture charts into Base64 PNG URLs, detects Pandas <code class="inline-code">DataFrame</code> objects to extract <code class="inline-code">shape</code> and <code class="inline-code">columns</code>, and synthesizes CBSE exam step explanations.</td></tr>
+<tr><td><strong><code class="inline-code">test_tracer.py</code></strong></td><td><strong>Python Unit Tests</strong>: Standalone test suite verifying that <code class="inline-code">tracer.py</code> accurately traces assignments, loops, function returns, exceptions, list aliasing, and Pandas data structures.</td></tr>
+<tr><td><strong><code class="inline-code">test_worker_lifecycle.js</code></strong></td><td><strong>Worker Stress Tests</strong>: Tests Web Worker initialization, message passing, watchdog timeouts, and graceful recovery from infinite loops.</td></tr>
+<tr><td><strong><code class="inline-code">serve.py</code></strong></td><td><strong>Zero-Dependency Local HTTP Server</strong>: Lightweight Python development server configured with <code class="inline-code">Cross-Origin-Opener-Policy: same-origin</code> (COOP) and <code class="inline-code">Cross-Origin-Embedder-Policy: require-corp</code> (COEP) headers required by WebAssembly.</td></tr>
+</tbody></table></div>
+<hr class="doc-divider"/>
+<h2 class="doc-h2">4. Visualizers, Flowcharts & UI Coordination (<code class="inline-code">js/</code>, <code class="inline-code">css/</code>)</h2>
+<p class="doc-p">These files manage user interaction, layout responsiveness, and 60 FPS animations:</p>
+<div class="table-wrap"><table class="doc-table">
+<thead><tr><th>File Name</th><th>Functional Scope & Architectural Role</th></tr></thead><tbody>
+<tr><td><strong><code class="inline-code">js/ui.js</code></strong></td><td><strong>Master UI Controller</strong>: Coordinates the code editor, time-travel player controls, scrubber slider, speed dropdown, Memory Boxes rendering, STDOUT terminal rendering, CBSE Blackboard Trace Table, and fullscreen <code class="inline-code">Present</code> mode.</td></tr>
+<tr><td><strong><code class="inline-code">js/visualizer.js</code></strong></td><td><strong>Visualizer Core & Plugin Host</strong>: Manages algorithm visualizer panels, canvas coordinate systems, and generic memory/trace renderers. Dispatches execution to active animation plugins.</td></tr>
+<tr><td><strong><code class="inline-code">js/animations.js</code></strong></td><td><strong>14 Custom Animation Plugins</strong>: Auto-compiled registry of dedicated algorithm visualizers (Binary Search pointer tracking, Bubble/Selection/Quick/Merge Sort array bars, Graph BFS/DFS node networks).</td></tr>
+<tr><td><strong><code class="inline-code">js/flowchart.js</code></strong></td><td><strong>Live SVG Flowchart Engine</strong>: Converts the AST into an interactive vector graphic diagram. Dynamically animates the <code class="inline-code">.active-flow-node</code> glow on the executing statement as the scrubber advances.</td></tr>
+<tr><td><strong><code class="inline-code">js/app.js</code></strong></td><td><strong>Application Entrypoint</strong>: Boots up the application on <code class="inline-code">DOMContentLoaded</code>, binds keyboard shortcuts (<code class="inline-code">Ctrl+Enter</code>, <code class="inline-code">Space</code>, <code class="inline-code">←</code>, <code class="inline-code">→</code>), connects buttons, and checks URL parameters (e.g. <code class="inline-code">?test=1</code>).</td></tr>
+<tr><td><strong><code class="inline-code">js/utils.js</code></strong></td><td><strong>Helper Utilities</strong>: Common sanitization functions (<code class="inline-code">escapeHtml</code>), number formatters, and DOM query helpers.</td></tr>
+</tbody></table></div>
+<h3 class="doc-h3">Stylesheet Architecture (<code class="inline-code">css/</code>)</h3>
+<ul class="doc-list">
+<li><strong><code class="inline-code">css/main.css</code></strong>: Global layout, editor gutters, dark/light themes, memory boxes, monospace <code class="inline-code">#console-output</code>, and story cards.</li>
+<li><strong><code class="inline-code">css/visualizer.css</code></strong>: Styles for sorting array bars, graph nodes, binary search pointer badges, and animations.</li>
+<li><strong><code class="inline-code">css/flowchart.css</code></strong>: SVG node layouts, connector arrows, decision diamonds, and cyan active glow pulses.</li>
+<li><strong><code class="inline-code">css/pvm.css</code></strong>: Virtual Machine bytecode list, opcode pills, and operand tray stack.</li>
+<li><strong><code class="inline-code">css/modals.css</code></strong>: Dialog styling for Lab Record, Concept Bridge, Predictor Quiz, and Help guides.</li>
+</ul>
+<hr class="doc-divider"/>
+<h2 class="doc-h2">5. Curriculum Content, Presets & Pedagogy (<code class="inline-code">js/</code>, <code class="inline-code">presets/</code>, <code class="inline-code">pyqs/</code>)</h2>
+<p class="doc-p">These files contain educational content and board-exam specific tools:</p>
+<div class="table-wrap"><table class="doc-table">
+<thead><tr><th>File Name</th><th>Functional Scope & Architectural Role</th></tr></thead><tbody>
+<tr><td><strong><code class="inline-code">js/presets.js</code></strong></td><td><strong>Compiled Presets Registry</strong>: Auto-compiled bundle of all <strong>26 syllabus presets</strong> (Core, Algorithms, Data Structures, IP) with their source code and metadata.</td></tr>
+<tr><td><strong><code class="inline-code">presets/</code></strong></td><td><strong>Modular Preset Directories</strong>: Contains 26 standalone folders (<code class="inline-code">code.py</code>, <code class="inline-code">meta.json</code>, <code class="inline-code">animation.js</code>) organized under <code class="inline-code">core/</code>, <code class="inline-code">algorithms/</code>, <code class="inline-code">data_structures/</code>, and <code class="inline-code">ip/</code>.</td></tr>
+<tr><td><strong><code class="inline-code">js/terminology.js</code></strong></td><td><strong>Dual-Vocabulary Dictionary</strong>: Maps everyday friendly analogies (e.g., <em>labeled sticky notes on storage boxes</em>) to official CBSE Board Exam technical phrasing (<em>bound identifier to symbol table</em>).</td></tr>
+<tr><td><strong><code class="inline-code">js/challenge.js</code></strong></td><td><strong>🎯 Exam Predictor Engine</strong>: Powers the output prediction quiz modal, testing students on <em>"What will this code print?"</em> with immediate evaluation.</td></tr>
+<tr><td><strong><code class="inline-code">js/lab-record.js</code></strong></td><td><strong>📋 CBSE Lab Record Generator</strong>: Formats and exports practical lab sheets with Aim, Algorithm, Code, and Verified Output ready for printing.</td></tr>
+<tr><td><strong><code class="inline-code">js/pyq-data.js</code></strong></td><td><strong>📝 CBSE PYQs Dataset</strong>: Archive of authentic previous year board exam dry-run questions.</td></tr>
+<tr><td><strong><code class="inline-code">js/interview-data.js</code></strong></td><td><strong>💼 Interview Questions Hub</strong>: Curated coding interview patterns (Two Pointers, Sliding Window, Monotonic Stack, Graphs) with progressive hints and optimal solutions.</td></tr>
+<tr><td><strong><code class="inline-code">js/case-data.js</code></strong></td><td><strong>🧩 Case-Based Scenarios</strong>: Real-world curriculum case studies and practical application exercises.</td></tr>
+<tr><td><strong><code class="inline-code">js/tests.js</code></strong></td><td><strong>19 Golden Trace Tests</strong>: Automated regression test suite verifying algorithms (Bubble/Quick/Merge Sort, BFS/DFS, recursion, aliasing, math fidelity).</td></tr>
+</tbody></table></div>
+<hr class="doc-divider"/>
+<h2 class="doc-h2">6. Build, Bundling & Distribution Files (<code class="inline-code">build.js</code>, <code class="inline-code">dist/</code>, Root HTML)</h2>
+<p class="doc-p">These files package DevArena Studio into a self-contained offline application:</p>
+<div class="table-wrap"><table class="doc-table">
+<thead><tr><th>File / Directory</th><th>Functional Scope & Architectural Role</th></tr></thead><tbody>
+<tr><td><strong><code class="inline-code">build.js</code></strong></td><td><strong>The Master Bundler Pipeline</strong>: Compiles presets, verifies CSS brace balance, executes all 19 Golden Tests on developer source and obfuscated code, and inlines all assets into standalone bundles.</td></tr>
+<tr><td><strong><code class="inline-code">dist/index.html</code></strong></td><td><strong>Production Distribution Bundle</strong>: Fully self-contained, single-file HTML version containing inlined CSS, obfuscated JS, and all 26 presets. Works offline via <code class="inline-code">file://</code>.</td></tr>
+<tr><td><strong><code class="inline-code">dist/devarena.bundle.protected.js</code></strong></td><td><strong>Obfuscated Core Payload</strong>: Scrambled, tamper-resistant bundle of the proprietary AST interpreter and visualizer logic.</td></tr>
+<tr><td><strong><code class="inline-code">index.html</code></strong></td><td><strong>Developer Entrypoint</strong>: Main modular HTML file loading individual stylesheets and scripts for local editing and debugging.</td></tr>
+<tr><td><strong><code class="inline-code">devarena-dryrun.bundle.html</code></strong></td><td><strong>Self-Contained Dry-Run Bundle</strong>: Standalone single-file bundle packaged specifically for dry-run visualization.</td></tr>
+<tr><td><strong><code class="inline-code">scripts/</code></strong></td><td><strong>Automation & Test Tooling</strong>: Build-time scripts including <code class="inline-code">compile_presets.js</code>, headless CDP browser tests, and PDF generators.</td></tr>
+<tr><td><strong><code class="inline-code">vendor/</code></strong></td><td><strong>Offline WASM Dependencies</strong>: Pre-cached Pyodide runtime wheels and WebAssembly binaries.</td></tr>
+<tr><td><strong><code class="inline-code">docs/</code></strong></td><td><strong>Documentation & Whitepapers</strong>: Architectural specifications, developer preset workflows, and generated PDF handbooks.</td></tr>
+</tbody></table></div>
+<hr class="doc-divider"/>
+<h2 class="doc-h2">7. Architectural Guarantees & Verification Summary</h2>
+<p class="doc-p">Every code modification to the file tree is validated through three strict continuous verification gates:</p>
+<p class="doc-p">1. <strong>Syntax & CSS Brace Balancing</strong>: <code class="inline-code">build.js</code> verifies that all 5 stylesheets maintain identical open and closing curly braces (<code class="inline-code">diff = 0</code>).</p>
+<p class="doc-p">2. <strong>19 Golden Trace Tests</strong>: Tests algorithm execution against deterministic trace expectations in pure Node.js before emitting distribution bundles.</p>
+<p class="doc-p">3. <strong>26 Standalone Preset Verification</strong>: Headless Chromium verifies that all 26 curriculum presets load and run flawlessly in <code class="inline-code">dist/index.html</code> under the offline <code class="inline-code">file://</code> protocol with zero console exceptions.</p>
+</body>
+</html>

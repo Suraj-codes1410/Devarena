@@ -1,0 +1,10 @@
+{
+  "id": "graphDFS",
+  "folder": "graph_dfs",
+  "title": "Graph DFS (Adjacency List)",
+  "category": "ds",
+  "engine": "instant",
+  "viewMode": "live",
+  "badge": "O(V + E)",
+  "description": "CBSE Class 12 CS: Depth-first search with call stack frame recursion and deep backtracking on an 8-node tree"
+}

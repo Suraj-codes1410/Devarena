@@ -596,6 +596,17 @@ var FlowchartEngine = (function() {
 
               curY += node.h + 46;
               lastExit = { id: node.id, cx: channelX, y: node.y + node.h };
+            } else if (stmt.type === "TryStmt") {
+              if (stmt.tryBlock) {
+                layoutBlock(stmt.tryBlock, depth, channelX, loopGutter, bypassGutter);
+              }
+              if (stmt.handlers) {
+                for (const h of stmt.handlers) {
+                  if (h.body) {
+                    layoutBlock(h.body, depth + 1, channelX, loopGutter, bypassGutter);
+                  }
+                }
+              }
             }
           }
         }

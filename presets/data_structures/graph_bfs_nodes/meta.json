@@ -1,0 +1,10 @@
+{
+  "id": "graphBFSNodes",
+  "folder": "graph_bfs_nodes",
+  "title": "Graph BFS (Nodes & OOP)",
+  "category": "ds",
+  "engine": "real",
+  "viewMode": "live",
+  "badge": "O(V + E) OOP",
+  "description": "Object-Oriented Graph BFS traversal using Vertex Node instances and collections.deque"
+}

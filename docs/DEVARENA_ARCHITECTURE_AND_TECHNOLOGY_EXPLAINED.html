@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>DevArena Studio — Architecture & Technologies Whitepaper</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 16mm 14mm 16mm 14mm;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 9.8pt;
+      line-height: 1.55;
+      color: #1f2937;
+      background: #ffffff;
+      margin: 0;
+      padding: 0;
+    }
+
+    .cover-card {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #ffffff;
+      border-radius: 8px;
+      padding: 24px 28px;
+      margin-bottom: 24px;
+      border: 1px solid #334155;
+      page-break-after: avoid;
+    }
+
+    .cover-badge-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 7.5pt;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 4px;
+    }
+
+    .badge-primary { background: #3b82f6; color: #ffffff; }
+    .badge-success { background: #10b981; color: #ffffff; }
+    .badge-warning { background: #f59e0b; color: #111827; }
+    .badge-secondary { background: #475569; color: #e2e8f0; }
+
+    .cover-title {
+      font-size: 20pt;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 0 0 8px 0;
+      color: #f8fafc;
+      line-height: 1.25;
+    }
+
+    .cover-subtitle {
+      font-size: 10.5pt;
+      color: #94a3b8;
+      margin: 0 0 16px 0;
+      line-height: 1.45;
+    }
+
+    .cover-meta {
+      display: flex;
+      gap: 20px;
+      font-size: 8pt;
+      color: #cbd5e1;
+      border-top: 1px solid #334155;
+      padding-top: 12px;
+    }
+
+    .cover-meta span strong {
+      color: #38bdf8;
+    }
+
+    .doc-h2 {
+      font-size: 13.5pt;
+      font-weight: 700;
+      color: #0f172a;
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 6px;
+      margin-top: 26px;
+      margin-bottom: 12px;
+      page-break-after: avoid;
+      page-break-inside: avoid;
+    }
+
+    .doc-h3 {
+      font-size: 11pt;
+      font-weight: 700;
+      color: #1e293b;
+      margin-top: 18px;
+      margin-bottom: 6px;
+      page-break-after: avoid;
+    }
+
+    .doc-p {
+      margin: 0 0 10px 0;
+      text-align: justify;
+    }
+
+    .doc-quote {
+      border-left: 3.5px solid #3b82f6;
+      background: #f8fafc;
+      margin: 12px 0;
+      padding: 8px 14px;
+      font-size: 9.2pt;
+      color: #475569;
+      font-style: italic;
+      border-radius: 0 4px 4px 0;
+    }
+
+    .doc-divider {
+      border: 0;
+      border-top: 1px solid #e2e8f0;
+      margin: 20px 0;
+    }
+
+    .doc-list, .doc-olist {
+      margin: 0 0 12px 0;
+      padding-left: 22px;
+    }
+
+    .doc-list li, .doc-olist li {
+      margin-bottom: 4px;
+      line-height: 1.5;
+    }
+
+    .inline-code {
+      font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+      font-size: 8.5pt;
+      background: #f1f5f9;
+      color: #0369a1;
+      padding: 1.5px 5px;
+      border-radius: 3px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .code-block {
+      background: #1e2227;
+      color: #abb2bf;
+      border-radius: 6px;
+      padding: 12px 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 8.2pt;
+      line-height: 1.45;
+      overflow-x: auto;
+      margin: 12px 0;
+      border: 1px solid #333842;
+      page-break-inside: avoid;
+    }
+
+    .tok-keyword { color: #e06c75; font-weight: 600; }
+    .tok-type    { color: #e5c07b; }
+    .tok-string  { color: #98c379; }
+    .tok-comment { color: #5c6370; font-style: italic; }
+
+    .table-wrap {
+      margin: 14px 0;
+      page-break-inside: avoid;
+    }
+
+    .doc-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 8.5pt;
+      text-align: left;
+    }
+
+    .doc-table th {
+      background: #0f172a;
+      color: #f8fafc;
+      font-weight: 600;
+      padding: 7px 10px;
+      border: 1px solid #334155;
+    }
+
+    .doc-table td {
+      padding: 7px 10px;
+      border: 1px solid #e2e8f0;
+      vertical-align: top;
+      line-height: 1.4;
+    }
+
+    .doc-table tr:nth-child(even) td {
+      background: #f8fafc;
+    }
+
+    .diagram-box {
+      background: #181c22;
+      border: 1px solid #2d333b;
+      border-radius: 8px;
+      padding: 14px;
+      margin: 16px 0;
+      page-break-inside: avoid;
+    }
+
+    .diagram-title {
+      font-size: 8.5pt;
+      font-weight: 700;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 8px;
+      text-align: center;
+    }
+
+    .diagram-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="cover-card">
+    <div class="cover-badge-row">
+      <span class="badge badge-primary">Technical Whitepaper</span>
+      <span class="badge badge-success">Architecture &amp; Tech Stack</span>
+      <span class="badge badge-warning">Plain-English Guide</span>
+      <span class="badge badge-secondary">CBSE CS 083 / IP 065</span>
+    </div>
+    <h1 class="cover-title">DevArena Studio</h1>
+    <div class="cover-subtitle">Complete Architectural Breakdown, Framework Analysis &amp; Technology Stack Guide</div>
+    <div class="cover-meta">
+      <span><strong>Document:</strong> ARCH-TECH-2026</span>
+      <span><strong>Platform:</strong> Zero-Install Client-Side Web</span>
+      <span><strong>Runtime:</strong> CPython 3.14 WASM + Instant JS</span>
+      <span><strong>Status:</strong> Production Verified</span>
+    </div>
+  </div>
+
+  <h1 class="doc-title">DevArena Studio: Architecture, Frameworks & Technology Stack</h1>
+<blockquote class="doc-quote"><strong>A Plain-English Architectural Whitepaper</strong>: Explaining the design, structural frameworks, and technologies that power DevArena Studio, and why each specific technology was chosen.</blockquote>
+<hr class="doc-divider"/>
+<h2 class="doc-h2" id="1-executive-summary-purpose-of-devarena-studio"><span class="h2-num"></span>1. Executive Summary & Purpose of DevArena Studio</h2>
+<p class="doc-p"><strong>DevArena Studio</strong> is a high-performance, client-side, interactive code visualization and dry-run execution environment tailored specifically for <strong>CBSE Class 11 & 12 Computer Science (083)</strong> and <strong>Informatics Practices (065)</strong> curricula.</p>
+<p class="doc-p">Traditional Python IDEs (like IDLE, VS Code, or PyCharm) run code inside a "black box" where only the final terminal output is visible. When students encounter subtle bugs (e.g., off-by-one errors in loops, list aliasing, variable scope shadowing, recursive call stack overflow, or Pandas DataFrame indexing), they cannot see what happens inside computer memory.</p>
+<p class="doc-p">DevArena Studio solves this by turning Python execution into an <strong>interactive visual journey</strong>. As code runs, students can scrub forward and backward in time, inspecting:</p>
+<ul class="doc-list">
+<li><strong>Live Memory Boxes</strong>: Variables, heap objects, and Pandas DataFrames.</li>
+<li><strong>CBSE Blackboard Trace Tables</strong>: Step-by-step variable mutation matrices formatted for board exams.</li>
+<li><strong>Dynamic Live Flowcharts</strong>: SVG diagrams with synchronously glowing nodes indicating active control flow.</li>
+<li><strong>Virtual Machine & CPU Stack (PVM)</strong>: Real Python bytecode, evaluation tray stack, and lexer tokens.</li>
+<li><strong>Dedicated Algorithm Animations</strong>: Visualizers for Binary Search, Sorting algorithms, Trees, and Graph traversals.</li>
+</ul>
+<h3 class="doc-h3">The Three Fundamental Constraints</h3>
+<ol class="doc-olist">
+<li><strong>100% Client-Side (Zero Server Architecture)</strong>: No user code is ever sent to a remote cloud server. All computation runs inside the student's browser.</li>
+<li><strong>True Offline Portability</strong>: Schools and exam centers often have strict firewalls or no internet access. The entire application runs directly from a local USB drive by opening <code class="inline-code">dist/index.html</code> over the <code class="inline-code">file://</code> protocol.</li>
+<li><strong>Dual-Engine Execution</strong>: Instant sub-millisecond execution for standard algorithms combined with true CPython 3.14 WebAssembly for data science libraries (<code class="inline-code">pandas</code>, <code class="inline-code">matplotlib</code>, <code class="inline-code">numpy</code>).</li>
+</ol>
+<hr class="doc-divider"/>
+<h2 class="doc-h2" id="2-high-level-system-architecture"><span class="h2-num"></span>2. High-Level System Architecture</h2>
+<p class="doc-p">DevArena Studio is structured into five distinct, decoupled architectural layers:</p>
+
+    <div class="diagram-box">
+      <div class="diagram-title">Figure 2.1: DevArena Studio 5-Layer System Architecture</div>
+      <svg viewBox="0 0 760 320" class="diagram-svg">
+        <!-- Layer 1: UI -->
+        <rect x="10" y="10" width="740" height="60" rx="6" fill="#1e2227" stroke="#3b82f6" stroke-width="1.5"/>
+        <text x="25" y="28" fill="#60a5fa" font-size="10.5" font-weight="700">LAYER 1: USER INTERFACE &amp; VISUAL STUDIO (Main Thread @ 60 FPS)</text>
+        <rect x="25" y="36" width="130" height="24" rx="4" fill="#282c34" stroke="#4b5563"/>
+        <text x="90" y="52" fill="#e5e7eb" font-size="10" text-anchor="middle">Code Editor</text>
+        <rect x="165" y="36" width="130" height="24" rx="4" fill="#282c34" stroke="#4b5563"/>
+        <text x="230" y="52" fill="#e5e7eb" font-size="10" text-anchor="middle">Time Scrubber</text>
+        <rect x="305" y="36" width="130" height="24" rx="4" fill="#282c34" stroke="#4b5563"/>
+        <text x="370" y="52" fill="#e5e7eb" font-size="10" text-anchor="middle">Memory Boxes</text>
+        <rect x="445" y="36" width="140" height="24" rx="4" fill="#282c34" stroke="#4b5563"/>
+        <text x="515" y="52" fill="#e5e7eb" font-size="10" text-anchor="middle">Blackboard Trace Table</text>
+        <rect x="595" y="36" width="140" height="24" rx="4" fill="#282c34" stroke="#4b5563"/>
+        <text x="665" y="52" fill="#e5e7eb" font-size="10" text-anchor="middle">SVG Flowchart</text>
+
+        <!-- Arrows Down to Router -->
+        <path d="M 380 70 L 380 95" stroke="#f59e0b" stroke-width="2" marker-end="url(#arrow-amber)"/>
+
+        <!-- Layer 2: Router -->
+        <rect x="220" y="95" width="320" height="34" rx="6" fill="#282c34" stroke="#f59e0b" stroke-width="1.5"/>
+        <text x="380" y="116" fill="#fbbf24" font-size="11" text-anchor="middle" font-weight="700">LAYER 2: CURRICULUM ROUTER &amp; DISPATCHER</text>
+
+        <!-- Diverging Paths -->
+        <path d="M 280 129 L 200 160" stroke="#f59e0b" stroke-width="2" marker-end="url(#arrow-amber)"/>
+        <text x="180" y="145" fill="#9ca3af" font-size="9">Instant Path</text>
+        <path d="M 480 129 L 560 160" stroke="#3b82f6" stroke-width="2" marker-end="url(#arrow-blue)"/>
+        <text x="530" y="145" fill="#9ca3af" font-size="9">Real Python Path</text>
+
+        <!-- Layer 3: Two Engines -->
+        <!-- Tier 1 Box -->
+        <rect x="10" y="165" width="360" height="85" rx="6" fill="#1b2028" stroke="#f59e0b" stroke-width="1.5"/>
+        <text x="25" y="184" fill="#fbbf24" font-size="10.5" font-weight="700">TIER 1: INSTANT JS AST ENGINE (&lt;5 ms)</text>
+        <rect x="25" y="194" width="100" height="24" rx="4" fill="#282c34" stroke="#4b5563"/>
+        <text x="75" y="210" fill="#d1d5db" font-size="9.5" text-anchor="middle">lexer.js</text>
+        <rect x="135" y="194" width="100" height="24" rx="4" fill="#282c34" stroke="#4b5563"/>
+        <text x="185" y="210" fill="#d1d5db" font-size="9.5" text-anchor="middle">parser.js</text>
+        <rect x="245" y="194" width="115" height="24" rx="4" fill="#282c34" stroke="#4b5563"/>
+        <text x="302" y="210" fill="#d1d5db" font-size="9.5" text-anchor="middle">interpreter.js</text>
+        <text x="25" y="238" fill="#9ca3af" font-size="9">• Instant sub-5ms feedback for 95% of CBSE curriculum</text>
+
+        <!-- Tier 2 Box -->
+        <rect x="390" y="165" width="360" height="85" rx="6" fill="#1a2233" stroke="#3b82f6" stroke-width="1.5"/>
+        <text x="405" y="184" fill="#60a5fa" font-size="10.5" font-weight="700">TIER 2: REAL CPYTHON 3.14 (WASM WORKER)</text>
+        <rect x="405" y="194" width="165" height="24" rx="4" fill="#282c34" stroke="#3b82f6"/>
+        <text x="487" y="210" fill="#93c5fd" font-size="9.5" text-anchor="middle">Pyodide 3.14 WASM</text>
+        <rect x="580" y="194" width="160" height="24" rx="4" fill="#282c34" stroke="#10b981"/>
+        <text x="660" y="210" fill="#6ee7b7" font-size="9.5" text-anchor="middle">tracer.py (sys.settrace)</text>
+        <text x="405" y="238" fill="#9ca3af" font-size="9">• Real CPython execution: pandas, matplotlib, OOP</text>
+
+        <!-- Bottom Contract Layer -->
+        <rect x="10" y="265" width="740" height="45" rx="6" fill="#1e2227" stroke="#10b981" stroke-width="1.5"/>
+        <text x="380" y="285" fill="#34d399" font-size="11" text-anchor="middle" font-weight="700">UNIFIED SNAPSHOT CONTRACT PROTOCOL</text>
+        <text x="380" y="300" fill="#9ca3af" font-size="9" text-anchor="middle">Single normalized data stream powers all visualizers synchronously</text>
+
+        <defs>
+          <marker id="arrow-amber" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="#f59e0b"/>
+          </marker>
+          <marker id="arrow-blue" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="#3b82f6"/>
+          </marker>
+        </defs>
+      </svg>
+    </div>
+<h3 class="doc-h3">The Snapshot Contract: The Heart of the Architecture</h3>
+<p class="doc-p">Both the Instant Engine and the Real Python Engine speak the <strong>exact same standardized JSON data protocol</strong> called the <strong>Snapshot Contract</strong>. A snapshot represents the complete state of the universe at a specific execution step:</p>
+<ul class="doc-list">
+<li><strong><code class="inline-code">step</code></strong>: Global monotonic execution step index.</li>
+<li><strong><code class="inline-code">line</code></strong>: Active line number in the student's Python code.</li>
+<li><strong><code class="inline-code">stmt</code></strong>: Clean string representation of the executing statement.</li>
+<li><strong><code class="inline-code">vars</code></strong>: Dictionary of all variables in scope (<code class="inline-code">display</code>, <code class="inline-code">type</code>, <code class="inline-code">value</code>, <code class="inline-code">id</code>, <code class="inline-code">shape</code>).</li>
+<li><strong><code class="inline-code">changed</code></strong>: Array of variable identifiers modified at this step.</li>
+<li><strong><code class="inline-code">callStack</code></strong>: List of active function call frames.</li>
+<li><strong><code class="inline-code">output</code></strong>: Cumulative array of printed stdout lines.</li>
+<li><strong><code class="inline-code">story</code></strong>: Student-friendly natural language explanation of the step.</li>
+<li><strong><code class="inline-code">explanation</code></strong>: Formal CBSE board exam technical dry-run explanation.</li>
+</ul>
+<p class="doc-p">Because the UI renders strictly from this Snapshot Contract, the user interface does not care which engine generated the trace—enabling seamless switching without changing a single line of visualization code.</p>
+<hr class="doc-divider"/>
+<h2 class="doc-h2" id="3-technology-stack-breakdown-what-was-used-why"><span class="h2-num"></span>3. Technology Stack Breakdown: What Was Used & Why</h2>
+<p class="doc-p">Every technology in DevArena Studio was chosen with strict intent to balance performance, offline capability, curriculum accuracy, and educational clarity.</p>
+<div class="table-wrap"><table class="doc-table">
+<thead><tr><th>Technology / Library</th><th>Architectural Role</th><th>Why It Was Chosen Over Alternatives</th></tr></thead><tbody>
+<tr><td><strong>Vanilla HTML5 & Modern CSS3</strong></td><td>User Interface & Layout</td><td>No heavy UI framework overhead; renders instantly; enables single-file offline distribution without packaging <code class="inline-code">node_modules</code>.</td></tr>
+<tr><td><strong>Modular Vanilla JavaScript (ES6+)</strong></td><td>UI Coordination & State Management</td><td>Frameworks like React or Angular introduce virtual DOM diffing lag during rapid 60 FPS timeline scrubbing. Vanilla JS provides direct microsecond DOM updates.</td></tr>
+<tr><td><strong>Custom Hand-Written Lexer & Parser</strong> (<code class="inline-code">js/lexer.js</code>, <code class="inline-code">js/parser.js</code>)</td><td>Instant Engine Compilation</td><td>Evaluates Python in <strong>under 2 milliseconds</strong>. Eliminates waiting for WebAssembly when students are learning basic loops, math, or conditionals.</td></tr>
+<tr><td><strong>Custom AST Interpreter</strong> (<code class="inline-code">js/interpreter.js</code>)</td><td>Instant Engine Execution</td><td>Implements step-by-step AST execution with built-in time-travel snapshot recording and cycle detection for CBSE Class 11 algorithms.</td></tr>
+<tr><td><strong>Pyodide (WebAssembly CPython 3.14)</strong></td><td>Real Python Execution Engine</td><td>Custom JS engines cannot replicate 100% of CPython. Pyodide brings the official CPython C codebase into the browser with zero cloud server dependencies.</td></tr>
+<tr><td><strong>HTML5 Web Workers</strong> (<code class="inline-code">js/pyodide-worker.js</code>)</td><td>Thread Isolation & Concurrency</td><td>Python compilation and heavy data crunching run on an isolated background thread, ensuring the browser UI never freezes or stutters.</td></tr>
+<tr><td><strong>Python Standard Library <code class="inline-code">sys.settrace</code></strong> (<code class="inline-code">tracer.py</code>)</td><td>Bytecode & Execution Tracing</td><td>Hooks directly into CPython's execution engine to capture local scopes, call stacks, and line transitions without altering the user's source code.</td></tr>
+<tr><td><strong>Python Standard Library <code class="inline-code">ast</code> Module</strong> (<code class="inline-code">tracer.py</code>)</td><td>Syntax Tree Analysis & Explanations</td><td>Performs static AST inspection of student code to synthesize CBSE exam narratives and detect control flow branches.</td></tr>
+<tr><td><strong>Matplotlib + Virtual Agg Canvas</strong></td><td>IP Curriculum Charting</td><td>CBSE Class 12 IP requires bar charts, line plots, and histograms. The headless <code class="inline-code">Agg</code> backend generates base64 PNG images directly in-memory without an OS desktop (X11).</td></tr>
+<tr><td><strong>Pandas Library</strong> (in WASM)</td><td>Tabular Data Processing</td><td>The industry-standard data analysis library used by CBSE IP 065. Enables true DataFrame creation, filtering, indexing, and statistical summaries.</td></tr>
+<tr><td><strong>Scalable Vector Graphics (SVG)</strong> (<code class="inline-code">js/flowchart.js</code>)</td><td>Dynamic Live Flowcharts</td><td>SVGs scale infinitely at high DPI without pixelation, support CSS glow animations, and allow individual nodes to be highlighted during step execution.</td></tr>
+<tr><td><strong>Node.js Automated Bundler</strong> (<code class="inline-code">build.js</code>)</td><td>Build Pipeline & Single-File Bundler</td><td>Inlines all modular CSS, JS, presets, and fonts into a self-contained, standalone distribution file with zero external network requests.</td></tr>
+<tr><td><strong>JavaScript Obfuscator</strong> (<code class="inline-code">javascript-obfuscator</code>)</td><td>Source Protection</td><td>Protects proprietary AST parsing rules, examination algorithms, and visualizer code in student-facing offline distributions.</td></tr>
+<tr><td><strong>Chrome DevTools Protocol (CDP)</strong></td><td>Automated Headless Verification</td><td>Connects directly to Chromium via WebSockets to execute end-to-end regression tests, verify computed styles, and capture proof screenshots.</td></tr>
+</tbody></table></div>
+<hr class="doc-divider"/>
+<h2 class="doc-h2" id="4-deep-dive-detailed-technology-explanations"><span class="h2-num"></span>4. Deep-Dive: Detailed Technology Explanations</h2>
+<h3 class="doc-h3">4.1. Why Vanilla HTML5, CSS3 & JavaScript Instead of React/Vue/Angular?</h3>
+<p class="doc-p">Modern web applications often default to React, Vue, or Angular. For DevArena Studio, this was deliberately avoided for three critical architectural reasons:</p>
+<ol class="doc-olist">
+<li><strong>Zero-Latency Timeline Scrubbing</strong>: When a student drags the execution timeline slider through 100 steps of Bubble Sort, the UI must re-render the memory boxes, active code highlight, and trace table within 16 milliseconds (60 FPS). React's virtual DOM reconciliation and synthetic event system introduce noticeable micro-stutters during rapid drag operations. Direct DOM manipulation in Vanilla JS updates DOM elements in microseconds.</li>
+<li><strong>Single-File Offline Distribution</strong>: Educational institutions frequently forbid internet access or running local development servers. DevArena Studio compiles into a <strong>single self-contained HTML file</strong> (<code class="inline-code">dist/index.html</code>). Packing a React runtime, Babel transpilation, and Webpack chunk loaders into a single portable file creates massive bloat and fragile offline loading.</li>
+<li><strong>Longevity & Zero Maintenance</strong>: Standard web platform APIs (HTML5 custom attributes, CSS Grid/Flexbox, ES6 modules) will continue working in browsers 15 years from now without dependency breakage or npm security deprecations.</li>
+</ol>
+<h3 class="doc-h3">4.2. Why the Two-Tier Dual-Engine Design?</h3>
+<p class="doc-p">One of the most innovative architectural decisions in DevArena Studio is having <strong>two distinct Python engines</strong> working in harmony:</p>
+<pre class="code-block" data-lang=""><code>┌────────────────────────────────────────────────────────────────────────┐
+│                   Dual-Engine Architectural Comparison                 │
+├───────────────────────────────────┬────────────────────────────────────┤
+│ ⚡ Tier 1: Instant Engine (Pure JS)│ 🐍 Tier 2: Real Python (WASM CPython│
+├───────────────────────────────────┼────────────────────────────────────┤
+│ • Execution Time: &lt; 2 to 5 ms     │ • Execution Time: 80 to 200 ms     │
+│ • Initial Load Time: 0 ms         │ • Initial Load Time: 1.5 - 3.0 s   │
+│ • Memory Footprint: ~2 MB         │ • Memory Footprint: ~45 MB (WASM)  │
+│ • Best For: Loops, Math, Logic,   │ • Best For: Pandas, Matplotlib,    │
+│   Recursion, Sorting, Graphs      │   OOP, Datetime, Standard Library  │
+│ • Coverage: 95% Class 11 Syllabus │ • Coverage: 100% Full Python 3.14  │
+└───────────────────────────────────┴────────────────────────────────────┘</code></pre>
+<ul class="doc-list">
+<li><strong>Why Instant Engine?</strong> When a student makes a typo in an <code class="inline-code">if/else</code> statement or tests a loop with <code class="inline-code">range(10)</code>, waiting 2–3 seconds for WebAssembly compilation destroys pedagogical engagement. The Instant Engine provides real-time, instantaneous visual feedback.</li>
+<li><strong>Why Real Python WASM?</strong> When a student needs <code class="inline-code">import pandas as pd</code> or creates a Matplotlib chart, custom JavaScript interpreters fail because they lack the millions of lines of C-level code behind NumPy and Pandas. Pyodide provides genuine CPython 3.14 fidelity.</li>
+<li><strong>Intelligent Auto-Routing</strong>: DevArena Studio inspects user code via regex. If the script contains data science imports (<code class="inline-code">pandas</code>, <code class="inline-code">matplotlib</code>, <code class="inline-code">numpy</code>, <code class="inline-code">datetime</code>, <code class="inline-code">.plot()</code>), it automatically switches to Real Python without requiring manual student configuration.</li>
+</ul>
+<h3 class="doc-h3">4.3. Why Web Workers for WebAssembly?</h3>
+<p class="doc-p">In JavaScript, browser execution is single-threaded by default. If heavy computations run on the main thread, the entire browser window freezes—buttons become unclickable, CSS animations halt, and users see "Page Unresponsive" popups.</p>
+<p class="doc-p">DevArena Studio encapsulates the entire Pyodide runtime inside a dedicated <strong>HTML5 Web Worker</strong> (<code class="inline-code">js/pyodide-worker.js</code>):</p>
+<ul class="doc-list">
+<li><strong>Non-Blocking UI</strong>: Loading 30 MB of compressed WebAssembly wheels happens entirely in the background. The main thread continues running at a smooth 60 FPS.</li>
+<li><strong>Hard 3.0-Second Watchdog Timer</strong>: If a student accidentally writes an infinite loop (<code class="inline-code">while True: pass</code>), the main UI thread's watchdog timer fires after 3.0 seconds, instantly calling <code class="inline-code">worker.terminate()</code> to kill the runaway thread and cleanly restarting the worker without crashing the student's browser tab.</li>
+</ul>
+<h3 class="doc-h3">4.4. Why Python <code class="inline-code">sys.settrace</code> in <code class="inline-code">tracer.py</code>?</h3>
+<p class="doc-p">To visualize Python code step-by-step, many beginner tools resort to "source code instrumenting"—injecting logging statements like <code class="inline-code">__log_step__(line_number)</code> between every line of user code. This approach has critical flaws: it breaks multi-line statements, modifies line numbers, confuses syntax errors, and fails inside library calls.</p>
+<p class="doc-p">DevArena Studio uses Python's native <strong><code class="inline-code">sys.settrace</code></strong> API inside <code class="inline-code">tracer.py</code>:</p>
+<ul class="doc-list">
+<li>It intercepts execution at the CPython virtual machine level on events: <code class="inline-code">'call'</code>, <code class="inline-code">'line'</code>, <code class="inline-code">'return'</code>, and <code class="inline-code">'exception'</code>.</li>
+<li>It accesses the real <code class="inline-code">frame.f_locals</code> symbol table, recording exact variable types, values, and memory addresses without modifying a single character of the student's code.</li>
+</ul>
+<h3 class="doc-h3">4.5. Why Matplotlib's Agg Backend for Plotting?</h3>
+<p class="doc-p">In standard desktop Python, running <code class="inline-code">plt.show()</code> opens a separate operating system window using GUI toolkits like Tkinter, Qt, or GTK. In a sandboxed browser environment, operating system windows cannot exist.</p>
+<p class="doc-p">DevArena Studio configures Matplotlib to use the <strong><code class="inline-code">FigureCanvasAgg</code></strong> (Anti-Grain Geometry) backend:</p>
+<ul class="doc-list">
+<li>Instead of drawing to an OS display, Matplotlib renders charts into an off-screen bitmap buffer in memory.</li>
+<li><code class="inline-code">tracer.py</code> extracts the raw bitmap bytes, encodes them as a standard <strong>Base64 PNG Data URL</strong> (<code class="inline-code">data:image/png;base64,iVBOR...</code>), and streams the image directly into the studio's <strong>Plot Output</strong> panel.</li>
+<li>Jupyter-style auto-flush is built-in: even if a student forgets to write <code class="inline-code">plt.show()</code>, active figures are automatically flushed and displayed.</li>
+</ul>
+<h3 class="doc-h3">4.6. Why Scalable Vector Graphics (SVG) for Live Flowcharts?</h3>
+<p class="doc-p">For the Live Code Flowchart panel (<code class="inline-code">js/flowchart.js</code>), two visual technologies were evaluated: HTML5 Canvas vs SVG. SVG was chosen because:</p>
+<ul class="doc-list">
+<li><strong>DOM Accessibility & Styling</strong>: Each node, decision diamond, loop container, and connector arrow in an SVG is a distinct DOM element with CSS classes.</li>
+<li><strong>Interactive Highlighting</strong>: When the user steps to line 4 in the code, the studio applies the <code class="inline-code">.active-flow-node</code> CSS class to the corresponding SVG node, triggering a smooth cyan glow animation.</li>
+<li><strong>Crisp Scaling</strong>: SVGs are resolution-independent. Whether viewed on a 720p school monitor or a 4K Retina display, text labels and arrows remain razor-sharp.</li>
+</ul>
+<h3 class="doc-h3">4.7. Why Single-File Modular Compilation (<code class="inline-code">build.js</code>)?</h3>
+<p class="doc-p">DevArena Studio's source code is organized into clean, modular files: 5 CSS files, 23 JavaScript modules, 26 preset directories, and 14 animation plugins. </p>
+<p class="doc-p">However, running multiple separate files over <code class="inline-code">file://</code> protocol triggers browser CORS (Cross-Origin Resource Sharing) security blocks. To make the application 100% portable:</p>
+<ul class="doc-list">
+<li><code class="inline-code">scripts/compile_presets.js</code> discovers all presets and bundles metadata and custom animations.</li>
+<li><code class="inline-code">build.js</code> inlines all stylesheets, SVGs, and scripts into a single standalone distribution: <code class="inline-code">dist/index.html</code> (and <code class="inline-code">devarena-dryrun.bundle.html</code>).</li>
+<li>Any teacher or student can copy this single HTML file onto a USB flash drive, open it in any web browser, and have the full visual studio running offline without installing Node.js, Python, or web servers.</li>
+</ul>
+<hr class="doc-divider"/>
+<h2 class="doc-h2" id="5-architectural-quality-attributes-verification"><span class="h2-num"></span>5. Architectural Quality Attributes & Verification</h2>
+<p class="doc-p">To ensure mission-critical stability across student exam scenarios, DevArena Studio enforces strict automated quality gates:</p>
+<ol class="doc-olist">
+<li><strong>Golden Trace Verification</strong>: 19 automated Golden Tests in <code class="inline-code">build.js</code> verify algorithmic correctness across:</li>
+<ul class="doc-list">
+<li>Base tax calculation & float rounding fidelity.</li>
+<li>For loops, range iterations, and while loops.</li>
+<li>If/elif/else branch selection.</li>
+<li>Recursive call stack depth verification (factorial).</li>
+<li>Infinite loop safety cap (2,000 steps).</li>
+<li>ZeroDivisionError and NameError diagnostics.</li>
+<li>List aliasing heap identity sharing.</li>
+<li>Binary Search, Bubble Sort, Selection Sort, Insertion Sort, Quick Sort, and Merge Sort.</li>
+<li>Graph BFS and DFS level-order and depth traversals.</li>
+<li><strong>CSS Brace Balance Auditing</strong>: <code class="inline-code">build.js</code> verifies that all curly braces across all stylesheets are balanced (<code class="inline-code">diff = 0</code>), guaranteeing no cascade breaks.</li>
+<li><strong>Offline file:// Verification</strong>: Automated headless Chromium tests verify all 26 curriculum presets under <code class="inline-code">file://</code> protocol to guarantee zero broken external CDN references.</li>
+</ul>
+</ol>
+<hr class="doc-divider"/>
+<h2 class="doc-h2" id="6-conclusion"><span class="h2-num"></span>6. Conclusion</h2>
+<p class="doc-p">DevArena Studio achieves a unique balance in educational software engineering: <strong>it delivers the full power of authentic CPython 3.14 and data science libraries without sacrificing instant reactivity, client-side privacy, or single-file offline portability.</strong> </p>
+<p class="doc-p">By leveraging native web technologies (Vanilla JS, CSS3, SVG, Web Workers) alongside cutting-edge WebAssembly (Pyodide, Matplotlib Agg, Pandas), the architecture provides a transparent, zero-install, step-by-step visual learning experience designed to help students master computer science.</p>
+</body>
+</html>

@@ -7,11 +7,15 @@
 const fs = require('fs');
 const path = require('path');
 const { generateObfuscatedBundle } = require('./scripts/obfuscator.js');
+const { compilePresets } = require('./scripts/compile_presets.js');
 
 const ROOT = __dirname;
 const CSS_DIR = path.join(ROOT, 'css');
 const JS_DIR = path.join(ROOT, 'js');
 const DIST_DIR = path.join(ROOT, 'dist');
+
+// Compile modular presets into js/presets.js and js/animations.js
+compilePresets();
 
 const CSS_FILES = [
   'main.css',
@@ -30,6 +34,8 @@ const JS_FILES = [
   'presets.js',
   'flowchart.js',
   'visualizer.js',
+  'animations.js',
+  'engine-real-python.js',
   'ui.js',
   'challenge.js',
   'lab-record.js',
@@ -202,11 +208,21 @@ console.log(`   ✓ Protected JS emitted: ${distJsPath} (${fs.statSync(distJsPat
 
 // Build HTML Bundle with Protected JS
 let bundle = indexHtml;
-const cssLinksRegex = /<!-- MODULAR CSS STYLESHEETS -->[\s\S]*?<link rel="stylesheet" href="css\/modals\.css">/;
+const cssLinksRegex = /<!-- MODULAR CSS STYLESHEETS -->[\s\S]*?<link rel="stylesheet" href="css\/modals\.css(?:\?[^"]*)?">/;
+const beforeCss = bundle;
 bundle = bundle.replace(cssLinksRegex, `<style>\n${combinedCss}\n</style>`);
+if (bundle === beforeCss) {
+  throw new Error("Build error: cssLinksRegex failed to match and inline modular CSS into bundle!");
+}
+console.log(`   ✓ Inlined Modular CSS: ${combinedCss.length} bytes into <style> block`);
 
 const jsScriptsRegex = /<!-- MODULAR JAVASCRIPT ARCHITECTURE -->[\s\S]*?<script src="js\/app\.js(?:\?[^"]*)?"><\/script>/;
+const beforeJs = bundle;
 bundle = bundle.replace(jsScriptsRegex, `<script>\n${protectedJs}\n</script>`);
+if (bundle === beforeJs) {
+  throw new Error("Build error: jsScriptsRegex failed to match and inline modular JS into bundle!");
+}
+console.log(`   ✓ Inlined Modular JS: ${protectedJs.length} bytes into <script> block`);
 
 const bundlePath = path.join(ROOT, 'devarena-dryrun.bundle.html');
 fs.writeFileSync(bundlePath, bundle, 'utf-8');

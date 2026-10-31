@@ -1,0 +1,9 @@
+{
+  "id": "ipPandasPlot",
+  "folder": "pandas_dataframe",
+  "title": "Pandas DataFrame Plot (IP)",
+  "category": "ip",
+  "engine": "real",
+  "viewMode": "plot",
+  "description": "CBSE Class 12 IP (065): Tabular data analysis with Pandas DataFrame and Matplotlib AQI bar visualization"
+}

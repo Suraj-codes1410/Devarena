@@ -175,14 +175,41 @@
 
         nonListEntries.forEach(([name, val]) => {
           const isChanged = changedNames.has(name);
+          const isDataFrame = val.type === 'DataFrame';
+          const isSeries = val.type === 'Series';
+          const isDict = val.type === 'dict';
+          const isComplex = isDataFrame || isSeries || isDict || (typeof val.display === 'string' && val.display.length > 20);
+
+          if (isDataFrame) {
+            const rows = (val.shape && val.shape[0] !== undefined) ? val.shape[0] : (val.length || '?');
+            const cols = (val.shape && val.shape[1] !== undefined) ? val.shape[1] : (val.columns ? val.columns.length : '?');
+            const colList = val.columns && val.columns.length > 0
+              ? val.columns.map(c => `<span class="df-col-badge">${escapeHtml(c)}</span>`).join('')
+              : '';
+
+            html += `
+              <div class="var-box var-box-dataframe ${isChanged ? 'just-changed' : ''}">
+                <div class="changed-cue">Updated</div>
+                <div class="var-header">
+                  <span class="var-name">📊 ${escapeHtml(name)}</span>
+                  <span class="var-type df-badge">DATAFRAME (${rows}×${cols})</span>
+                </div>
+                <div class="df-card-content">
+                  <div class="df-card-shape">⚡ ${rows} rows × ${cols} columns</div>
+                  ${colList ? `<div class="df-cols-row"><span class="df-cols-label">Cols:</span> ${colList}</div>` : ''}
+                </div>
+              </div>`;
+            return;
+          }
+
           html += `
-            <div class="var-box ${isChanged ? 'just-changed' : ''}">
+            <div class="var-box ${isComplex ? 'var-box-complex' : ''} ${isChanged ? 'just-changed' : ''}">
               <div class="changed-cue">Updated</div>
               <div class="var-header">
-                <span class="var-name">🏷️ ${escapeHtml(name)}</span>
+                <span class="var-name">${isDict ? '📖' : '🏷️'} ${escapeHtml(name)}</span>
                 <span class="var-type">${escapeHtml(val.type)}</span>
               </div>
-              <div class="var-value">${escapeHtml(val.display)}</div>
+              <div class="var-value ${isComplex ? 'var-value-complex' : ''}">${escapeHtml(val.display)}</div>
             </div>`;
         });
 
@@ -238,7 +265,7 @@
           consoleOutput.innerHTML = '<div class="console-empty">Output will appear here as print() statements execute...</div>';
           return;
         }
-        consoleOutput.innerHTML = output.map(line => `<div class="console-line">&gt; ${escapeHtml(line)}</div>`).join('');
+        consoleOutput.innerHTML = output.map(line => `<div class="console-line">${escapeHtml(line) || '&nbsp;'}</div>`).join('');
         consoleOutput.scrollTop = consoleOutput.scrollHeight;
       }
 
@@ -546,8 +573,8 @@
         callStackContainer.innerHTML = '';
         if (window.__lastGraphTraversal) window.__lastGraphTraversal = null;
 
-        // If the code does not involve matplotlib, ensure plot output is cleared
-        const hasMatplotlib = code.includes('plt.') || code.includes('matplotlib');
+        // If the code does not involve plotting, ensure plot output is cleared
+        const hasMatplotlib = code.includes('plt.') || code.includes('matplotlib') || /\.plot\s*\(/.test(code);
         if (!hasMatplotlib && typeof clearPlotOutput === 'function') {
           clearPlotOutput(false);
           const plotTabBtn = document.getElementById('tab-btn-plot');
@@ -559,6 +586,18 @@
         }
 
         const isFileProtocol = (typeof window !== 'undefined' && window.location && window.location.protocol === 'file:');
+
+        // Seamless Auto-Engine Routing: If custom code uses real Python features (packages, imports, OOP, plotting),
+        // automatically route to Real Python (CPython 3.14) without forcing the student to manually flip switches.
+        const requiresRealEngine = /^(?:from\s+\w+|import\s+\w+|class\s+\w+)/m.test(code) ||
+                                  /import\s+(?:pandas|matplotlib|numpy|datetime|math|random|csv|json)/i.test(code) ||
+                                  /from\s+(?:datetime|collections|itertools|math|random)/i.test(code) ||
+                                  /\.plot\s*\(|plt\./i.test(code);
+
+        if (requiresRealEngine && currentEngine !== 'real' && !isFileProtocol) {
+          currentEngine = 'real';
+          if (typeof updateEngineToggleUI === 'function') updateEngineToggleUI();
+        }
 
         if (currentEngine === 'real') {
           if (isFileProtocol) {
@@ -600,7 +639,22 @@
             window.renderVisualFlowchart(currentAST, 1, null);
           }
 
-          RealPythonEngine.run(code, [], {
+          // Pre-collect interactive user input for Web Worker stdinQueue if code contains input()
+          const stdinQueue = [];
+          if (typeof window !== 'undefined' && typeof window.prompt === 'function') {
+            const inputMatches = code.match(/input\s*\(\s*(?:['"][^'"]*['"])?\s*\)/g);
+            if (inputMatches && inputMatches.length > 0) {
+              const inputRegex = /input\s*\(\s*(?:(['"])(.*?)\1)?\s*\)/g;
+              let m;
+              while ((m = inputRegex.exec(code)) !== null) {
+                const promptText = m[2] !== undefined ? m[2] : '';
+                const userVal = window.prompt(`[Python input()]: ${promptText}`) || '0';
+                stdinQueue.push(userVal);
+              }
+            }
+          }
+
+          RealPythonEngine.run(code, stdinQueue, {
             onPackageLoading: (msg) => {
               statusIndicator.className = 'status-msg';
               statusIndicator.innerHTML = `<span>⏳ ${escapeHtml(msg.message || 'Loading WebAssembly wheels...')}</span>`;
@@ -753,6 +807,7 @@ print("Total:", total)
 `;
 
       function switchToCustomProgram(loadStarter = true) {
+        window.activePresetId = 'custom';
         if (loadStarter) {
           codeInput.value = DEFAULT_CUSTOM_CODE;
         }
@@ -777,6 +832,11 @@ print("Total:", total)
         }
 
         clearPlotOutput(false);
+
+        if (currentEngine !== 'instant') {
+          currentEngine = 'instant';
+          if (typeof updateEngineToggleUI === 'function') updateEngineToggleUI();
+        }
 
         // If currently viewing DS / Plot tab from a previous preset,
         // switch back to neutral Story & Trace Blackboard tab so the user sees their trace
@@ -874,9 +934,11 @@ print("Total:", total)
 
       function loadPreset(key) {
         if (key === 'custom') {
+          window.activePresetId = 'custom';
           switchToCustomProgram(!codeInput.value.trim());
           return;
         }
+        window.activePresetId = key;
         if (PRESETS[key]) {
           const customBtn = document.getElementById('btn-custom-program');
           if (customBtn) customBtn.classList.remove('active');
@@ -940,6 +1002,7 @@ print("Total:", total)
 
       function loadPresetCode(code, title) {
         if (!code) return;
+        window.activePresetId = 'custom';
 
         const customBtn = document.getElementById('btn-custom-program');
         if (customBtn) customBtn.classList.remove('active');
@@ -1794,7 +1857,8 @@ print("Is Balanced:", is_valid)`
         runCode: () => runCode(),
         clearPlotOutput: (isLoading, title, subtitle) => clearPlotOutput(isLoading, title, subtitle),
         loadPreset: (key) => loadPreset(key),
-        loadPresetCode: (code, title) => loadPresetCode(code, title)
+        loadPresetCode: (code, title) => loadPresetCode(code, title),
+        getActivePresetId: () => window.activePresetId || 'nestedLoops'
       };
     })();
 if (typeof window !== "undefined") {
@@ -1803,6 +1867,7 @@ if (typeof window !== "undefined") {
   window.stepBackward = UI.stepBackward;
   window.loadPreset = UI.loadPreset;
   window.loadPresetCode = UI.loadPresetCode;
+  window.getActivePresetId = UI.getActivePresetId;
   window.clearPlotOutput = UI.clearPlotOutput;
 }
 if (typeof global !== "undefined") {
@@ -1811,5 +1876,6 @@ if (typeof global !== "undefined") {
   global.stepBackward = UI.stepBackward;
   global.loadPreset = UI.loadPreset;
   global.loadPresetCode = UI.loadPresetCode;
+  global.getActivePresetId = UI.getActivePresetId;
   global.clearPlotOutput = UI.clearPlotOutput;
 }

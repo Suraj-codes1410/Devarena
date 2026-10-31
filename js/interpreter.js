@@ -170,13 +170,23 @@
           if (name === 'int') {
             const v = args[0] ? args[0].value : 0;
             const res = parseInt(v, 10);
-            if (isNaN(res)) throw new Error(`Line ${line}: ValueError: invalid literal for int(): '${v}'`);
+            if (isNaN(res)) {
+              const err = new Error(`Line ${line}: ValueError: invalid literal for int(): '${v}'`);
+              err.name = 'ValueError';
+              err.line = line;
+              throw err;
+            }
             return createValue(res, heap);
           }
           if (name === 'float') {
             const v = args[0] ? args[0].value : 0.0;
             const res = parseFloat(v);
-            if (isNaN(res)) throw new Error(`Line ${line}: ValueError: could not convert string to float: '${v}'`);
+            if (isNaN(res)) {
+              const err = new Error(`Line ${line}: ValueError: could not convert string to float: '${v}'`);
+              err.name = 'ValueError';
+              err.line = line;
+              throw err;
+            }
             return createValue(res, heap);
           }
           if (name === 'str') {
@@ -876,6 +886,71 @@
 
             evalExpr(stmt.expr);
             return;
+          }
+
+          if (stmt.type === 'TryStmt') {
+            recordSnapshot(stmt, 'step', {
+              story: 'The program entered a try block to safely execute code that might raise an error.',
+              explanation: 'Entering try block. If an error occurs, execution jumps to matching except block.',
+              bytecode: [{ offset: stepCount * 2, op: 'SETUP_FINALLY', arg: '', desc: 'Setup exception handling frame' }]
+            });
+
+            let caughtErr = null;
+            let res = null;
+            try {
+              for (const s of stmt.tryBlock) {
+                res = execStmt(s);
+                if (res && (res._isReturn || res._isBreak || res._isContinue)) break;
+              }
+            } catch (err) {
+              if (err.isSafetyHalt) throw err;
+              caughtErr = err;
+            }
+
+            if (caughtErr) {
+              let matchedHandler = null;
+              const errName = caughtErr.name || (caughtErr.message.match(/([A-Za-z]+Error)/) ? caughtErr.message.match(/([A-Za-z]+Error)/)[1] : 'Error');
+              for (const h of stmt.handlers) {
+                if (!h.excType || h.excType === errName || caughtErr.message.includes(h.excType)) {
+                  matchedHandler = h;
+                  break;
+                }
+              }
+
+              if (matchedHandler) {
+                if (matchedHandler.asName) {
+                  globals[matchedHandler.asName] = createValue(caughtErr.message, heap);
+                }
+                recordSnapshot({ line: matchedHandler.line, raw: 'except ' + (matchedHandler.excType || '') + ':' }, 'branch', {
+                  story: 'Caught ' + errName + ': execution safely jumps to the matching except handler.',
+                  explanation: 'Exception signal ' + errName + ' caught. Execution diverted to handler on line ' + matchedHandler.line + '.',
+                  bytecode: [{ offset: stepCount * 2, op: 'POP_EXCEPT', arg: errName, desc: 'Handle caught exception' }]
+                });
+
+                for (const s of matchedHandler.body) {
+                  res = execStmt(s);
+                  if (res && (res._isReturn || res._isBreak || res._isContinue)) break;
+                }
+              } else {
+                throw caughtErr;
+              }
+            } else if (!res || (!res._isReturn && !res._isBreak && !res._isContinue)) {
+              if (stmt.elseBody) {
+                for (const s of stmt.elseBody) {
+                  res = execStmt(s);
+                  if (res && (res._isReturn || res._isBreak || res._isContinue)) break;
+                }
+              }
+            }
+
+            if (stmt.finallyBody) {
+              for (const s of stmt.finallyBody) {
+                const finRes = execStmt(s);
+                if (finRes && (finRes._isReturn || finRes._isBreak || finRes._isContinue)) res = finRes;
+              }
+            }
+
+            return res;
           }
 
           if (stmt.type === 'IfStmt') {

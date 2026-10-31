@@ -1,0 +1,10 @@
+{
+  "id": "insertionSort",
+  "folder": "insertion_sort",
+  "title": "Insertion Sort",
+  "category": "algo",
+  "engine": "instant",
+  "viewMode": "live",
+  "badge": "O(n²)",
+  "description": "CBSE Class 12 CS: Playing card model insertion sort shifting items to insert key in sorted prefix"
+}

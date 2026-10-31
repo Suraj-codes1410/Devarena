@@ -1,0 +1,10 @@
+{
+  "id": "linearSearch",
+  "folder": "linear_search",
+  "title": "Linear Search",
+  "category": "algo",
+  "engine": "instant",
+  "viewMode": "live",
+  "badge": "O(n)",
+  "description": "CBSE Class 12 CS: Sequential scan algorithm inspecting array items from index 0 to n-1"
+}

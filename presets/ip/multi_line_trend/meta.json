@@ -1,0 +1,9 @@
+{
+  "id": "ipLinePlot",
+  "folder": "multi_line_trend",
+  "title": "Quarterly Line Plot (IP)",
+  "category": "ip",
+  "engine": "real",
+  "viewMode": "plot",
+  "description": "CBSE Class 12 IP (065): Multi-series quarterly financial trend line chart with custom styling"
+}

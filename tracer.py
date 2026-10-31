@@ -290,6 +290,52 @@ def serialize_val(val, seen_memo=None, depth=0):
         name = getattr(val, '__name__', str(val))
         return {"type": "function", "id": obj_id, "value": f"<function {name}>", "display": f"<function {name}>"}
 
+    # 4.5. Data Science / Curriculum Structures (DataFrame, Series, ndarray)
+    if obj_type == "DataFrame" and hasattr(val, "shape") and hasattr(val, "columns"):
+        try:
+            rows, cols = val.shape
+            col_names = [str(c) for c in val.columns]
+            cols_summary = ", ".join(col_names[:5]) + ("…" if len(col_names) > 5 else "")
+            disp = f"DataFrame ({rows}×{cols})\nCols: [{cols_summary}]"
+            return {
+                "type": "DataFrame",
+                "id": obj_id,
+                "display": disp,
+                "shape": [int(rows), int(cols)],
+                "columns": col_names,
+                "length": int(rows)
+            }
+        except Exception:
+            pass
+
+    if obj_type == "Series" and hasattr(val, "shape"):
+        try:
+            length = int(val.shape[0]) if len(val.shape) > 0 else len(val)
+            disp = f"Series ({length} items)"
+            return {
+                "type": "Series",
+                "id": obj_id,
+                "display": disp,
+                "shape": [int(s) for s in val.shape],
+                "length": length
+            }
+        except Exception:
+            pass
+
+    if obj_type == "ndarray" and hasattr(val, "shape"):
+        try:
+            shape_str = "×".join(map(str, val.shape))
+            dtype_str = str(getattr(val, "dtype", "num"))
+            disp = f"ndarray ({shape_str}) [{dtype_str}]"
+            return {
+                "type": "ndarray",
+                "id": obj_id,
+                "display": disp,
+                "shape": [int(s) for s in val.shape]
+            }
+        except Exception:
+            pass
+
     if hasattr(val, '__dict__'):
         cls_name = val.__class__.__name__
         name_hint = getattr(val, 'name', None)
@@ -584,9 +630,16 @@ class AstAnalyzer:
         # Print statement
         if stdout_added:
             clean_out = stdout_added.strip()
+            lines = [l for l in clean_out.split('\n') if l]
+            if len(lines) > 1:
+                story_msg = f"The program printed a {len(lines)}-line tabular block to the console output below."
+                exp_msg = f"Standard output write: sent {len(lines)} formatted lines to stdout buffer."
+            else:
+                story_msg = f"The program printed: {clean_out}" if clean_out else "The program printed a blank newline."
+                exp_msg = f"Standard output write: sent '{clean_out}' to stdout buffer."
             return {
-                "story": f"The program printed: {clean_out}" if clean_out else "The program printed a blank newline.",
-                "explanation": f"Standard output write: sent '{clean_out}' to stdout buffer."
+                "story": story_msg,
+                "explanation": exp_msg
             }
 
         if isinstance(node, ast.Assign):
@@ -1119,8 +1172,9 @@ class DevarenaTracer:
             if prompt:
                 self.stdout_io.write(str(prompt))
             if not self.stdin_queue:
-                raise EOFError("EOF when reading a line from input")
-            item = str(self.stdin_queue.pop(0))
+                item = "0"
+            else:
+                item = str(self.stdin_queue.pop(0))
             self.stdout_io.write(item + "\n")
             return item
 
@@ -1258,6 +1312,16 @@ class DevarenaTracer:
 
         # Normal successful completion: backfill all remaining pending steps
         self.backfill_all_pending()
+
+        # Auto-flush any pending unclosed matplotlib figures (e.g. from df.plot() or plt.plot() without plt.show())
+        try:
+            if 'matplotlib.pyplot' in sys.modules:
+                import matplotlib.pyplot as _auto_plt
+                if _auto_plt.get_fignums():
+                    _auto_plt.show()
+        except Exception:
+            pass
+
         if self.snapshots:
             self.snapshots[-1]["output"] = self.get_stdout_lines()
         self.flush_remaining_chunks()

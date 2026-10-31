@@ -1,0 +1,10 @@
+{
+  "id": "queueDS",
+  "folder": "queue_ds",
+  "title": "Queue (FIFO)",
+  "category": "ds",
+  "engine": "instant",
+  "viewMode": "live",
+  "badge": "O(1) Enqueue/Dequeue",
+  "description": "CBSE Class 12 CS: First-In, First-Out linear structure with horizontal pipe visualization, Front exit, and Rear insertion"
+}

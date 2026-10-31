@@ -43,7 +43,27 @@ var DataStructuresVisualizer = (function() {
         const vars = Object.assign({}, snap.globals || {}, snap.vars || {});
         const codeText = (getCodeInput() && getCodeInput().value) ? getCodeInput().value : '';
 
-        // Determine effective mode
+        // Deterministic animation dispatch for modular presets
+        const presetSelect = document.getElementById('preset-select');
+        const currentKey = (typeof window !== 'undefined' && window.activePresetId) || (presetSelect ? presetSelect.value : null);
+        const animRegistry = (typeof window !== 'undefined' && window.DevArenaAnimations) || (typeof DevArenaAnimations !== 'undefined' ? DevArenaAnimations : null);
+
+        if (currentKey && currentKey !== 'custom' && animRegistry && animRegistry[currentKey] && typeof animRegistry[currentKey].render === 'function') {
+          const handled = animRegistry[currentKey].render(dsContainer, snap, vars, {
+            statusSummary: dsStatusSummary,
+            badge: dsBadge,
+            complexity: dsComplexity,
+            bubbleDSViewMode,
+            graphDSViewMode,
+            codeInput: getCodeInput(),
+            snapshots: (typeof getSnapshots === 'function' ? getSnapshots() : null),
+            currentIndex: (typeof getCurrentIndex === 'function' ? getCurrentIndex() : 0),
+            escapeHtml
+          });
+          if (handled !== false) return;
+        }
+
+        // Determine effective mode (fallback for custom code and unregistered presets)
         let effectiveMode = currentDSMode;
         if (effectiveMode === 'auto') {
           if (vars.graph && (vars.graph.type === 'dict' || (vars.graph.value && typeof vars.graph.value === 'object' && !Array.isArray(vars.graph.value)))) {
@@ -2269,6 +2289,15 @@ var DataStructuresVisualizer = (function() {
     computeAllBubblePasses,
     renderBubbleMatrixView,
     renderDataStructures,
+    renderBubbleSortVisualizer,
+    renderSelectionSortVisualizer,
+    renderInsertionSortVisualizer,
+    renderQuickSortVisualizer,
+    renderMergeSortVisualizer,
+    renderStandardArrayVisualizer,
+    renderStackDS,
+    renderQueueDS,
+    renderGraphDS,
     setDSMode,
     getDSMode
   };
@@ -2278,11 +2307,29 @@ if (typeof window !== 'undefined') {
   window.DataStructuresVisualizer = DataStructuresVisualizer;
   window.renderDataStructures = DataStructuresVisualizer.renderDataStructures;
   window.renderBubbleMatrixView = DataStructuresVisualizer.renderBubbleMatrixView;
+  window.renderBubbleSortVisualizer = DataStructuresVisualizer.renderBubbleSortVisualizer;
+  window.renderSelectionSortVisualizer = DataStructuresVisualizer.renderSelectionSortVisualizer;
+  window.renderInsertionSortVisualizer = DataStructuresVisualizer.renderInsertionSortVisualizer;
+  window.renderQuickSortVisualizer = DataStructuresVisualizer.renderQuickSortVisualizer;
+  window.renderMergeSortVisualizer = DataStructuresVisualizer.renderMergeSortVisualizer;
+  window.renderStandardArrayVisualizer = DataStructuresVisualizer.renderStandardArrayVisualizer;
+  window.renderStackDS = DataStructuresVisualizer.renderStackDS;
+  window.renderQueueDS = DataStructuresVisualizer.renderQueueDS;
+  window.renderGraphDS = DataStructuresVisualizer.renderGraphDS;
   window.setDSMode = (mode) => DataStructuresVisualizer.setDSMode(mode);
 }
 if (typeof global !== 'undefined') {
   global.DataStructuresVisualizer = DataStructuresVisualizer;
   global.renderDataStructures = DataStructuresVisualizer.renderDataStructures;
   global.renderBubbleMatrixView = DataStructuresVisualizer.renderBubbleMatrixView;
+  global.renderBubbleSortVisualizer = DataStructuresVisualizer.renderBubbleSortVisualizer;
+  global.renderSelectionSortVisualizer = DataStructuresVisualizer.renderSelectionSortVisualizer;
+  global.renderInsertionSortVisualizer = DataStructuresVisualizer.renderInsertionSortVisualizer;
+  global.renderQuickSortVisualizer = DataStructuresVisualizer.renderQuickSortVisualizer;
+  global.renderMergeSortVisualizer = DataStructuresVisualizer.renderMergeSortVisualizer;
+  global.renderStandardArrayVisualizer = DataStructuresVisualizer.renderStandardArrayVisualizer;
+  global.renderStackDS = DataStructuresVisualizer.renderStackDS;
+  global.renderQueueDS = DataStructuresVisualizer.renderQueueDS;
+  global.renderGraphDS = DataStructuresVisualizer.renderGraphDS;
   global.setDSMode = (mode) => DataStructuresVisualizer.setDSMode(mode);
 }

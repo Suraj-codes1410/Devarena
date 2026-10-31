@@ -1,0 +1,8 @@
+{
+  "id": "starPattern",
+  "folder": "star_pattern",
+  "title": "Star Pattern",
+  "category": "core",
+  "engine": "instant",
+  "description": "CBSE Class 11: Nested for loops generating dynamic triangular star patterns"
+}

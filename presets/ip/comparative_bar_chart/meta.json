@@ -1,0 +1,9 @@
+{
+  "id": "ipBarChart",
+  "folder": "comparative_bar_chart",
+  "title": "Comparative Bar Chart (IP)",
+  "category": "ip",
+  "engine": "real",
+  "viewMode": "plot",
+  "description": "CBSE Class 12 IP (065): Multi-column comparative bar chart using Matplotlib Pyplot"
+}
