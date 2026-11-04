@@ -133,15 +133,23 @@ html {
   -moz-osx-font-smoothing: grayscale;
 }
 
+html, body {
+  height: 100vh;
+  max-height: 100vh;
+  overflow: hidden;
+}
+
 body {
   font-family: var(--font-sans);
   background-color: var(--bg-page);
   color: var(--text-main);
   line-height: 1.5;
-  min-height: 100vh;
+  height: 100vh;
+  max-height: 100vh;
   display: flex;
   flex-direction: column;
-  padding: 12px 16px;
+  padding: 6px 12px;
+  overflow: hidden;
   transition: background-color 0.2s ease, color 0.2s ease;
 }
 
@@ -464,13 +472,250 @@ header {
 /* ==========================================================================
    MAIN APP LAYOUT (Responsive Grid)
    ========================================================================== */
+/* ==========================================================================
+   MAIN APP UNIFIED 100VH LAYOUT WITH DRAGGABLE SPLITTERS
+   ========================================================================== */
 .app-main {
-  display: grid;
-  grid-template-columns: 460px minmax(0, 1fr);
-  gap: 12px;
+  display: flex;
+  flex-direction: column;
   flex: 1;
   min-height: 0;
-  transition: grid-template-columns 0.25s ease;
+  height: calc(100vh - 54px);
+  overflow: hidden;
+  gap: 0;
+  position: relative;
+}
+
+/* Top Workspace: Code Editor on Left, Explainer Tabs on Right */
+.workspace-top {
+  display: flex;
+  flex-direction: row;
+  height: 60%;
+  min-height: 180px;
+  overflow: hidden;
+  position: relative;
+}
+
+.left-pane {
+  width: 44%;
+  min-width: 280px;
+  max-width: 80%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.left-pane .card.editor-card {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  margin: 0;
+  padding: 0;
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+}
+
+.editor-wrapper {
+  display: flex;
+  position: relative;
+  flex: 1;
+  height: 100%;
+  min-height: 80px;
+  max-height: none;
+  resize: none;
+  overflow: hidden;
+  background: var(--bg-code);
+}
+
+/* Right Pane: Navigation Tabs & Tab Content Panels */
+.right-pane {
+  flex: 1;
+  min-width: 320px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: transparent;
+}
+
+.right-pane .card {
+  border-radius: var(--radius-sm);
+  margin-bottom: 0;
+}
+
+.right-pane .tab-content {
+  flex: 1;
+  height: 100%;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-right: 4px;
+}
+
+/* Interactive Resizer Splitters */
+.pane-splitter {
+  flex-shrink: 0;
+  background: var(--border-color);
+  position: relative;
+  transition: background 0.15s ease, box-shadow 0.15s ease;
+  user-select: none;
+  z-index: 25;
+}
+
+.pane-splitter:hover,
+.pane-splitter.dragging {
+  background: var(--accent-amber);
+  box-shadow: 0 0 8px rgba(242, 199, 68, 0.4);
+}
+
+.splitter-v {
+  width: 6px;
+  cursor: col-resize;
+  margin: 0 3px;
+  border-radius: var(--radius-xs);
+}
+
+.splitter-h {
+  height: 6px;
+  cursor: row-resize;
+  margin: 3px 0;
+  border-radius: var(--radius-xs);
+}
+
+.splitter-grip {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: var(--text-dim);
+  border-radius: 2px;
+  opacity: 0.6;
+}
+
+.splitter-v .splitter-grip {
+  width: 2px;
+  height: 24px;
+}
+
+.splitter-h .splitter-grip {
+  width: 24px;
+  height: 2px;
+}
+
+/* Bottom Workspace: CBSE Blackboard Trace Table */
+.workspace-bottom {
+  flex: 1;
+  min-height: 120px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.workspace-bottom .trace-card {
+  height: 100%;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  margin: 0;
+  padding: 0;
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+}
+
+.workspace-bottom .trace-card .trace-card-header {
+  height: 40px;
+  min-height: 40px;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border-color);
+  flex-shrink: 0;
+}
+
+.workspace-bottom .trace-card .table-responsive {
+  flex: 1;
+  height: calc(100% - 40px);
+  min-height: 0;
+  max-height: none;
+  overflow-y: auto;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+/* High-Density Single-Row Editor Header */
+.editor-header-bar {
+  height: 42px;
+  min-height: 42px;
+  padding: 0 10px;
+  background: var(--bg-surface-raised);
+  border-bottom: 1px solid var(--border-color);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.editor-tab-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex-shrink: 1;
+}
+
+.editor-header-top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.preset-dropdown-container {
+  display: flex;
+  align-items: center;
+}
+
+.preset-dropdown {
+  background: var(--bg-surface);
+  color: var(--text-main);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-xs);
+  padding: 4px 10px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  font-family: var(--font-sans);
+  cursor: pointer;
+  max-width: 240px;
+  outline: none;
+}
+
+.preset-dropdown:focus {
+  border-color: var(--border-focus);
+}
+
+.tab-bar-wrap {
+  flex-shrink: 0;
+  margin-bottom: 6px;
+}
+
+.tab-bar {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  gap: 4px;
+}
+
+.tab-bar::-webkit-scrollbar {
+  display: none;
 }
 
 body.fullview-active {
@@ -745,15 +990,6 @@ body.fullview-active {
   overflow: hidden;
   display: flex;
   flex-direction: column;
-}
-
-.editor-header-bar {
-  display: flex;
-  flex-direction: column;
-  background: var(--bg-surface);
-  border-bottom: 1px solid var(--border-color);
-  padding: 8px 12px;
-  gap: 8px;
 }
 
 .editor-header-top-row {
