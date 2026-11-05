@@ -294,7 +294,9 @@ const Terminology = {
     document.querySelectorAll('[data-badge]').forEach(el => {
       const key = el.getAttribute('data-badge');
       if (this.concepts[key]) {
-        el.textContent = mode === 'friendly' ? `🎓 ${this.concepts[key].exam}` : `🌱 ${this.concepts[key].friendly}`;
+        el.innerHTML = mode === 'friendly'
+          ? `${typeof Icons !== 'undefined' ? Icons.get('graduationCap', 'ui-icon-xs') : ''} ${this.concepts[key].exam}`
+          : `${typeof Icons !== 'undefined' ? Icons.get('lightbulb', 'ui-icon-xs') : ''} ${this.concepts[key].friendly}`;
       }
     });
     const btnFriendly = document.getElementById('btn-mode-friendly');
@@ -339,26 +341,26 @@ const Terminology = {
       html += `
         <div class="concept-card" data-cat="${c.category}">
           <div class="concept-card-header">
-            <span class="concept-unit-badge">📖 ${c.unit}</span>
+            <span class="concept-unit-badge" style="display: inline-flex; align-items: center; gap: 4px;">${typeof Icons !== 'undefined' ? Icons.get('bookOpen', 'ui-icon-xs') : ''} ${c.unit}</span>
             <span class="term-badge">CBSE CS 083 / IP 065</span>
           </div>
           <div class="concept-card-title">
-            <span class="concept-exam-name">🎓 ${c.exam}</span>
-            <span class="concept-friendly-name">🌱 Mental Model: ${c.friendly}</span>
+            <span class="concept-exam-name" style="display: inline-flex; align-items: center; gap: 4px;">${typeof Icons !== 'undefined' ? Icons.get('graduationCap', 'ui-icon-xs') : ''} ${c.exam}</span>
+            <span class="concept-friendly-name" style="display: inline-flex; align-items: center; gap: 4px;">${typeof Icons !== 'undefined' ? Icons.get('lightbulb', 'ui-icon-xs') : ''} Mental Model: ${c.friendly}</span>
           </div>
           <div class="concept-body">
             <div class="concept-section">
-              <div class="concept-section-label">💡 Intuitive Mental Model</div>
+              <div class="concept-section-label" style="display: flex; align-items: center; gap: 5px;">${typeof Icons !== 'undefined' ? Icons.get('lightbulb', 'ui-icon-xs icon-amber') : ''} Intuitive Mental Model</div>
               <div class="concept-text">${c.analogy}</div>
             </div>
             <div class="concept-section">
-              <div class="concept-section-label">📜 Official CBSE Board Exam Definition</div>
+              <div class="concept-section-label" style="display: flex; align-items: center; gap: 5px;">${typeof Icons !== 'undefined' ? Icons.get('fileText', 'ui-icon-xs icon-blue') : ''} Official CBSE Board Exam Definition</div>
               <div class="concept-text" style="color: var(--text-main); font-weight: 500;">${c.definition}</div>
             </div>
             <div class="concept-exam-box">
-              <div class="concept-q-title">📝 ${c.cbseQuestion}</div>
+              <div class="concept-q-title" style="display: flex; align-items: center; gap: 5px;">${typeof Icons !== 'undefined' ? Icons.get('helpCircle', 'ui-icon-xs') : ''} ${c.cbseQuestion}</div>
               <div class="concept-a-text"><strong>Marking Scheme Answer:</strong> ${c.cbseAnswer.replace(/\n/g, '<br>')}</div>
-              ${c.criteria ? `<div class="concept-criteria-note">✓ <em>CBSE Marking Criteria:</em> ${c.criteria}</div>` : ''}
+              ${c.criteria ? `<div class="concept-criteria-note" style="display: flex; align-items: center; gap: 5px;">${typeof Icons !== 'undefined' ? Icons.get('check', 'ui-icon-xs icon-emerald') : ''} <em>CBSE Marking Criteria:</em> ${c.criteria}</div>` : ''}
             </div>
           </div>
         </div>
@@ -368,7 +370,7 @@ const Terminology = {
     if (renderedCount === 0) {
       html = `
         <div style="grid-column: 1 / -1; text-align: center; padding: 40px 20px; color: var(--text-muted);">
-          <div style="font-size: 2rem; margin-bottom: 8px;">🔍</div>
+          <div style="margin-bottom: 8px;">${typeof Icons !== 'undefined' ? Icons.get('search', 'ui-icon-xl icon-dim') : ''}</div>
           <div style="font-weight: 700; font-size: 1.05rem; color: var(--text-main);">No matching CBSE concepts found</div>
           <div style="font-size: 0.84rem; margin-top: 4px;">Try searching for "stack", "binary search", "scope", or select "All Topics".</div>
         </div>

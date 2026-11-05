@@ -813,8 +813,8 @@ var FlowchartEngine = (function() {
           if (isCurrent) {
             svg += `
               <g class="flow-active-badge" transform="translate(${n.cx}, ${y - 12})">
-                <rect x="-60" y="-10" width="120" height="20" rx="10" fill="#f59e0b" filter="url(#flow-shadow)" />
-                <text x="0" y="4" text-anchor="middle" fill="#000000" font-size="10" font-weight="900" font-family="system-ui, sans-serif" letter-spacing="0.5">⚡ CURRENT STEP</text>
+                <rect x="-50" y="-10" width="100" height="20" rx="10" fill="#f59e0b" filter="url(#flow-shadow)" />
+                <text x="0" y="4" text-anchor="middle" fill="#000000" font-size="10" font-weight="900" font-family="system-ui, sans-serif" letter-spacing="0.5">CURRENT STEP</text>
               </g>
             `;
           }
@@ -833,7 +833,7 @@ var FlowchartEngine = (function() {
           const isReal = (window.UI && typeof window.UI.getEngine === 'function' && window.UI.getEngine() === 'real');
           getVisualAstTree().innerHTML = `
             <div style="color: var(--text-muted); font-size: 0.88rem; text-align: center; padding: 48px 24px; line-height: 1.6;">
-              <div style="font-size: 1.6rem; margin-bottom: 8px;">🔀</div>
+              <div style="margin-bottom: 8px;">${typeof Icons !== 'undefined' ? Icons.get('workflow', 'ui-icon-xl icon-dim') : ''}</div>
               <div style="font-weight: 700; color: var(--text-main); margin-bottom: 4px;">Live Flowchart (ISO 5807 / CBSE Standard)</div>
               <div style="color: var(--text-dim); font-size: 0.8rem; max-width: 320px; margin: 0 auto;">
                 ${isReal ? 'Running in CPython 3.14. Flowchart displays structured control flow (loops, if/else, functions, assignments).' : 'Type custom code or pick a preset to visualize its live control flowchart.'}

@@ -283,7 +283,9 @@ print("Req at t=12:", is_allowed("alice", 12)) # True (t=1 expired)`
 
     container.innerHTML = cases.map(cs => {
       const isCbse = cs.type === 'cbse';
-      const badgeIcon = isCbse ? '🎓 CBSE Class 12' : '💼 Tech Architecture';
+      const badgeIcon = isCbse
+        ? `${typeof Icons !== 'undefined' ? Icons.get('graduationCap', 'ui-icon-xs') : ''} CBSE Class 12`
+        : `${typeof Icons !== 'undefined' ? Icons.get('briefcase', 'ui-icon-xs') : ''} Tech Architecture`;
       return `
         <div class="card case-card" id="case-card-${cs.id}">
           <div class="case-header">
@@ -296,13 +298,13 @@ print("Req at t=12:", is_allowed("alice", 12)) # True (t=1 expired)`
           </div>
 
           <div class="case-scenario-box">
-            <h4 class="scenario-heading">📋 Real-World Scenario:</h4>
+            <h4 class="scenario-heading" style="display: flex; align-items: center; gap: 6px;">${typeof Icons !== 'undefined' ? Icons.get('clipboard', 'ui-icon-xs') : ''} Real-World Scenario:</h4>
             <p class="scenario-text">${cs.scenario}</p>
             ${cs.schema ? `<pre class="schema-code"><code>${escapeHtml(cs.schema)}</code></pre>` : ''}
           </div>
 
           <div class="case-subquestions-section">
-            <h4 class="subquestions-heading">📝 ${isCbse ? 'Sub-Questions & Marking Rubric:' : 'Engineering Milestones & Deliverables:'}</h4>
+            <h4 class="subquestions-heading" style="display: flex; align-items: center; gap: 6px;">${typeof Icons !== 'undefined' ? Icons.get('fileText', 'ui-icon-xs') : ''} ${isCbse ? 'Sub-Questions & Marking Rubric:' : 'Engineering Milestones & Deliverables:'}</h4>
             <div class="subquestions-list">
               ${cs.subQuestions.map(sq => `
                 <div class="subquestion-item">
@@ -313,7 +315,7 @@ print("Req at t=12:", is_allowed("alice", 12)) # True (t=1 expired)`
                   </div>
                   <details class="sq-accordion">
                     <summary class="sq-summary">
-                      <span>💡 View Model Answer &amp; Criteria</span>
+                      <span style="display: inline-flex; align-items: center; gap: 5px;">${typeof Icons !== 'undefined' ? Icons.get('lightbulb', 'ui-icon-xs') : ''} View Model Answer &amp; Criteria</span>
                       <span class="accordion-arrow">▾</span>
                     </summary>
                     <div class="sq-answer-body">
@@ -328,9 +330,9 @@ print("Req at t=12:", is_allowed("alice", 12)) # True (t=1 expired)`
           <!-- Executable Code Box -->
           <div class="case-code-preview">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-              <span style="font-size: 0.82rem; font-weight: 700; color: var(--text-muted);">💻 Complete Executable Scenario Script:</span>
-              <button class="btn btn-primary btn-sm btn-load-case-code" data-id="${cs.id}">
-                ▶ Load Scenario in Studio Editor
+              <span style="font-size: 0.82rem; font-weight: 700; color: var(--text-muted); display: inline-flex; align-items: center; gap: 5px;">${typeof Icons !== 'undefined' ? Icons.get('terminal', 'ui-icon-xs') : ''} Complete Executable Scenario Script:</span>
+              <button class="btn btn-primary btn-sm btn-load-case-code" data-id="${cs.id}" style="display: inline-flex; align-items: center; gap: 4px;">
+                ${typeof Icons !== 'undefined' ? Icons.get('play', 'ui-icon-xs') : ''} Load Scenario in Studio Editor
               </button>
             </div>
             <pre class="case-code-block"><code>${escapeHtml(cs.runnableCode)}</code></pre>

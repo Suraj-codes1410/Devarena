@@ -24,7 +24,7 @@
   const plugin = {
     id: 'binarySearch',
     render(container, snap, vars, helpers) {
-      if (helpers && helpers.badge) helpers.badge.textContent = '⚡ Binary Search';
+      if (helpers && helpers.badge) helpers.badge.innerHTML = `${typeof Icons !== 'undefined' ? Icons.get('zap', 'ui-icon-xs icon-amber') : ''} Binary Search`;
       let listEntry = vars.arr || vars.nums || vars.data || Object.values(vars).find(v => v && v.type === 'list');
       const items = (listEntry && listEntry.value) ? listEntry.value : [];
       const low = vars.low !== undefined ? Number(vars.low.value) : null;
@@ -37,7 +37,7 @@
         helpers.statusSummary.innerHTML = `Search Window: <span style="color:var(--accent-green);">low=${low !== null ? low : '?'}</span> .. <span style="color:var(--accent-amber);">mid=${mid !== null ? mid : '?'}</span> .. <span style="color:var(--accent-rose);">high=${high !== null ? high : '?'}</span> | Target: <strong>${target !== null ? target : '?'}</strong>`;
       }
       if (helpers && helpers.complexity) {
-        helpers.complexity.innerHTML = `💡 <strong>CBSE Divide &amp; Conquer:</strong> Binary Search divides search space in half each iteration. Time Complexity: <strong>O(log₂ n)</strong>. Best: <strong>O(1)</strong>. Space: <strong>O(1)</strong>. Strictly requires sorted input!`;
+        helpers.complexity.innerHTML = `<span style="display:inline-flex;align-items:center;gap:4px;vertical-align:middle;">${typeof Icons !== 'undefined' ? Icons.get('lightbulb', 'ui-icon-xs icon-amber') : ''}</span> <strong>CBSE Divide &amp; Conquer:</strong> Binary Search divides search space in half each iteration. Time Complexity: <strong>O(log₂ n)</strong>. Best: <strong>O(1)</strong>. Space: <strong>O(1)</strong>. Strictly requires sorted input!`;
       }
 
       if (typeof window !== 'undefined' && typeof window.renderStandardArrayVisualizer === 'function') {
@@ -62,7 +62,7 @@
   const plugin = {
     id: 'bubbleSort',
     render(container, snap, vars, helpers) {
-      if (helpers && helpers.badge) helpers.badge.textContent = '🫧 Bubble Sort';
+      if (helpers && helpers.badge) helpers.badge.innerHTML = `${typeof Icons !== 'undefined' ? Icons.get('barChart', 'ui-icon-xs icon-cyan') : ''} Bubble Sort`;
       let listEntry = vars.arr || vars.nums || vars.data || Object.values(vars).find(v => v && v.type === 'list');
       const items = (listEntry && listEntry.value) ? listEntry.value : [];
       const iVal = vars.i !== undefined ? Number(vars.i.value) : null;
@@ -75,7 +75,7 @@
         helpers.statusSummary.innerHTML = `Pass i=${iVal !== null ? iVal : 0} | Comparing <span style="color:var(--accent-rose); font-weight:bold;">arr[${jVal !== null ? jVal : '?'}] (${valJ})</span> vs <span style="color:var(--accent-amber); font-weight:bold;">arr[${jVal !== null ? jVal + 1 : '?'}] (${valJ1})</span>`;
       }
       if (helpers && helpers.complexity) {
-        helpers.complexity.innerHTML = `💡 <strong>CBSE Bubble Sort:</strong> Repeatedly compares adjacent pairs and bubbles the largest item to the end. Total Passes = <strong>n - 1</strong>. Comparisons = <strong>n(n-1)/2</strong>. Time Complexity: <strong>O(n²)</strong>. Space: <strong>O(1)</strong>.`;
+        helpers.complexity.innerHTML = `<span style="display:inline-flex;align-items:center;gap:4px;vertical-align:middle;">${typeof Icons !== 'undefined' ? Icons.get('lightbulb', 'ui-icon-xs icon-amber') : ''}</span> <strong>CBSE Bubble Sort:</strong> Repeatedly compares adjacent pairs and bubbles the largest item to the end. Total Passes = <strong>n - 1</strong>. Comparisons = <strong>n(n-1)/2</strong>. Time Complexity: <strong>O(n²)</strong>. Space: <strong>O(1)</strong>.`;
       }
 
       if (typeof window !== 'undefined' && typeof window.renderBubbleSortVisualizer === 'function') {
@@ -100,7 +100,7 @@
   const plugin = {
     id: 'insertionSort',
     render(container, snap, vars, helpers) {
-      if (helpers && helpers.badge) helpers.badge.textContent = '🃏 Insertion Sort';
+      if (helpers && helpers.badge) helpers.badge.innerHTML = `${typeof Icons !== 'undefined' ? Icons.get('barChart', 'ui-icon-xs icon-blue') : ''} Insertion Sort`;
       let listEntry = vars.arr || vars.nums || vars.data || Object.values(vars).find(v => v && v.type === 'list');
       const items = (listEntry && listEntry.value) ? listEntry.value : [];
       const iVal = vars.i !== undefined ? Number(vars.i.value) : null;
@@ -112,7 +112,7 @@
         helpers.statusSummary.innerHTML = `Pass i=${iVal !== null ? iVal : 1} | Key to Insert: <span style="color:var(--accent-amber); font-weight:bold;">[ ${keyVal} ]</span> | Shifting j=<span style="color:var(--accent-rose); font-weight:bold;">${jVal !== null ? jVal : '?'}</span>`;
       }
       if (helpers && helpers.complexity) {
-        helpers.complexity.innerHTML = `💡 <strong>CBSE Insertion Sort:</strong> Inserts each element from unsorted part into correct position in sorted prefix (playing cards model). Best Case: <strong>O(n)</strong> (already sorted). Worst Case: <strong>O(n²)</strong>. Space: <strong>O(1)</strong>.`;
+        helpers.complexity.innerHTML = `<span style="display:inline-flex;align-items:center;gap:4px;vertical-align:middle;">${typeof Icons !== 'undefined' ? Icons.get('lightbulb', 'ui-icon-xs icon-amber') : ''}</span> <strong>CBSE Insertion Sort:</strong> Inserts each element from unsorted part into correct position in sorted prefix (playing cards model). Best Case: <strong>O(n)</strong> (already sorted). Worst Case: <strong>O(n²)</strong>. Space: <strong>O(1)</strong>.`;
       }
 
       if (typeof window !== 'undefined' && typeof window.renderInsertionSortVisualizer === 'function') {
@@ -137,7 +137,7 @@
   const plugin = {
     id: 'linearSearch',
     render(container, snap, vars, helpers) {
-      if (helpers && helpers.badge) helpers.badge.textContent = '🔍 Linear Search';
+      if (helpers && helpers.badge) helpers.badge.innerHTML = `${typeof Icons !== 'undefined' ? Icons.get('search', 'ui-icon-xs icon-blue') : ''} Linear Search`;
       let listEntry = vars.arr || vars.nums || vars.data || Object.values(vars).find(v => v && v.type === 'list');
       const items = (listEntry && listEntry.value) ? listEntry.value : [];
       const iVal = vars.i !== undefined ? Number(vars.i.value) : null;
@@ -150,7 +150,7 @@
         helpers.statusSummary.innerHTML = `Scanning index i=${iVal !== null ? iVal : '?'} | Inspecting <span style="color:var(--accent-blue);">arr[${iVal !== null ? iVal : '?'}] (${curVal})</span> against Target: <strong>${target !== null ? target : '?'}</strong>`;
       }
       if (helpers && helpers.complexity) {
-        helpers.complexity.innerHTML = `💡 <strong>CBSE Sequential Scan:</strong> Linear search checks every element from index 0 to n-1. Best Case: <strong>O(1)</strong> (first item). Worst/Average Case: <strong>O(n)</strong>. Works on unsorted data.`;
+        helpers.complexity.innerHTML = `<span style="display:inline-flex;align-items:center;gap:4px;vertical-align:middle;">${typeof Icons !== 'undefined' ? Icons.get('lightbulb', 'ui-icon-xs icon-amber') : ''}</span> <strong>CBSE Sequential Scan:</strong> Linear search checks every element from index 0 to n-1. Best Case: <strong>O(1)</strong> (first item). Worst/Average Case: <strong>O(n)</strong>. Works on unsorted data.`;
       }
 
       if (typeof window !== 'undefined' && typeof window.renderStandardArrayVisualizer === 'function') {
@@ -175,7 +175,7 @@
   const plugin = {
     id: 'mergeSort',
     render(container, snap, vars, helpers) {
-      if (helpers && helpers.badge) helpers.badge.textContent = '🔄 Merge Sort';
+      if (helpers && helpers.badge) helpers.badge.innerHTML = `${typeof Icons !== 'undefined' ? Icons.get('workflow', 'ui-icon-xs icon-purple') : ''} Merge Sort`;
       let listEntry = vars.arr || vars.nums || vars.data || Object.values(vars).find(v => v && v.type === 'list');
       const items = (listEntry && listEntry.value) ? listEntry.value : [];
 
@@ -183,7 +183,7 @@
         helpers.statusSummary.innerHTML = `Merging sorted left and right subarrays into unified target list`;
       }
       if (helpers && helpers.complexity) {
-        helpers.complexity.innerHTML = `💡 <strong>CBSE Merge Sort:</strong> Stable divide-and-conquer algorithm. Recursively divides array into halves and merges sorted sublists. Time Complexity: <strong>O(n log n)</strong> in all cases. Auxiliary Space: <strong>O(n)</strong>.`;
+        helpers.complexity.innerHTML = `<span style="display:inline-flex;align-items:center;gap:4px;vertical-align:middle;">${typeof Icons !== 'undefined' ? Icons.get('lightbulb', 'ui-icon-xs icon-amber') : ''}</span> <strong>CBSE Merge Sort:</strong> Stable divide-and-conquer algorithm. Recursively divides array into halves and merges sorted sublists. Time Complexity: <strong>O(n log n)</strong> in all cases. Auxiliary Space: <strong>O(n)</strong>.`;
       }
 
       if (typeof window !== 'undefined' && typeof window.renderMergeSortVisualizer === 'function') {
@@ -208,7 +208,7 @@
   const plugin = {
     id: 'quickSort',
     render(container, snap, vars, helpers) {
-      if (helpers && helpers.badge) helpers.badge.textContent = '⚡ Quick Sort';
+      if (helpers && helpers.badge) helpers.badge.innerHTML = `${typeof Icons !== 'undefined' ? Icons.get('zap', 'ui-icon-xs icon-amber') : ''} Quick Sort`;
       let listEntry = vars.arr || vars.nums || vars.data || Object.values(vars).find(v => v && v.type === 'list');
       const items = (listEntry && listEntry.value) ? listEntry.value : [];
       const low = vars.low !== undefined ? Number(vars.low.value) : 0;
@@ -219,7 +219,7 @@
         helpers.statusSummary.innerHTML = `Partitioning around Pivot: <span style="color:var(--accent-amber); font-weight:bold;">${pivotVal}</span> | low=${low}, high=${high}`;
       }
       if (helpers && helpers.complexity) {
-        helpers.complexity.innerHTML = `💡 <strong>CBSE Quick Sort:</strong> Divide-and-conquer partition algorithm. Selects a pivot and partitions array into smaller and greater elements, then sorts subarrays recursively. Average Time: <strong>O(n log n)</strong>. Worst: <strong>O(n²)</strong>. Space: <strong>O(log n)</strong> stack.`;
+        helpers.complexity.innerHTML = `<span style="display:inline-flex;align-items:center;gap:4px;vertical-align:middle;">${typeof Icons !== 'undefined' ? Icons.get('lightbulb', 'ui-icon-xs icon-amber') : ''}</span> <strong>CBSE Quick Sort:</strong> Divide-and-conquer partition algorithm. Selects a pivot and partitions array into smaller and greater elements, then sorts subarrays recursively. Average Time: <strong>O(n log n)</strong>. Worst: <strong>O(n²)</strong>. Space: <strong>O(log n)</strong> stack.`;
       }
 
       if (typeof window !== 'undefined' && typeof window.renderQuickSortVisualizer === 'function') {
@@ -244,7 +244,7 @@
   const plugin = {
     id: 'selectionSort',
     render(container, snap, vars, helpers) {
-      if (helpers && helpers.badge) helpers.badge.textContent = '🎯 Selection Sort';
+      if (helpers && helpers.badge) helpers.badge.innerHTML = `${typeof Icons !== 'undefined' ? Icons.get('target', 'ui-icon-xs icon-amber') : ''} Selection Sort`;
       let listEntry = vars.arr || vars.nums || vars.data || Object.values(vars).find(v => v && v.type === 'list');
       const items = (listEntry && listEntry.value) ? listEntry.value : [];
       const iVal = vars.i !== undefined ? Number(vars.i.value) : null;
@@ -256,7 +256,7 @@
         helpers.statusSummary.innerHTML = `Pass i=${iVal !== null ? iVal : 0} | Min index min_idx=<span style="color:var(--accent-amber); font-weight:bold;">${minIdx !== null ? minIdx : '?'}</span> | Scanning j=<span style="color:var(--accent-cyan); font-weight:bold;">${jVal !== null ? jVal : '?'}</span>`;
       }
       if (helpers && helpers.complexity) {
-        helpers.complexity.innerHTML = `💡 <strong>CBSE Selection Sort:</strong> Scans unsorted sublist to find the minimum element and performs a single swap per pass. Total Passes = <strong>n - 1</strong>. Comparisons = <strong>n(n-1)/2</strong>. Swaps = <strong>O(n)</strong>. Time Complexity: <strong>O(n²)</strong>. Space: <strong>O(1)</strong>.`;
+        helpers.complexity.innerHTML = `<span style="display:inline-flex;align-items:center;gap:4px;vertical-align:middle;">${typeof Icons !== 'undefined' ? Icons.get('lightbulb', 'ui-icon-xs icon-amber') : ''}</span> <strong>CBSE Selection Sort:</strong> Scans unsorted sublist to find the minimum element and performs a single swap per pass. Total Passes = <strong>n - 1</strong>. Comparisons = <strong>n(n-1)/2</strong>. Swaps = <strong>O(n)</strong>. Time Complexity: <strong>O(n²)</strong>. Space: <strong>O(1)</strong>.`;
       }
 
       if (typeof window !== 'undefined' && typeof window.renderSelectionSortVisualizer === 'function') {
@@ -373,7 +373,7 @@
         const stackVars = Object.assign({}, vars);
         if (!stackVars.stack && stackVars.st) stackVars.stack = stackVars.st;
         window.renderStackDS(snap, stackVars, container, helpers ? helpers.statusSummary : null, helpers ? helpers.badge : null, helpers ? helpers.complexity : null);
-        if (helpers && helpers.badge) helpers.badge.textContent = '🥞 Monotonic Stack (NGE)';
+        if (helpers && helpers.badge) helpers.badge.innerHTML = `${typeof Icons !== 'undefined' ? Icons.get('stack', 'ui-icon-xs icon-amber') : ''} Monotonic Stack (NGE)`;
         return true;
       }
       return false;

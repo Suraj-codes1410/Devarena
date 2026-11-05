@@ -9,7 +9,7 @@
         const stackVars = Object.assign({}, vars);
         if (!stackVars.stack && stackVars.st) stackVars.stack = stackVars.st;
         window.renderStackDS(snap, stackVars, container, helpers ? helpers.statusSummary : null, helpers ? helpers.badge : null, helpers ? helpers.complexity : null);
-        if (helpers && helpers.badge) helpers.badge.textContent = '🥞 Monotonic Stack (NGE)';
+        if (helpers && helpers.badge) helpers.badge.innerHTML = `${typeof Icons !== 'undefined' ? Icons.get('stack', 'ui-icon-xs icon-amber') : ''} Monotonic Stack (NGE)`;
         return true;
       }
       return false;

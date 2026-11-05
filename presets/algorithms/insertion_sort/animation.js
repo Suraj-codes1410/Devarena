@@ -5,7 +5,7 @@
   const plugin = {
     id: 'insertionSort',
     render(container, snap, vars, helpers) {
-      if (helpers && helpers.badge) helpers.badge.textContent = '🃏 Insertion Sort';
+      if (helpers && helpers.badge) helpers.badge.innerHTML = `${typeof Icons !== 'undefined' ? Icons.get('barChart', 'ui-icon-xs icon-blue') : ''} Insertion Sort`;
       let listEntry = vars.arr || vars.nums || vars.data || Object.values(vars).find(v => v && v.type === 'list');
       const items = (listEntry && listEntry.value) ? listEntry.value : [];
       const iVal = vars.i !== undefined ? Number(vars.i.value) : null;
@@ -17,7 +17,7 @@
         helpers.statusSummary.innerHTML = `Pass i=${iVal !== null ? iVal : 1} | Key to Insert: <span style="color:var(--accent-amber); font-weight:bold;">[ ${keyVal} ]</span> | Shifting j=<span style="color:var(--accent-rose); font-weight:bold;">${jVal !== null ? jVal : '?'}</span>`;
       }
       if (helpers && helpers.complexity) {
-        helpers.complexity.innerHTML = `💡 <strong>CBSE Insertion Sort:</strong> Inserts each element from unsorted part into correct position in sorted prefix (playing cards model). Best Case: <strong>O(n)</strong> (already sorted). Worst Case: <strong>O(n²)</strong>. Space: <strong>O(1)</strong>.`;
+        helpers.complexity.innerHTML = `<span style="display:inline-flex;align-items:center;gap:4px;vertical-align:middle;">${typeof Icons !== 'undefined' ? Icons.get('lightbulb', 'ui-icon-xs icon-amber') : ''}</span> <strong>CBSE Insertion Sort:</strong> Inserts each element from unsorted part into correct position in sorted prefix (playing cards model). Best Case: <strong>O(n)</strong> (already sorted). Worst Case: <strong>O(n²)</strong>. Space: <strong>O(1)</strong>.`;
       }
 
       if (typeof window !== 'undefined' && typeof window.renderInsertionSortVisualizer === 'function') {

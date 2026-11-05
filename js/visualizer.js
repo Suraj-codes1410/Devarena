@@ -88,7 +88,7 @@ var DataStructuresVisualizer = (function() {
           if (dsStatusSummary) dsStatusSummary.textContent = 'No list, stack, queue, or graph detected in memory.';
           dsContainer.innerHTML = `
             <div style="color: var(--text-muted); text-align: center; padding: 40px; display: flex; flex-direction: column; align-items: center; gap: 10px;">
-              <span style="font-size: 2.2rem;">📊</span>
+              <div>${typeof Icons !== 'undefined' ? Icons.get('barChart', 'ui-icon-xl icon-dim') : ''}</div>
               <strong style="color: var(--text-main);">No active Data Structure at this step</strong>
               <span style="font-size: 0.82rem;">Step forward or pick one of the algorithm chips (Linear/Binary Search, Bubble Sort, Stack, Queue, Graph) to visualize it!</span>
             </div>`;
@@ -157,74 +157,74 @@ var DataStructuresVisualizer = (function() {
         const isLinearSearch = !isBinarySearch && !isBubbleSort && !isSelectionSort && !isInsertionSort && !isQuickSort && !isMergeSort && iVal !== null && target !== null;
 
         if (isBinarySearch) {
-          if (badge) badge.textContent = '⚡ Binary Search';
+          if (badge) badge.innerHTML = `${typeof Icons !== 'undefined' ? Icons.get('zap', 'ui-icon-xs icon-amber') : ''} Binary Search`;
           if (statusSummary) {
             statusSummary.innerHTML = `Search Window: <span style="color:var(--accent-green);">low=${low}</span> .. <span style="color:var(--accent-amber);">mid=${mid !== null ? mid : '?'}</span> .. <span style="color:var(--accent-rose);">high=${high}</span> | Target: <strong>${target}</strong>`;
           }
           if (complexity) {
-            complexity.innerHTML = `💡 <strong>CBSE Divide &amp; Conquer:</strong> Binary Search divides search space in half each iteration. Time Complexity: <strong>O(log₂ n)</strong>. Best: <strong>O(1)</strong>. Space: <strong>O(1)</strong>. Strictly requires sorted input!`;
+            complexity.innerHTML = `<span style="display:inline-flex;align-items:center;gap:4px;vertical-align:middle;">${typeof Icons !== 'undefined' ? Icons.get('lightbulb', 'ui-icon-xs icon-amber') : ''}</span> <strong>CBSE Divide &amp; Conquer:</strong> Binary Search divides search space in half each iteration. Time Complexity: <strong>O(log₂ n)</strong>. Best: <strong>O(1)</strong>. Space: <strong>O(1)</strong>. Strictly requires sorted input!`;
           }
         } else if (isSelectionSort) {
-          if (badge) badge.textContent = '🎯 Selection Sort';
+          if (badge) badge.innerHTML = `${typeof Icons !== 'undefined' ? Icons.get('target', 'ui-icon-xs icon-amber') : ''} Selection Sort`;
           const minIdx = vars.min_idx !== undefined ? Number(vars.min_idx.value) : iVal;
           if (statusSummary) {
             statusSummary.innerHTML = `Pass i=${iVal !== null ? iVal : 0} | Min index min_idx=<span style="color:var(--accent-amber); font-weight:bold;">${minIdx !== null ? minIdx : '?'}</span> | Scanning j=<span style="color:var(--accent-cyan); font-weight:bold;">${jVal !== null ? jVal : '?'}</span>`;
           }
           if (complexity) {
-            complexity.innerHTML = `💡 <strong>CBSE Selection Sort:</strong> Scans unsorted sublist to find the minimum element and performs a single swap per pass. Total Passes = <strong>n - 1</strong>. Comparisons = <strong>n(n-1)/2</strong>. Swaps = <strong>O(n)</strong>. Time Complexity: <strong>O(n²)</strong>. Space: <strong>O(1)</strong>.`;
+            complexity.innerHTML = `<span style="display:inline-flex;align-items:center;gap:4px;vertical-align:middle;">${typeof Icons !== 'undefined' ? Icons.get('lightbulb', 'ui-icon-xs icon-amber') : ''}</span> <strong>CBSE Selection Sort:</strong> Scans unsorted sublist to find the minimum element and performs a single swap per pass. Total Passes = <strong>n - 1</strong>. Comparisons = <strong>n(n-1)/2</strong>. Swaps = <strong>O(n)</strong>. Time Complexity: <strong>O(n²)</strong>. Space: <strong>O(1)</strong>.`;
           }
         } else if (isInsertionSort) {
-          if (badge) badge.textContent = '🃏 Insertion Sort';
+          if (badge) badge.innerHTML = `${typeof Icons !== 'undefined' ? Icons.get('barChart', 'ui-icon-xs icon-blue') : ''} Insertion Sort`;
           const keyVal = vars.key !== undefined ? vars.key.value : (iVal !== null && items[iVal] ? items[iVal].display : '?');
           if (statusSummary) {
             statusSummary.innerHTML = `Pass i=${iVal !== null ? iVal : 1} | Key to Insert: <span style="color:var(--accent-amber); font-weight:bold;">[ ${keyVal} ]</span> | Shifting j=<span style="color:var(--accent-rose); font-weight:bold;">${jVal !== null ? jVal : '?'}</span>`;
           }
           if (complexity) {
-            complexity.innerHTML = `💡 <strong>CBSE Insertion Sort:</strong> Inserts each element from unsorted part into correct position in sorted prefix (playing cards model). Best Case: <strong>O(n)</strong> (already sorted). Worst Case: <strong>O(n²)</strong>. Space: <strong>O(1)</strong>.`;
+            complexity.innerHTML = `<span style="display:inline-flex;align-items:center;gap:4px;vertical-align:middle;">${typeof Icons !== 'undefined' ? Icons.get('lightbulb', 'ui-icon-xs icon-amber') : ''}</span> <strong>CBSE Insertion Sort:</strong> Inserts each element from unsorted part into correct position in sorted prefix (playing cards model). Best Case: <strong>O(n)</strong> (already sorted). Worst Case: <strong>O(n²)</strong>. Space: <strong>O(1)</strong>.`;
           }
         } else if (isQuickSort) {
-          if (badge) badge.textContent = '⚡ Quick Sort';
+          if (badge) badge.innerHTML = `${typeof Icons !== 'undefined' ? Icons.get('zap', 'ui-icon-xs icon-amber') : ''} Quick Sort`;
           const pivotVal = vars.pivot !== undefined ? vars.pivot.value : (high !== null && items[high] ? items[high].display : '?');
           if (statusSummary) {
             statusSummary.innerHTML = `Partitioning around Pivot: <span style="color:var(--accent-amber); font-weight:bold;">${pivotVal}</span> | low=${low !== null ? low : 0}, high=${high !== null ? high : items.length - 1}`;
           }
           if (complexity) {
-            complexity.innerHTML = `💡 <strong>CBSE Quick Sort:</strong> Divide-and-conquer partition algorithm. Selects a pivot and partitions array into smaller and greater elements, then sorts subarrays recursively. Average Time: <strong>O(n log n)</strong>. Worst: <strong>O(n²)</strong>. Space: <strong>O(log n)</strong> stack.`;
+            complexity.innerHTML = `<span style="display:inline-flex;align-items:center;gap:4px;vertical-align:middle;">${typeof Icons !== 'undefined' ? Icons.get('lightbulb', 'ui-icon-xs icon-amber') : ''}</span> <strong>CBSE Quick Sort:</strong> Divide-and-conquer partition algorithm. Selects a pivot and partitions array into smaller and greater elements, then sorts subarrays recursively. Average Time: <strong>O(n log n)</strong>. Worst: <strong>O(n²)</strong>. Space: <strong>O(log n)</strong> stack.`;
           }
         } else if (isMergeSort) {
-          if (badge) badge.textContent = '🔄 Merge Sort';
+          if (badge) badge.innerHTML = `${typeof Icons !== 'undefined' ? Icons.get('workflow', 'ui-icon-xs icon-purple') : ''} Merge Sort`;
           if (statusSummary) {
             statusSummary.innerHTML = `Merging sorted left and right subarrays into unified target list`;
           }
           if (complexity) {
-            complexity.innerHTML = `💡 <strong>CBSE Merge Sort:</strong> Stable divide-and-conquer algorithm. Recursively divides array into halves and merges sorted sublists. Time Complexity: <strong>O(n log n)</strong> in all cases. Auxiliary Space: <strong>O(n)</strong>.`;
+            complexity.innerHTML = `<span style="display:inline-flex;align-items:center;gap:4px;vertical-align:middle;">${typeof Icons !== 'undefined' ? Icons.get('lightbulb', 'ui-icon-xs icon-amber') : ''}</span> <strong>CBSE Merge Sort:</strong> Stable divide-and-conquer algorithm. Recursively divides array into halves and merges sorted sublists. Time Complexity: <strong>O(n log n)</strong> in all cases. Auxiliary Space: <strong>O(n)</strong>.`;
           }
         } else if (isBubbleSort) {
-          if (badge) badge.textContent = '🫧 Bubble Sort';
+          if (badge) badge.innerHTML = `${typeof Icons !== 'undefined' ? Icons.get('barChart', 'ui-icon-xs icon-cyan') : ''} Bubble Sort`;
           if (statusSummary) {
             const valJ = (jVal !== null && items[jVal] !== undefined) ? items[jVal].display : '?';
             const valJ1 = (jVal !== null && items[jVal + 1] !== undefined) ? items[jVal + 1].display : '?';
             statusSummary.innerHTML = `Pass i=${iVal !== null ? iVal : 0} | Comparing <span style="color:var(--accent-rose); font-weight:bold;">arr[${jVal !== null ? jVal : '?'}] (${valJ})</span> vs <span style="color:var(--accent-amber); font-weight:bold;">arr[${jVal !== null ? jVal + 1 : '?'}] (${valJ1})</span>`;
           }
           if (complexity) {
-            complexity.innerHTML = `💡 <strong>CBSE Bubble Sort:</strong> Repeatedly compares adjacent pairs and bubbles the largest item to the end. Total Passes = <strong>n - 1</strong>. Comparisons = <strong>n(n-1)/2</strong>. Time Complexity: <strong>O(n²)</strong>. Space: <strong>O(1)</strong>.`;
+            complexity.innerHTML = `<span style="display:inline-flex;align-items:center;gap:4px;vertical-align:middle;">${typeof Icons !== 'undefined' ? Icons.get('lightbulb', 'ui-icon-xs icon-amber') : ''}</span> <strong>CBSE Bubble Sort:</strong> Repeatedly compares adjacent pairs and bubbles the largest item to the end. Total Passes = <strong>n - 1</strong>. Comparisons = <strong>n(n-1)/2</strong>. Time Complexity: <strong>O(n²)</strong>. Space: <strong>O(1)</strong>.`;
           }
         } else if (isLinearSearch) {
-          if (badge) badge.textContent = '🔍 Linear Search';
+          if (badge) badge.innerHTML = `${typeof Icons !== 'undefined' ? Icons.get('search', 'ui-icon-xs icon-blue') : ''} Linear Search`;
           if (statusSummary) {
             const curVal = items[iVal] !== undefined ? items[iVal].display : '?';
             statusSummary.innerHTML = `Scanning index i=${iVal} | Inspecting <span style="color:var(--accent-blue);">arr[${iVal}] (${curVal})</span> against Target: <strong>${target}</strong>`;
           }
           if (complexity) {
-            complexity.innerHTML = `💡 <strong>CBSE Sequential Scan:</strong> Linear search checks every element from index 0 to n-1. Best Case: <strong>O(1)</strong> (first item). Worst/Average Case: <strong>O(n)</strong>. Works on unsorted data.`;
+            complexity.innerHTML = `<span style="display:inline-flex;align-items:center;gap:4px;vertical-align:middle;">${typeof Icons !== 'undefined' ? Icons.get('lightbulb', 'ui-icon-xs icon-amber') : ''}</span> <strong>CBSE Sequential Scan:</strong> Linear search checks every element from index 0 to n-1. Best Case: <strong>O(1)</strong> (first item). Worst/Average Case: <strong>O(n)</strong>. Works on unsorted data.`;
           }
         } else {
-          if (badge) badge.textContent = `📊 Array [0..${Math.max(0, items.length - 1)}]`;
+          if (badge) badge.innerHTML = `${typeof Icons !== 'undefined' ? Icons.get('barChart', 'ui-icon-xs icon-blue') : ''} Array [0..${Math.max(0, items.length - 1)}]`;
           if (statusSummary) {
             statusSummary.textContent = `Length: ${items.length} items in memory list`;
           }
           if (complexity) {
-            complexity.innerHTML = `💡 <strong>CBSE Lists:</strong> Python lists are zero-indexed mutable sequences stored by pointer references in memory.`;
+            complexity.innerHTML = `<span style="display:inline-flex;align-items:center;gap:4px;vertical-align:middle;">${typeof Icons !== 'undefined' ? Icons.get('lightbulb', 'ui-icon-xs icon-amber') : ''}</span> <strong>CBSE Lists:</strong> Python lists are zero-indexed mutable sequences stored by pointer references in memory.`;
           }
         }
 
@@ -310,7 +310,7 @@ var DataStructuresVisualizer = (function() {
         container.innerHTML = `
           <div style="display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 24px; background: var(--bg-surface-raised); border-radius: var(--radius-md); border: 1px solid var(--border-color);">
             <div style="font-size: 0.95rem; font-weight: 800; color: var(--text-main); display:flex; align-items:center; gap:8px;">
-              <span>🎯 Selection Sort Minimum Search</span>
+              <span style="display:inline-flex; align-items:center; gap:6px;">${typeof Icons !== 'undefined' ? Icons.get('target', 'ui-icon-xs icon-amber') : ''} Selection Sort Minimum Search</span>
             </div>
             <div style="padding: 8px 16px; border-radius: 6px; background: var(--bg-surface); border: 1px solid var(--border-color); font-size: 0.88rem;">
               ${statusMsg}
@@ -322,8 +322,8 @@ var DataStructuresVisualizer = (function() {
               ${cardsHtml}
             </div>
             <div style="display: flex; gap: 10px; margin-top: 12px;">
-              <button class="btn btn-primary" onclick="stepForward()" style="font-size: 0.82rem;">
-                ▶ Step Next Microstep
+              <button class="btn btn-primary" onclick="stepForward()" style="font-size: 0.82rem; display:inline-flex; align-items:center; gap:5px;">
+                ${typeof Icons !== 'undefined' ? Icons.get('chevronRight', 'ui-icon-xs') : ''} Step Next Microstep
               </button>
             </div>
           </div>
@@ -389,8 +389,8 @@ var DataStructuresVisualizer = (function() {
               ${cardsHtml}
             </div>
             <div style="display: flex; gap: 10px; margin-top: 12px;">
-              <button class="btn btn-primary" onclick="stepForward()" style="font-size: 0.82rem;">
-                ▶ Step Next Microstep
+              <button class="btn btn-primary" onclick="stepForward()" style="font-size: 0.82rem; display:inline-flex; align-items:center; gap:5px;">
+                ${typeof Icons !== 'undefined' ? Icons.get('chevronRight', 'ui-icon-xs') : ''} Step Next Microstep
               </button>
             </div>
           </div>
@@ -415,7 +415,7 @@ var DataStructuresVisualizer = (function() {
 
           if (isPivot) {
             cls = 'ds-card ds-card-left active-compare';
-            tag = '<span style="position:absolute; top:-20px; font-size:0.7rem; font-weight:900; color:var(--accent-amber);">⚡ PIVOT</span>';
+            tag = '<span style="position:absolute; top:-20px; font-size:0.7rem; font-weight:900; color:var(--accent-amber);">PIVOT</span>';
           } else if (isScanning) {
             cls = 'ds-card ds-card-right active-compare';
             tag = '<span style="position:absolute; top:-20px; font-size:0.7rem; font-weight:900; color:var(--accent-cyan);">▲ j</span>';
@@ -448,7 +448,7 @@ var DataStructuresVisualizer = (function() {
         container.innerHTML = `
           <div style="display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 24px; background: var(--bg-surface-raised); border-radius: var(--radius-md); border: 1px solid var(--border-color);">
             <div style="font-size: 0.95rem; font-weight: 800; color: var(--text-main); display:flex; align-items:center; gap:8px;">
-              <span>⚡ Quick Sort Divide &amp; Conquer Partition</span>
+              <span style="display:inline-flex; align-items:center; gap:6px;">${typeof Icons !== 'undefined' ? Icons.get('zap', 'ui-icon-xs icon-amber') : ''} Quick Sort Divide &amp; Conquer Partition</span>
             </div>
             <div style="padding: 8px 16px; border-radius: 6px; background: var(--bg-surface); border: 1px solid var(--border-color); font-size: 0.88rem;">
               ${statusMsg}
@@ -460,8 +460,8 @@ var DataStructuresVisualizer = (function() {
               ${cardsHtml}
             </div>
             <div style="display: flex; gap: 10px; margin-top: 12px;">
-              <button class="btn btn-primary" onclick="stepForward()" style="font-size: 0.82rem;">
-                ▶ Step Next Microstep
+              <button class="btn btn-primary" onclick="stepForward()" style="font-size: 0.82rem; display:inline-flex; align-items:center; gap:5px;">
+                ${typeof Icons !== 'undefined' ? Icons.get('chevronRight', 'ui-icon-xs') : ''} Step Next Microstep
               </button>
             </div>
           </div>
@@ -493,7 +493,7 @@ var DataStructuresVisualizer = (function() {
         container.innerHTML = `
           <div style="display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 24px; background: var(--bg-surface-raised); border-radius: var(--radius-md); border: 1px solid var(--border-color);">
             <div style="font-size: 0.95rem; font-weight: 800; color: var(--text-main);">
-              <span>🔄 Merge Sort Subarray Divide &amp; Conquer</span>
+              <span style="display:inline-flex; align-items:center; gap:6px;">${typeof Icons !== 'undefined' ? Icons.get('workflow', 'ui-icon-xs icon-purple') : ''} Merge Sort Subarray Divide &amp; Conquer</span>
             </div>
 
             <div style="display: flex; gap: 24px; align-items: center; flex-wrap: wrap; justify-content: center;">
@@ -502,7 +502,7 @@ var DataStructuresVisualizer = (function() {
                 <div style="display: flex; gap: 8px;">${leftCardsHtml || '<span style="font-size:0.76rem; color:var(--text-dim);">(empty)</span>'}</div>
               </div>
 
-              <span style="font-size: 1.3rem; color: var(--accent-amber); font-weight: 900;">⇄ MERGE ➔</span>
+              <span style="font-size: 1.1rem; color: var(--accent-amber); font-weight: 900; display:inline-flex; align-items:center; gap:4px;">⇄ MERGE ➔</span>
 
               <div style="display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px; background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 6px;">
                 <span style="font-size: 0.76rem; font-weight: 800; color: var(--accent-purple);">RIGHT SUBARRAY</span>
@@ -516,8 +516,8 @@ var DataStructuresVisualizer = (function() {
             </div>
 
             <div style="display: flex; gap: 10px; margin-top: 8px;">
-              <button class="btn btn-primary" onclick="stepForward()" style="font-size: 0.82rem;">
-                ▶ Step Next Microstep
+              <button class="btn btn-primary" onclick="stepForward()" style="font-size: 0.82rem; display:inline-flex; align-items:center; gap:5px;">
+                ${typeof Icons !== 'undefined' ? Icons.get('chevronRight', 'ui-icon-xs') : ''} Step Next Microstep
               </button>
             </div>
           </div>
@@ -528,12 +528,12 @@ var DataStructuresVisualizer = (function() {
         const viewTabs = `
           <div class="ds-bubble-view-tabs">
             <div style="font-size:0.84rem; font-weight:800; color:var(--text-main); display:flex; align-items:center; gap:8px;">
-              <span>🫧 Bubble Sort Visualizer</span>
+              <span style="display:inline-flex; align-items:center; gap:6px;">${typeof Icons !== 'undefined' ? Icons.get('barChart', 'ui-icon-xs icon-cyan') : ''} Bubble Sort Visualizer</span>
               <span style="font-size:0.72rem; color:var(--text-muted); font-weight:normal;">(Pass 1 Adjacent Comparison &amp; Swaps Matrix)</span>
             </div>
             <div class="ds-bubble-view-btn-group">
-              <button class="ds-bubble-view-btn ${bubbleDSViewMode === 'matrix' ? 'active' : ''}" onclick="window.__setBubbleView('matrix')">📜 Full Passes Matrix</button>
-              <button class="ds-bubble-view-btn ${bubbleDSViewMode === 'arena' ? 'active' : ''}" onclick="window.__setBubbleView('arena')">🎬 Live Swapping Arena</button>
+              <button class="ds-bubble-view-btn ${bubbleDSViewMode === 'matrix' ? 'active' : ''}" onclick="window.__setBubbleView('matrix')" style="display:inline-flex; align-items:center; gap:5px;">${typeof Icons !== 'undefined' ? Icons.get('table', 'ui-icon-xs') : ''} Full Passes Matrix</button>
+              <button class="ds-bubble-view-btn ${bubbleDSViewMode === 'arena' ? 'active' : ''}" onclick="window.__setBubbleView('arena')" style="display:inline-flex; align-items:center; gap:5px;">${typeof Icons !== 'undefined' ? Icons.get('play', 'ui-icon-xs') : ''} Live Swapping Arena</button>
             </div>
           </div>
         `;
@@ -628,12 +628,12 @@ var DataStructuresVisualizer = (function() {
 
               <div style="display: flex; gap: 10px; margin-top: 12px;">
                 ${willSwap ? `
-                  <button class="btn" onclick="window.__triggerLiveSwap(${jVal}, ${jVal + 1})" style="background: var(--accent-amber); color: #000; font-weight: 800; padding: 6px 14px; font-size: 0.82rem; border-radius: 4px; cursor: pointer;">
-                    🔀 Animate Card Swap
+                  <button class="btn" onclick="window.__triggerLiveSwap(${jVal}, ${jVal + 1})" style="background: var(--accent-amber); color: #000; font-weight: 800; padding: 6px 14px; font-size: 0.82rem; border-radius: 4px; cursor: pointer; display:inline-flex; align-items:center; gap:5px;">
+                    ${typeof Icons !== 'undefined' ? Icons.get('refresh', 'ui-icon-xs') : ''} Animate Card Swap
                   </button>
                 ` : ''}
-                <button class="btn" onclick="stepForward()" style="background: var(--accent-blue); color: #fff; font-weight: 800; padding: 6px 14px; font-size: 0.82rem; border-radius: 4px; cursor: pointer;">
-                  ▶ Step Next Microstep
+                <button class="btn" onclick="stepForward()" style="background: var(--accent-blue); color: #fff; font-weight: 800; padding: 6px 14px; font-size: 0.82rem; border-radius: 4px; cursor: pointer; display:inline-flex; align-items:center; gap:5px;">
+                  ${typeof Icons !== 'undefined' ? Icons.get('chevronRight', 'ui-icon-xs') : ''} Step Next Microstep
                 </button>
               </div>
             </div>
@@ -765,7 +765,7 @@ var DataStructuresVisualizer = (function() {
               `;
             }).join('')}
             <button class="ds-bubble-pass-pill ${effectivePass === 'all' ? 'active' : ''}" onclick="window.__setBubblePass('all')" style="margin-left: 4px;">
-              <span>📜 All Passes Matrix</span>
+              <span style="display:inline-flex; align-items:center; gap:4px;">${typeof Icons !== 'undefined' ? Icons.get('table', 'ui-icon-xs') : ''} All Passes Matrix</span>
             </button>
           </div>
         `;
@@ -882,7 +882,7 @@ var DataStructuresVisualizer = (function() {
             ${matrixContent}
             <div style="display: flex; justify-content: space-between; align-items: center; padding: 6px 12px; margin-top: 6px; font-size: 0.74rem; color: var(--text-muted); font-style: italic; border-top: 1px solid var(--border-color);">
               <span>Bubble Sort Adjacent Element Swaps</span>
-              <span>💡 Click any iteration row to jump to that comparison step</span>
+              <span style="display:inline-flex; align-items:center; gap:4px;">${typeof Icons !== 'undefined' ? Icons.get('lightbulb', 'ui-icon-xs') : ''} Click any iteration row to jump to that comparison step</span>
             </div>
           </div>
         `;
@@ -904,7 +904,7 @@ var DataStructuresVisualizer = (function() {
           targetPillHtml = `
             <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; padding:10px 14px; background:var(--bg-surface-raised); border:1px solid var(--border-color); border-radius:var(--radius-md); margin-bottom:12px;">
               <div style="display:flex; align-items:center; gap:10px;">
-                <span style="font-size:0.88rem; font-weight:900; color:var(--text-main);">🎯 Target Value:</span>
+                <span style="font-size:0.88rem; font-weight:900; color:var(--text-main); display:inline-flex; align-items:center; gap:5px;">${typeof Icons !== 'undefined' ? Icons.get('target', 'ui-icon-xs icon-amber') : ''} Target Value:</span>
                 <div class="ds-card ds-card-right" style="width:44px; height:44px; min-width:44px; font-size:1.1rem; box-shadow:0 0 10px rgba(234, 179, 8, 0.45);">
                   <span>${escapeHtml(target)}</span>
                 </div>
@@ -917,7 +917,7 @@ var DataStructuresVisualizer = (function() {
                 ` : `
                   <span style="color:var(--accent-blue); font-weight:900;">Scanning index i = ${iVal !== null ? iVal : '?'}</span>
                 `}
-                ${found ? ' &nbsp;➔&nbsp; <span style="color:var(--accent-green); font-weight:900;">TARGET LOCATED! 🎉</span>' : ''}
+                ${found ? ` &nbsp;➔&nbsp; <span style="color:var(--accent-green); font-weight:900; display:inline-flex; align-items:center; gap:4px;">${typeof Icons !== 'undefined' ? Icons.get('checkCircle', 'ui-icon-xs icon-emerald') : ''} TARGET LOCATED!</span>` : ''}
               </div>
             </div>
           `;
@@ -974,12 +974,12 @@ var DataStructuresVisualizer = (function() {
           let badgeText = '';
 
           if (isBinarySearch) {
-            if (curVal === target) badgeText = '🎯 MATCH: arr[mid] == target';
+            if (curVal === target) badgeText = 'MATCH: arr[mid] == target';
             else if (curVal < target) badgeText = `arr[${activeIdx}] (${curVal}) &lt; ${target} ➔ low = mid + 1`;
             else badgeText = `arr[${activeIdx}] (${curVal}) &gt; ${target} ➔ high = mid - 1`;
           } else if (isLinearSearch) {
-            if (curVal === target) badgeText = '🎯 MATCH: arr[i] == target';
-            else badgeText = `arr[${activeIdx}] (${curVal}) &ne; ${target} (✖ scan next)`;
+            if (curVal === target) badgeText = 'MATCH: arr[i] == target';
+            else badgeText = `arr[${activeIdx}] (${curVal}) &ne; ${target} (scan next)`;
           }
 
           arcHtml = `
@@ -1021,8 +1021,8 @@ var DataStructuresVisualizer = (function() {
               </div>
             </div>
             <div style="display:flex; justify-content:space-between; align-items:center; padding:6px 12px; font-size:0.74rem; color:var(--text-muted); font-style:italic;">
-              <span>💡 Horizontal Card Matrix Visualizer</span>
-              <span>Use ◀ / ▶ step controls or Space to advance through the search</span>
+              <span style="display:inline-flex; align-items:center; gap:4px;">${typeof Icons !== 'undefined' ? Icons.get('barChart', 'ui-icon-xs') : ''} Horizontal Card Matrix Visualizer</span>
+              <span>Use step controls or Space to advance through the search</span>
             </div>
           </div>
         `;
@@ -1033,12 +1033,12 @@ var DataStructuresVisualizer = (function() {
         const items = (stackObj && stackObj.value) ? stackObj.value : [];
         const tosVal = items.length > 0 ? items[items.length - 1].display : 'EMPTY';
 
-        if (badge) badge.textContent = '🥞 Stack (LIFO)';
+        if (badge) badge.innerHTML = `${typeof Icons !== 'undefined' ? Icons.get('stack', 'ui-icon-xs icon-amber') : ''} Stack (LIFO)`;
         if (statusSummary) {
           statusSummary.innerHTML = `Top of Stack (TOS): <strong style="color:var(--accent-amber);">${tosVal}</strong> | Depth: <strong>${items.length}</strong> items | Underflow: <span style="color:${items.length === 0 ? 'var(--accent-rose)' : 'var(--accent-green)'}; font-weight:bold;">${items.length === 0 ? 'YES' : 'NO'}</span>`;
         }
         if (complexity) {
-          complexity.innerHTML = `💡 <strong>CBSE Stack (LIFO):</strong> Last-In, First-Out linear structure. Push operation: <code>stack.append(val)</code> [O(1)]. Pop operation: <code>stack.pop()</code> [O(1)]. Top peek: <code>stack[-1]</code>. Trying to pop an empty stack causes <strong>Underflow (IndexError)</strong>.`;
+          complexity.innerHTML = `<span style="display:inline-flex;align-items:center;gap:4px;vertical-align:middle;">${typeof Icons !== 'undefined' ? Icons.get('lightbulb', 'ui-icon-xs icon-amber') : ''}</span> <strong>CBSE Stack (LIFO):</strong> Last-In, First-Out linear structure. Push operation: <code>stack.append(val)</code> [O(1)]. Pop operation: <code>stack.pop()</code> [O(1)]. Top peek: <code>stack[-1]</code>. Trying to pop an empty stack causes <strong>Underflow (IndexError)</strong>.`;
         }
 
         let html = `
@@ -1062,7 +1062,7 @@ var DataStructuresVisualizer = (function() {
             html += `
               <div class="ds-stack-item ${isTop ? 'is-top' : ''}">
                 <div style="display: flex; align-items: center; gap: 8px;">
-                  <span style="font-size: 0.85rem;">🥞</span>
+                  <span>${typeof Icons !== 'undefined' ? Icons.get('stack', 'ui-icon-xs icon-amber') : ''}</span>
                   <span>${escapeHtml(it.display)}</span>
                 </div>
                 <span style="font-size: 0.72rem; color: var(--text-muted); font-weight: normal;">
@@ -1085,19 +1085,19 @@ var DataStructuresVisualizer = (function() {
         const frontVal = items.length > 0 ? items[0].display : 'EMPTY';
         const rearVal = items.length > 0 ? items[items.length - 1].display : 'EMPTY';
 
-        if (badge) badge.textContent = '🚊 Queue (FIFO)';
+        if (badge) badge.innerHTML = `${typeof Icons !== 'undefined' ? Icons.get('queue', 'ui-icon-xs icon-blue') : ''} Queue (FIFO)`;
         if (statusSummary) {
           statusSummary.innerHTML = `FRONT (Dequeue): <strong style="color:var(--accent-green);">${frontVal}</strong> | REAR (Enqueue): <strong style="color:var(--accent-purple);">${rearVal}</strong> | Length: <strong>${items.length}</strong>`;
         }
         if (complexity) {
-          complexity.innerHTML = `💡 <strong>CBSE Queue (FIFO):</strong> First-In, First-Out linear structure. Enqueue (insert at REAR): <code>queue.append(val)</code>. Dequeue (remove from FRONT): <code>queue.pop(0)</code>. Deleting from an empty queue causes <strong>Underflow (IndexError)</strong>.`;
+          complexity.innerHTML = `<span style="display:inline-flex;align-items:center;gap:4px;vertical-align:middle;">${typeof Icons !== 'undefined' ? Icons.get('lightbulb', 'ui-icon-xs icon-amber') : ''}</span> <strong>CBSE Queue (FIFO):</strong> First-In, First-Out linear structure. Enqueue (insert at REAR): <code>queue.append(val)</code>. Dequeue (remove from FRONT): <code>queue.pop(0)</code>. Deleting from an empty queue causes <strong>Underflow (IndexError)</strong>.`;
         }
 
         let html = `
           <div class="ds-queue-stage">
             <div style="display: flex; justify-content: space-between; width: 100%; max-width: 520px; font-size: 0.74rem; font-weight: 800; color: var(--text-muted);">
-              <span style="color: var(--accent-green);">⬅️ FRONT (Exit / Dequeue pop(0))</span>
-              <span style="color: var(--accent-purple);">REAR (Entry / Enqueue append) ⬅️</span>
+              <span style="color: var(--accent-green);">◄ FRONT (Exit / Dequeue pop(0))</span>
+              <span style="color: var(--accent-purple);">REAR (Entry / Enqueue append) ◄</span>
             </div>
             <div class="ds-queue-belt">`;
 
@@ -1310,7 +1310,9 @@ var DataStructuresVisualizer = (function() {
         const isComplete = (visitedList.length === nodeKeys.length && nodeKeys.length > 0 && (queueList.length === 0 || (isDfsAlgo && activeCallStackNodes.length <= 1))) ||
                            (snap.stmt && (snap.stmt.includes('print') || snap.stmt.includes('result =')) && (vars.result || (snap.globals && snap.globals.result)) && snap.step > 2);
 
-        if (badge) badge.textContent = isDfsAlgo ? '🌲 Graph DFS (Depth-First Search)' : '🕸️ Graph BFS (Breadth-First Search)';
+        if (badge) badge.innerHTML = isDfsAlgo
+          ? `${typeof Icons !== 'undefined' ? Icons.get('tree', 'ui-icon-xs icon-emerald') : ''} Graph DFS (Depth-First Search)`
+          : `${typeof Icons !== 'undefined' ? Icons.get('workflow', 'ui-icon-xs icon-purple') : ''} Graph BFS (Breadth-First Search)`;
         if (statusSummary) {
           const displayActive = isComplete ? `Complete (${visitedList[visitedList.length - 1]})` : (activeNode || (visitedList.length ? visitedList[visitedList.length - 1] : 'None'));
           const frontierLabel = isDfsAlgo 
@@ -1320,21 +1322,21 @@ var DataStructuresVisualizer = (function() {
         }
         if (complexity) {
           if (isDfsAlgo) {
-            complexity.innerHTML = `💡 <strong>CBSE Graph DFS (Depth-First Search):</strong> Traverses deep along each branch before backtracking using recursion / Stack (LIFO). Time: <strong>O(V + E)</strong>. Space: <strong>O(V)</strong>.`;
+            complexity.innerHTML = `<span style="display:inline-flex;align-items:center;gap:4px;vertical-align:middle;">${typeof Icons !== 'undefined' ? Icons.get('lightbulb', 'ui-icon-xs icon-amber') : ''}</span> <strong>CBSE Graph DFS (Depth-First Search):</strong> Traverses deep along each branch before backtracking using recursion / Stack (LIFO). Time: <strong>O(V + E)</strong>. Space: <strong>O(V)</strong>.`;
           } else {
-            complexity.innerHTML = `💡 <strong>CBSE Graph BFS (Breadth-First Search):</strong> Traverses level-by-level layer-wise using a FIFO Queue to discover nearest neighbors first. Time: <strong>O(V + E)</strong>. Space: <strong>O(V)</strong>.`;
+            complexity.innerHTML = `<span style="display:inline-flex;align-items:center;gap:4px;vertical-align:middle;">${typeof Icons !== 'undefined' ? Icons.get('lightbulb', 'ui-icon-xs icon-amber') : ''}</span> <strong>CBSE Graph BFS (Breadth-First Search):</strong> Traverses level-by-level layer-wise using a FIFO Queue to discover nearest neighbors first. Time: <strong>O(V + E)</strong>. Space: <strong>O(V)</strong>.`;
           }
         }
 
         const viewTabs = `
           <div class="ds-graph-view-selector">
             <div style="font-size:0.84rem; font-weight:800; color:var(--text-main); display:flex; align-items:center; gap:8px;">
-              <span>🌲 Graph Traversal Visualizer</span>
+              <span style="display:inline-flex; align-items:center; gap:6px;">${typeof Icons !== 'undefined' ? Icons.get('tree', 'ui-icon-xs icon-emerald') : ''} Graph Traversal Visualizer</span>
               <span style="font-size:0.72rem; color:var(--text-muted); font-weight:normal;">(Level-Order &amp; Depth-First Tree Traversal)</span>
             </div>
             <div class="ds-bubble-view-btn-group">
-              <button class="ds-bubble-view-btn ${graphDSViewMode === 'live' ? 'active' : ''}" onclick="window.__setGraphView('live')">▶ Interactive Stepping</button>
-              <button class="ds-bubble-view-btn ${graphDSViewMode === 'compare' ? 'active' : ''}" onclick="window.__setGraphView('compare')">⚖️ BFS vs DFS Comparison</button>
+              <button class="ds-bubble-view-btn ${graphDSViewMode === 'live' ? 'active' : ''}" onclick="window.__setGraphView('live')" style="display:inline-flex; align-items:center; gap:5px;">${typeof Icons !== 'undefined' ? Icons.get('play', 'ui-icon-xs') : ''} Interactive Stepping</button>
+              <button class="ds-bubble-view-btn ${graphDSViewMode === 'compare' ? 'active' : ''}" onclick="window.__setGraphView('compare')" style="display:inline-flex; align-items:center; gap:5px;">${typeof Icons !== 'undefined' ? Icons.get('workflow', 'ui-icon-xs') : ''} BFS vs DFS Comparison</button>
             </div>
           </div>
         `;
@@ -1347,17 +1349,17 @@ var DataStructuresVisualizer = (function() {
               <!-- Interactive Traversal Animation Controller -->
               <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; padding:8px 12px; background:var(--bg-surface-raised); border-radius:var(--radius-sm); border:1px solid var(--border-color);">
                 <div style="display:flex; align-items:center; gap:6px;">
-                  <button id="btn-play-graph-sim" class="btn" onclick="window.__toggleGraphSim()" style="padding: 5px 12px; font-size: 0.8rem; background: var(--accent-blue); color: #fff; font-weight: 800; border-radius: 4px; cursor: pointer;">
-                    ▶ Play Animation
+                  <button id="btn-play-graph-sim" class="btn" onclick="window.__toggleGraphSim()" style="padding: 5px 12px; font-size: 0.8rem; background: var(--accent-blue); color: #fff; font-weight: 800; border-radius: 4px; cursor: pointer; display:inline-flex; align-items:center; gap:5px;">
+                    ${typeof Icons !== 'undefined' ? Icons.get('play', 'ui-icon-xs') : ''} Play Animation
                   </button>
-                  <button id="btn-step-prev-graph-sim" class="btn" onclick="window.__stepGraphSim(-1)" style="padding: 5px 8px; font-size: 0.8rem; background: var(--bg-surface); border: 1px solid var(--border-color); color: var(--text-main); font-weight: 700; border-radius: 4px; cursor: pointer;" title="Step backward">
-                    ⏮ Back
+                  <button id="btn-step-prev-graph-sim" class="btn" onclick="window.__stepGraphSim(-1)" style="padding: 5px 8px; font-size: 0.8rem; background: var(--bg-surface); border: 1px solid var(--border-color); color: var(--text-main); font-weight: 700; border-radius: 4px; cursor: pointer; display:inline-flex; align-items:center; gap:4px;" title="Step backward">
+                    ${typeof Icons !== 'undefined' ? Icons.get('chevronLeft', 'ui-icon-xs') : ''} Back
                   </button>
-                  <button id="btn-step-next-graph-sim" class="btn" onclick="window.__stepGraphSim(1)" style="padding: 5px 8px; font-size: 0.8rem; background: var(--bg-surface); border: 1px solid var(--border-color); color: var(--text-main); font-weight: 700; border-radius: 4px; cursor: pointer;" title="Step forward">
-                    ⏭ Next
+                  <button id="btn-step-next-graph-sim" class="btn" onclick="window.__stepGraphSim(1)" style="padding: 5px 8px; font-size: 0.8rem; background: var(--bg-surface); border: 1px solid var(--border-color); color: var(--text-main); font-weight: 700; border-radius: 4px; cursor: pointer; display:inline-flex; align-items:center; gap:4px;" title="Step forward">
+                    ${typeof Icons !== 'undefined' ? Icons.get('chevronRight', 'ui-icon-xs') : ''} Next
                   </button>
-                  <button id="btn-reset-graph-sim" class="btn" onclick="window.__resetGraphSim()" style="padding: 5px 8px; font-size: 0.8rem; background: var(--bg-surface); border: 1px solid var(--border-color); color: var(--text-muted); font-weight: 700; border-radius: 4px; cursor: pointer;">
-                    ↺ Reset
+                  <button id="btn-reset-graph-sim" class="btn" onclick="window.__resetGraphSim()" style="padding: 5px 8px; font-size: 0.8rem; background: var(--bg-surface); border: 1px solid var(--border-color); color: var(--text-muted); font-weight: 700; border-radius: 4px; cursor: pointer; display:inline-flex; align-items:center; gap:4px;">
+                    ${typeof Icons !== 'undefined' ? Icons.get('rotateCcw', 'ui-icon-xs') : ''} Reset
                   </button>
                 </div>
                 <span id="graph-sim-status" style="font-size: 0.76rem; color: var(--text-muted); font-weight: 600;">
@@ -1613,32 +1615,32 @@ var DataStructuresVisualizer = (function() {
         if (isComplete) {
           actionHtml = `
             <div class="ds-queue-action-row">
-              <span class="ds-queue-action-tag" style="border-color:#16a34a; color:#16a34a; background:rgba(22,163,74,0.15); font-weight:800;">✅ Traversal Complete</span>
+              <span class="ds-queue-action-tag" style="border-color:#16a34a; color:#16a34a; background:rgba(22,163,74,0.15); font-weight:800; display:inline-flex; align-items:center; gap:4px;">${typeof Icons !== 'undefined' ? Icons.get('checkCircle', 'ui-icon-xs icon-emerald') : ''} Traversal Complete</span>
             </div>
           `;
         } else if (enqueued.length > 0 && dequeued !== null) {
           actionHtml = `
             <div class="ds-queue-action-row">
-              <span class="ds-queue-action-tag ds-tag-pop">⬅️ Pop: Node ${escapeHtml(String(dequeued))}</span>
-              <span class="ds-queue-action-tag ds-tag-push">➕ Enq: [${enqueued.map(e => escapeHtml(String(e))).join(', ')}]</span>
+              <span class="ds-queue-action-tag ds-tag-pop">◄ Pop: Node ${escapeHtml(String(dequeued))}</span>
+              <span class="ds-queue-action-tag ds-tag-push">+ Enq: [${enqueued.map(e => escapeHtml(String(e))).join(', ')}]</span>
             </div>
           `;
         } else if (enqueued.length > 0) {
           actionHtml = `
             <div class="ds-queue-action-row">
-              <span class="ds-queue-action-tag ds-tag-push">➕ Enq: [${enqueued.map(e => escapeHtml(String(e))).join(', ')}]</span>
+              <span class="ds-queue-action-tag ds-tag-push">+ Enq: [${enqueued.map(e => escapeHtml(String(e))).join(', ')}]</span>
             </div>
           `;
         } else if (dequeued !== null) {
           actionHtml = `
             <div class="ds-queue-action-row">
-              <span class="ds-queue-action-tag ds-tag-pop">⬅️ Dequeued: Node ${escapeHtml(String(dequeued))}</span>
+              <span class="ds-queue-action-tag ds-tag-pop">◄ Dequeued: Node ${escapeHtml(String(dequeued))}</span>
             </div>
           `;
         } else if (isBacktracking) {
           actionHtml = `
             <div class="ds-queue-action-row">
-              <span class="ds-queue-action-tag ds-tag-bt">↩️ Backtrack Return Flow</span>
+              <span class="ds-queue-action-tag ds-tag-bt">◄ Backtrack Return Flow</span>
             </div>
           `;
         } else {
@@ -1653,7 +1655,7 @@ var DataStructuresVisualizer = (function() {
         if (queue.length === 0) {
           cellsHtml = `
             <div class="ds-queue-empty-box">
-              <span style="font-size: 1.1rem; opacity: 0.8;">${isComplete ? '✅' : '📭'}</span>
+              <span style="font-size: 1.1rem; opacity: 0.8;">${isComplete ? (typeof Icons !== 'undefined' ? Icons.get('checkCircle', 'ui-icon-xs icon-emerald') : '') : ''}</span>
               <span style="font-size: 0.74rem; font-weight: 700; color: ${isComplete ? 'var(--accent-green)' : 'var(--text-muted)'};">Queue is Empty</span>
               <span style="font-size: 0.68rem; color: var(--text-muted); opacity: 0.8;">${isComplete ? `(All ${nodeCount} nodes explored)` : (isBacktracking ? '(Returning upward)' : '(All nodes explored)')}</span>
             </div>
@@ -1684,7 +1686,7 @@ var DataStructuresVisualizer = (function() {
             <div class="ds-queue-tracker-top">
               <div class="ds-queue-tracker-title">
                 <span style="font-weight: 900; color: #0284c7; display: flex; align-items: center; gap: 4px;">
-                  <span>🚊</span> Queue (FIFO)
+                  ${typeof Icons !== 'undefined' ? Icons.get('queue', 'ui-icon-xs icon-blue') : ''} Queue (FIFO)
                 </span>
                 <span class="ds-queue-count-pill">${queue.length} in queue</span>
               </div>
@@ -1693,11 +1695,11 @@ var DataStructuresVisualizer = (function() {
 
             <div class="ds-queue-conveyor-wrap">
               <div class="ds-queue-endpoint ds-endpoint-front">
-                <span>⬅️ FRONT (Exit: pop(0))</span>
+                <span>◄ FRONT (Exit: pop(0))</span>
               </div>
               ${cellsHtml}
               <div class="ds-queue-endpoint ds-endpoint-rear">
-                <span>REAR (Entry: append) ⬅️</span>
+                <span>REAR (Entry: append) ◄</span>
               </div>
             </div>
 
@@ -1720,19 +1722,19 @@ var DataStructuresVisualizer = (function() {
         if (isComplete) {
           actionHtml = `
             <div class="ds-queue-action-row">
-              <span class="ds-queue-action-tag" style="border-color:#16a34a; color:#16a34a; background:rgba(22,163,74,0.15); font-weight:800;">✅ Traversal Complete</span>
+              <span class="ds-queue-action-tag" style="border-color:#16a34a; color:#16a34a; background:rgba(22,163,74,0.15); font-weight:800; display:inline-flex; align-items:center; gap:4px;">${typeof Icons !== 'undefined' ? Icons.get('checkCircle', 'ui-icon-xs icon-emerald') : ''} Traversal Complete</span>
             </div>
           `;
         } else if (isBacktracking) {
           actionHtml = `
             <div class="ds-queue-action-row">
-              <span class="ds-queue-action-tag ds-tag-bt">↩️ Backtrack (Pop frame)</span>
+              <span class="ds-queue-action-tag ds-tag-bt">◄ Backtrack (Pop frame)</span>
             </div>
           `;
         } else if (op === 'push' && targetNode !== null && targetNode !== undefined) {
           actionHtml = `
             <div class="ds-queue-action-row">
-              <span class="ds-queue-action-tag ds-tag-push" style="border-color:#a855f7; color:#a855f7; background:rgba(168,85,247,0.12);">📥 Push dfs(${escapeHtml(String(targetNode))})</span>
+              <span class="ds-queue-action-tag ds-tag-push" style="border-color:#a855f7; color:#a855f7; background:rgba(168,85,247,0.12);">+ Push dfs(${escapeHtml(String(targetNode))})</span>
             </div>
           `;
         } else if (stack.length > 0) {
@@ -1753,7 +1755,7 @@ var DataStructuresVisualizer = (function() {
         if (stack.length === 0) {
           itemsHtml = `
             <div class="ds-queue-empty-box">
-              <span style="font-size: 1.1rem; opacity: 0.8;">${isComplete ? '✅' : '🥞'}</span>
+              <span style="font-size: 1.1rem; opacity: 0.8;">${isComplete ? (typeof Icons !== 'undefined' ? Icons.get('checkCircle', 'ui-icon-xs icon-emerald') : '') : ''}</span>
               <span style="font-size: 0.74rem; font-weight: 700; color: ${isComplete ? 'var(--accent-green)' : 'var(--text-muted)'};">Stack is Empty</span>
               <span style="font-size: 0.68rem; color: var(--text-muted); opacity: 0.8;">${isComplete ? '(Call stack unwound &amp; complete)' : '(Call stack unwound)'}</span>
             </div>
@@ -1783,7 +1785,7 @@ var DataStructuresVisualizer = (function() {
             <div class="ds-queue-tracker-top">
               <div class="ds-queue-tracker-title">
                 <span style="font-weight: 900; color: #a855f7; display: flex; align-items: center; gap: 4px;">
-                  <span>🥞</span> Call Stack (LIFO)
+                  ${typeof Icons !== 'undefined' ? Icons.get('stack', 'ui-icon-xs icon-purple') : ''} Call Stack (LIFO)
                 </span>
                 <span class="ds-queue-count-pill" style="border-color: rgba(168,85,247,0.3); color: #a855f7;">Depth: ${stack.length}</span>
               </div>
@@ -1821,13 +1823,13 @@ var DataStructuresVisualizer = (function() {
         { step: 6, visited: ['0', '1', '2', '3', '4', '5'], active: '5', queue: ['6', '7'], enqueued: [], dequeued: '5', forward: ['bfs-4-5', 'bfs-1-5'], backtrack: [], label: 'Layer 2 Scan: Dequeued Node 5 (Leaf node; 0 unvisited neighbors).' },
         { step: 7, visited: ['0', '1', '2', '3', '4', '5', '6'], active: '6', queue: ['7'], enqueued: [], dequeued: '6', forward: ['bfs-5-6', 'bfs-2-6'], backtrack: [], label: 'Layer 2 Scan: Dequeued Node 6 (Leaf node; 0 unvisited neighbors).' },
         { step: 8, visited: ['0', '1', '2', '3', '4', '5', '6', '7'], active: '7', queue: [], enqueued: [], dequeued: '7', forward: ['bfs-6-7', 'bfs-3-7'], backtrack: [], label: 'Layer 2 Scan: Dequeued Node 7. All 8 nodes discovered! Queue empty.' },
-        { step: 9, visited: ['0', '1', '2', '3', '4', '5', '6', '7'], active: '1', queue: [], enqueued: [], dequeued: null, forward: [], backtrack: ['bfs-back-4-1'], isBacktracking: true, label: '↩️ Backtrack: Node 4 traversal done ➔ Backtrack to Parent Node 1.' },
-        { step: 10, visited: ['0', '1', '2', '3', '4', '5', '6', '7'], active: '1', queue: [], enqueued: [], dequeued: null, forward: [], backtrack: ['bfs-back-5-1'], isBacktracking: true, label: '↩️ Backtrack: Node 5 traversal done ➔ Backtrack to Parent Node 1.' },
-        { step: 11, visited: ['0', '1', '2', '3', '4', '5', '6', '7'], active: '0', queue: [], enqueued: [], dequeued: null, forward: [], backtrack: ['bfs-back-1-0'], isBacktracking: true, label: '↩️ Backtrack: Node 1 subtree fully explored ➔ Backtrack to Root 0.' },
-        { step: 12, visited: ['0', '1', '2', '3', '4', '5', '6', '7'], active: '2', queue: [], enqueued: [], dequeued: null, forward: [], backtrack: ['bfs-back-6-2'], isBacktracking: true, label: '↩️ Backtrack: Node 6 traversal done ➔ Backtrack to Parent Node 2.' },
-        { step: 13, visited: ['0', '1', '2', '3', '4', '5', '6', '7'], active: '0', queue: [], enqueued: [], dequeued: null, forward: [], backtrack: ['bfs-back-2-0'], isBacktracking: true, label: '↩️ Backtrack: Node 2 subtree fully explored ➔ Backtrack to Root 0.' },
-        { step: 14, visited: ['0', '1', '2', '3', '4', '5', '6', '7'], active: '3', queue: [], enqueued: [], dequeued: null, forward: [], backtrack: ['bfs-back-7-3'], isBacktracking: true, label: '↩️ Backtrack: Node 7 traversal done ➔ Backtrack to Parent Node 3.' },
-        { step: 15, visited: ['0', '1', '2', '3', '4', '5', '6', '7'], active: '0', queue: [], enqueued: [], dequeued: null, forward: [], backtrack: ['bfs-back-3-0'], isBacktracking: true, label: '✅ BFS Complete! Backtracked to Root 0. All levels and paths fully explored.' }
+        { step: 9, visited: ['0', '1', '2', '3', '4', '5', '6', '7'], active: '1', queue: [], enqueued: [], dequeued: null, forward: [], backtrack: ['bfs-back-4-1'], isBacktracking: true, label: 'Backtrack: Node 4 traversal done ➔ Backtrack to Parent Node 1.' },
+        { step: 10, visited: ['0', '1', '2', '3', '4', '5', '6', '7'], active: '1', queue: [], enqueued: [], dequeued: null, forward: [], backtrack: ['bfs-back-5-1'], isBacktracking: true, label: 'Backtrack: Node 5 traversal done ➔ Backtrack to Parent Node 1.' },
+        { step: 11, visited: ['0', '1', '2', '3', '4', '5', '6', '7'], active: '0', queue: [], enqueued: [], dequeued: null, forward: [], backtrack: ['bfs-back-1-0'], isBacktracking: true, label: 'Backtrack: Node 1 subtree fully explored ➔ Backtrack to Root 0.' },
+        { step: 12, visited: ['0', '1', '2', '3', '4', '5', '6', '7'], active: '2', queue: [], enqueued: [], dequeued: null, forward: [], backtrack: ['bfs-back-6-2'], isBacktracking: true, label: 'Backtrack: Node 6 traversal done ➔ Backtrack to Parent Node 2.' },
+        { step: 13, visited: ['0', '1', '2', '3', '4', '5', '6', '7'], active: '0', queue: [], enqueued: [], dequeued: null, forward: [], backtrack: ['bfs-back-2-0'], isBacktracking: true, label: 'Backtrack: Node 2 subtree fully explored ➔ Backtrack to Root 0.' },
+        { step: 14, visited: ['0', '1', '2', '3', '4', '5', '6', '7'], active: '3', queue: [], enqueued: [], dequeued: null, forward: [], backtrack: ['bfs-back-7-3'], isBacktracking: true, label: 'Backtrack: Node 7 traversal done ➔ Backtrack to Parent Node 3.' },
+        { step: 15, visited: ['0', '1', '2', '3', '4', '5', '6', '7'], active: '0', queue: [], enqueued: [], dequeued: null, forward: [], backtrack: ['bfs-back-3-0'], isBacktracking: true, label: 'BFS Complete! Backtracked to Root 0. All levels and paths fully explored.' }
       ];
 
       const DFS_SIM_FRAMES = [
@@ -1835,18 +1837,18 @@ var DataStructuresVisualizer = (function() {
         { step: 1, visited: ['0'], active: '0', stack: ['0'], op: 'visit', forward: [], backtrack: [], label: 'Depth Dive: Visited Source Root 0.' },
         { step: 2, visited: ['0', '1'], active: '1', stack: ['0', '1'], op: 'push', forward: ['dfs-0-1'], backtrack: [], label: 'Depth Dive: Call dfs(1) pushed to Call Stack.' },
         { step: 3, visited: ['0', '1', '4'], active: '4', stack: ['0', '1', '4'], op: 'push', forward: ['dfs-1-4'], backtrack: [], label: 'Depth Dive: Call dfs(4) pushed (Leaf reached).' },
-        { step: 4, visited: ['0', '1', '4'], active: '1', stack: ['0', '1'], op: 'pop', forward: [], backtrack: ['dfs-back-4-1'], isBacktracking: true, label: '↩️ Backtrack: dfs(4) returns, popped from stack ➔ Return to Node 1.' },
+        { step: 4, visited: ['0', '1', '4'], active: '1', stack: ['0', '1'], op: 'pop', forward: [], backtrack: ['dfs-back-4-1'], isBacktracking: true, label: 'Backtrack: dfs(4) returns, popped from stack ➔ Return to Node 1.' },
         { step: 5, visited: ['0', '1', '4', '5'], active: '5', stack: ['0', '1', '5'], op: 'push', forward: ['dfs-1-5'], backtrack: [], label: 'Depth Dive: Call dfs(5) pushed (Leaf reached).' },
-        { step: 6, visited: ['0', '1', '4', '5'], active: '1', stack: ['0', '1'], op: 'pop', forward: [], backtrack: ['dfs-back-5-1'], isBacktracking: true, label: '↩️ Backtrack: dfs(5) returns, popped from stack ➔ Return to Node 1.' },
-        { step: 7, visited: ['0', '1', '4', '5'], active: '0', stack: ['0'], op: 'pop', forward: [], backtrack: ['dfs-back-1-0'], isBacktracking: true, label: '↩️ Backtrack: dfs(1) returns, popped from stack ➔ Return to Root 0.' },
+        { step: 6, visited: ['0', '1', '4', '5'], active: '1', stack: ['0', '1'], op: 'pop', forward: [], backtrack: ['dfs-back-5-1'], isBacktracking: true, label: 'Backtrack: dfs(5) returns, popped from stack ➔ Return to Node 1.' },
+        { step: 7, visited: ['0', '1', '4', '5'], active: '0', stack: ['0'], op: 'pop', forward: [], backtrack: ['dfs-back-1-0'], isBacktracking: true, label: 'Backtrack: dfs(1) returns, popped from stack ➔ Return to Root 0.' },
         { step: 8, visited: ['0', '1', '4', '5', '2'], active: '2', stack: ['0', '2'], op: 'push', forward: ['dfs-0-2'], backtrack: [], label: 'Depth Dive: Call dfs(2) pushed to Call Stack.' },
         { step: 9, visited: ['0', '1', '4', '5', '2', '6'], active: '6', stack: ['0', '2', '6'], op: 'push', forward: ['dfs-2-6'], backtrack: [], label: 'Depth Dive: Call dfs(6) pushed (Leaf reached).' },
-        { step: 10, visited: ['0', '1', '4', '5', '2', '6'], active: '2', stack: ['0', '2'], op: 'pop', forward: [], backtrack: ['dfs-back-6-2'], isBacktracking: true, label: '↩️ Backtrack: dfs(6) returns, popped from stack ➔ Return to Node 2.' },
-        { step: 11, visited: ['0', '1', '4', '5', '2', '6'], active: '0', stack: ['0'], op: 'pop', forward: [], backtrack: ['dfs-back-2-0'], isBacktracking: true, label: '↩️ Backtrack: dfs(2) returns, popped from stack ➔ Return to Root 0.' },
+        { step: 10, visited: ['0', '1', '4', '5', '2', '6'], active: '2', stack: ['0', '2'], op: 'pop', forward: [], backtrack: ['dfs-back-6-2'], isBacktracking: true, label: 'Backtrack: dfs(6) returns, popped from stack ➔ Return to Node 2.' },
+        { step: 11, visited: ['0', '1', '4', '5', '2', '6'], active: '0', stack: ['0'], op: 'pop', forward: [], backtrack: ['dfs-back-2-0'], isBacktracking: true, label: 'Backtrack: dfs(2) returns, popped from stack ➔ Return to Root 0.' },
         { step: 12, visited: ['0', '1', '4', '5', '2', '6', '3'], active: '3', stack: ['0', '3'], op: 'push', forward: ['dfs-0-3'], backtrack: [], label: 'Depth Dive: Call dfs(3) pushed to Call Stack.' },
         { step: 13, visited: ['0', '1', '4', '5', '2', '6', '3', '7'], active: '7', stack: ['0', '3', '7'], op: 'push', forward: ['dfs-3-7'], backtrack: [], label: 'Depth Dive: Call dfs(7) pushed (Leaf reached).' },
-        { step: 14, visited: ['0', '1', '4', '5', '2', '6', '3', '7'], active: '3', stack: ['0', '3'], op: 'pop', forward: [], backtrack: ['dfs-back-7-3'], isBacktracking: true, label: '↩️ Backtrack: dfs(7) returns, popped from stack ➔ Return to Node 3.' },
-        { step: 15, visited: ['0', '1', '4', '5', '2', '6', '3', '7'], active: '0', stack: [], op: 'pop', forward: [], backtrack: ['dfs-back-3-0'], isBacktracking: true, label: '✅ DFS Complete! Backtracked to Root 0. All paths fully traversed.' }
+        { step: 14, visited: ['0', '1', '4', '5', '2', '6', '3', '7'], active: '3', stack: ['0', '3'], op: 'pop', forward: [], backtrack: ['dfs-back-7-3'], isBacktracking: true, label: 'Backtrack: dfs(7) returns, popped from stack ➔ Return to Node 3.' },
+        { step: 15, visited: ['0', '1', '4', '5', '2', '6', '3', '7'], active: '0', stack: [], op: 'pop', forward: [], backtrack: ['dfs-back-3-0'], isBacktracking: true, label: 'DFS Complete! Backtracked to Root 0. All paths fully traversed.' }
       ];
 
       const BFS_SIM_FRAMES_6 = [
@@ -1857,11 +1859,11 @@ var DataStructuresVisualizer = (function() {
         { step: 4, visited: ['A', 'B', 'C', 'D'], active: 'D', queue: ['E', 'F'], enqueued: [], dequeued: 'D', forward: ['bfs-B-D'], backtrack: [], label: 'Transition to Layer 2: Dequeued Node D (Leaf node; 0 unvisited neighbors).' },
         { step: 5, visited: ['A', 'B', 'C', 'D', 'E'], active: 'E', queue: ['F'], enqueued: [], dequeued: 'E', forward: ['bfs-B-E'], backtrack: [], label: 'Layer 2 Scan: Dequeued Node E (Leaf node; 0 unvisited neighbors).' },
         { step: 6, visited: ['A', 'B', 'C', 'D', 'E', 'F'], active: 'F', queue: [], enqueued: [], dequeued: 'F', forward: ['bfs-C-F'], backtrack: [], label: 'Layer 2 Scan: Dequeued Node F. All 6 nodes discovered! Queue empty.' },
-        { step: 7, visited: ['A', 'B', 'C', 'D', 'E', 'F'], active: 'B', queue: [], enqueued: [], dequeued: null, forward: [], backtrack: ['bfs-back-D-B'], isBacktracking: true, label: '↩️ Backtrack: Node D traversal done ➔ Backtrack to Parent Node B.' },
-        { step: 8, visited: ['A', 'B', 'C', 'D', 'E', 'F'], active: 'B', queue: [], enqueued: [], dequeued: null, forward: [], backtrack: ['bfs-back-E-B'], isBacktracking: true, label: '↩️ Backtrack: Node E traversal done ➔ Backtrack to Parent Node B.' },
-        { step: 9, visited: ['A', 'B', 'C', 'D', 'E', 'F'], active: 'A', queue: [], enqueued: [], dequeued: null, forward: [], backtrack: ['bfs-back-B-A'], isBacktracking: true, label: '↩️ Backtrack: Node B subtree fully explored ➔ Backtrack to Root A.' },
-        { step: 10, visited: ['A', 'B', 'C', 'D', 'E', 'F'], active: 'C', queue: [], enqueued: [], dequeued: null, forward: [], backtrack: ['bfs-back-F-C'], isBacktracking: true, label: '↩️ Backtrack: Node F traversal done ➔ Backtrack to Parent Node C.' },
-        { step: 11, visited: ['A', 'B', 'C', 'D', 'E', 'F'], active: 'A', queue: [], enqueued: [], dequeued: null, forward: [], backtrack: ['bfs-back-C-A'], isBacktracking: true, label: '✅ BFS Complete! Backtracked to Root A. All levels and paths fully explored.' }
+        { step: 7, visited: ['A', 'B', 'C', 'D', 'E', 'F'], active: 'B', queue: [], enqueued: [], dequeued: null, forward: [], backtrack: ['bfs-back-D-B'], isBacktracking: true, label: 'Backtrack: Node D traversal done ➔ Backtrack to Parent Node B.' },
+        { step: 8, visited: ['A', 'B', 'C', 'D', 'E', 'F'], active: 'B', queue: [], enqueued: [], dequeued: null, forward: [], backtrack: ['bfs-back-E-B'], isBacktracking: true, label: 'Backtrack: Node E traversal done ➔ Backtrack to Parent Node B.' },
+        { step: 9, visited: ['A', 'B', 'C', 'D', 'E', 'F'], active: 'A', queue: [], enqueued: [], dequeued: null, forward: [], backtrack: ['bfs-back-B-A'], isBacktracking: true, label: 'Backtrack: Node B subtree fully explored ➔ Backtrack to Root A.' },
+        { step: 10, visited: ['A', 'B', 'C', 'D', 'E', 'F'], active: 'C', queue: [], enqueued: [], dequeued: null, forward: [], backtrack: ['bfs-back-F-C'], isBacktracking: true, label: 'Backtrack: Node F traversal done ➔ Backtrack to Parent Node C.' },
+        { step: 11, visited: ['A', 'B', 'C', 'D', 'E', 'F'], active: 'A', queue: [], enqueued: [], dequeued: null, forward: [], backtrack: ['bfs-back-C-A'], isBacktracking: true, label: 'BFS Complete! Backtracked to Root A. All levels and paths fully explored.' }
       ];
 
       const DFS_SIM_FRAMES_6 = [
@@ -1869,14 +1871,14 @@ var DataStructuresVisualizer = (function() {
         { step: 1, visited: ['A'], active: 'A', stack: ['A'], op: 'visit', forward: [], backtrack: [], label: 'Depth Dive: Visited Source Root A.' },
         { step: 2, visited: ['A', 'B'], active: 'B', stack: ['A', 'B'], op: 'push', forward: ['dfs-A-B'], backtrack: [], label: 'Depth Dive: Call dfs(B) pushed to Call Stack.' },
         { step: 3, visited: ['A', 'B', 'D'], active: 'D', stack: ['A', 'B', 'D'], op: 'push', forward: ['dfs-B-D'], backtrack: [], label: 'Depth Dive: Call dfs(D) pushed (Leaf reached).' },
-        { step: 4, visited: ['A', 'B', 'D'], active: 'B', stack: ['A', 'B'], op: 'pop', forward: [], backtrack: ['dfs-back-D-B'], isBacktracking: true, label: '↩️ Backtrack: dfs(D) returns, popped from stack ➔ Return to Node B.' },
+        { step: 4, visited: ['A', 'B', 'D'], active: 'B', stack: ['A', 'B'], op: 'pop', forward: [], backtrack: ['dfs-back-D-B'], isBacktracking: true, label: 'Backtrack: dfs(D) returns, popped from stack ➔ Return to Node B.' },
         { step: 5, visited: ['A', 'B', 'D', 'E'], active: 'E', stack: ['A', 'B', 'E'], op: 'push', forward: ['dfs-B-E'], backtrack: [], label: 'Depth Dive: Call dfs(E) pushed (Leaf reached).' },
-        { step: 6, visited: ['A', 'B', 'D', 'E'], active: 'B', stack: ['A', 'B'], op: 'pop', forward: [], backtrack: ['dfs-back-E-B'], isBacktracking: true, label: '↩️ Backtrack: dfs(E) returns, popped from stack ➔ Return to Node B.' },
-        { step: 7, visited: ['A', 'B', 'D', 'E'], active: 'A', stack: ['A'], op: 'pop', forward: [], backtrack: ['dfs-back-B-A'], isBacktracking: true, label: '↩️ Backtrack: dfs(B) returns, popped from stack ➔ Return to Root A.' },
+        { step: 6, visited: ['A', 'B', 'D', 'E'], active: 'B', stack: ['A', 'B'], op: 'pop', forward: [], backtrack: ['dfs-back-E-B'], isBacktracking: true, label: 'Backtrack: dfs(E) returns, popped from stack ➔ Return to Node B.' },
+        { step: 7, visited: ['A', 'B', 'D', 'E'], active: 'A', stack: ['A'], op: 'pop', forward: [], backtrack: ['dfs-back-B-A'], isBacktracking: true, label: 'Backtrack: dfs(B) returns, popped from stack ➔ Return to Root A.' },
         { step: 8, visited: ['A', 'B', 'D', 'E', 'C'], active: 'C', stack: ['A', 'C'], op: 'push', forward: ['dfs-A-C'], backtrack: [], label: 'Depth Dive: Call dfs(C) pushed to Call Stack.' },
         { step: 9, visited: ['A', 'B', 'D', 'E', 'C', 'F'], active: 'F', stack: ['A', 'C', 'F'], op: 'push', forward: ['dfs-C-F'], backtrack: [], label: 'Depth Dive: Call dfs(F) pushed (Leaf reached).' },
-        { step: 10, visited: ['A', 'B', 'D', 'E', 'C', 'F'], active: 'C', stack: ['A', 'C'], op: 'pop', forward: [], backtrack: ['dfs-back-F-C'], isBacktracking: true, label: '↩️ Backtrack: dfs(F) returns, popped from stack ➔ Return to Node C.' },
-        { step: 11, visited: ['A', 'B', 'D', 'E', 'C', 'F'], active: 'A', stack: [], op: 'pop', forward: [], backtrack: ['dfs-back-C-A'], isBacktracking: true, label: '✅ DFS Complete! Backtracked to Root A. All paths fully traversed.' }
+        { step: 10, visited: ['A', 'B', 'D', 'E', 'C', 'F'], active: 'C', stack: ['A', 'C'], op: 'pop', forward: [], backtrack: ['dfs-back-F-C'], isBacktracking: true, label: 'Backtrack: dfs(F) returns, popped from stack ➔ Return to Node C.' },
+        { step: 11, visited: ['A', 'B', 'D', 'E', 'C', 'F'], active: 'A', stack: [], op: 'pop', forward: [], backtrack: ['dfs-back-C-A'], isBacktracking: true, label: 'DFS Complete! Backtracked to Root A. All paths fully traversed.' }
       ];
 
       function getActiveSimFrames() {
@@ -1897,7 +1899,7 @@ var DataStructuresVisualizer = (function() {
         if (graphSimInterval) {
           clearInterval(graphSimInterval);
           graphSimInterval = null;
-          if (btn) btn.textContent = '▶ Resume Animation';
+          if (btn) btn.innerHTML = `${typeof Icons !== 'undefined' ? Icons.get('play', 'ui-icon-xs') : ''} Resume Animation`;
           return;
         }
 
@@ -1906,14 +1908,14 @@ var DataStructuresVisualizer = (function() {
           updateGraphSimView(0);
         }
 
-        if (btn) btn.textContent = '⏸ Pause Animation';
+        if (btn) btn.innerHTML = `${typeof Icons !== 'undefined' ? Icons.get('pause', 'ui-icon-xs') : ''} Pause Animation`;
 
         graphSimInterval = setInterval(() => {
           const simDataInner = getActiveSimFrames();
           if (graphSimStep >= simDataInner.bfs.length - 1) {
             clearInterval(graphSimInterval);
             graphSimInterval = null;
-            if (btn) btn.textContent = '↺ Replay Animation';
+            if (btn) btn.innerHTML = `${typeof Icons !== 'undefined' ? Icons.get('rotateCcw', 'ui-icon-xs') : ''} Replay Animation`;
             return;
           }
 
@@ -1927,7 +1929,7 @@ var DataStructuresVisualizer = (function() {
           clearInterval(graphSimInterval);
           graphSimInterval = null;
           const btn = document.getElementById('btn-play-graph-sim');
-          if (btn) btn.textContent = '▶ Resume Animation';
+          if (btn) btn.innerHTML = `${typeof Icons !== 'undefined' ? Icons.get('play', 'ui-icon-xs') : ''} Resume Animation`;
         }
         const simData = getActiveSimFrames();
         let nextStep = graphSimStep + delta;
@@ -1945,7 +1947,7 @@ var DataStructuresVisualizer = (function() {
         graphSimStep = 0;
         const btn = document.getElementById('btn-play-graph-sim');
         const statusEl = document.getElementById('graph-sim-status');
-        if (btn) btn.textContent = '▶ Play Animation';
+        if (btn) btn.innerHTML = `${typeof Icons !== 'undefined' ? Icons.get('play', 'ui-icon-xs') : ''} Play Animation`;
         if (statusEl) statusEl.innerHTML = 'Reset to start. Click Play or Next to watch animated traversal with active backtracking!';
         updateGraphSimView(0);
       };

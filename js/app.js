@@ -7,7 +7,7 @@
   function initSecurityGuards() {
     try {
       console.log(
-        '%c🔒 DevArena Studio Security Warning\n%cThis application, its AST execution engine, flowchart generator, and curriculum visualizers are protected intellectual property. Unauthorized reproduction, scraping, downloading, or reverse engineering is strictly prohibited.',
+        '%c[DevArena Studio Security Notice]\n%cThis application, its AST execution engine, flowchart generator, and curriculum visualizers are protected intellectual property. Unauthorized reproduction, scraping, downloading, or reverse engineering is strictly prohibited.',
         'color: #ef4444; font-size: 15px; font-weight: 800; font-family: monospace;',
         'color: #94a3b8; font-size: 12px; font-family: sans-serif;'
       );
@@ -72,7 +72,7 @@
     if (btnExpandFlowchart && flowchartCanvas) {
       btnExpandFlowchart.addEventListener('click', () => {
         const isExpanded = flowchartCanvas.classList.toggle('canvas-expanded');
-        btnExpandFlowchart.textContent = isExpanded ? '⛶ Contract Canvas' : '⛶ Expand Canvas';
+        btnExpandFlowchart.innerHTML = `${typeof Icons !== 'undefined' ? Icons.get(isExpanded ? 'minimize' : 'maximize', 'ui-icon-xs') : ''} ${isExpanded ? 'Contract Canvas' : 'Expand Canvas'}`;
         btnExpandFlowchart.title = isExpanded ? 'Contract to standard height' : 'Expand to full screen height';
         if (typeof FlowchartEngine !== 'undefined' && FlowchartEngine.centerActiveFlowNode) {
           FlowchartEngine.centerActiveFlowNode();
@@ -111,26 +111,26 @@
         }
       }
 
-      const icon = isFull ? '🗗' : '⛶';
+      const iconSvg = typeof Icons !== 'undefined' ? Icons.get(isFull ? 'minimize' : 'maximize', 'ui-icon-xs') : '';
       const label = isFull ? 'Standard View' : 'Full Screen';
       const title = isFull ? 'Exit full screen (or press Esc)' : 'Expand blackboard trace table & studio fully on screen';
 
       if (btnExpandDryrun) {
-        btnExpandDryrun.innerHTML = `<span class="expand-icon">${icon}</span> <span class="expand-text">${label}</span>`;
+        btnExpandDryrun.innerHTML = `<span class="expand-icon">${iconSvg}</span> <span class="expand-text">${label}</span>`;
         btnExpandDryrun.title = title;
         btnExpandDryrun.classList.toggle('active', isFull);
         btnExpandDryrun.setAttribute('aria-pressed', String(isFull));
       }
 
       if (btnTabExpand) {
-        btnTabExpand.innerHTML = `<span class="expand-icon">${icon}</span> <span class="expand-text">${isFull ? 'Standard' : 'Full View'}</span>`;
+        btnTabExpand.innerHTML = `<span class="expand-icon">${iconSvg}</span> <span class="expand-text">${isFull ? 'Standard' : 'Full View'}</span>`;
         btnTabExpand.title = title;
         btnTabExpand.classList.toggle('active', isFull);
         btnTabExpand.setAttribute('aria-pressed', String(isFull));
       }
 
       if (btnExpandTrace) {
-        btnExpandTrace.innerHTML = `<span class="expand-icon">${icon}</span> <span class="expand-text">${label}</span>`;
+        btnExpandTrace.innerHTML = `<span class="expand-icon">${iconSvg}</span> <span class="expand-text">${label}</span>`;
         btnExpandTrace.title = isFull ? 'Exit full screen (or press Esc)' : 'Open blackboard trace table fully on screen';
         btnExpandTrace.classList.toggle('active', isFull);
         btnExpandTrace.setAttribute('aria-pressed', String(isFull));
@@ -201,7 +201,37 @@
 
     // Expand / Collapse CBSE Blackboard Trace Table Full View
     function toggleTraceFullView(forceState) {
-      toggleDryrunFullView(forceState);
+      const traceCard = document.getElementById('trace-card-section') || document.querySelector('.trace-card');
+      const btnExpandTrace = document.getElementById('btn-expand-trace');
+      if (!traceCard) return;
+
+      const isFull = typeof forceState === 'boolean'
+        ? forceState
+        : !traceCard.classList.contains('trace-fullscreen');
+
+      traceCard.classList.toggle('trace-fullscreen', isFull);
+      document.body.classList.toggle('trace-fullscreen-active', isFull);
+
+      const iconSvg = typeof Icons !== 'undefined' ? Icons.get(isFull ? 'minimize' : 'maximize', 'ui-icon-xs') : '';
+      const label = isFull ? 'Standard View' : 'Full Screen View';
+      const title = isFull ? 'Exit full screen (or press Esc)' : 'Expand blackboard trace table fully on screen';
+
+      if (btnExpandTrace) {
+        btnExpandTrace.innerHTML = `<span class="expand-icon">${iconSvg}</span> <span class="expand-text">${label}</span>`;
+        btnExpandTrace.title = title;
+        btnExpandTrace.classList.toggle('active', isFull);
+        btnExpandTrace.setAttribute('aria-pressed', String(isFull));
+      }
+
+      if (isFull) {
+        setTimeout(() => {
+          const tableResp = traceCard.querySelector('.table-responsive');
+          const activeRow = traceCard.querySelector('tr.active-row');
+          if (activeRow && tableResp) {
+            activeRow.scrollIntoView({ block: 'center', behavior: 'smooth' });
+          }
+        }, 50);
+      }
     }
 
     window.toggleTraceFullView = toggleTraceFullView;
@@ -210,6 +240,155 @@
     if (btnExpandTrace) {
       btnExpandTrace.addEventListener('click', () => toggleTraceFullView());
     }
+
+    // Initialize Interactive Draggable Splitters for 100vh Single-Page Workspace
+    function initSplitters() {
+      const splitterV = document.getElementById('splitter-v');
+      const splitterH = document.getElementById('splitter-h');
+      const leftPane = document.getElementById('left-pane');
+      const workspaceTop = document.getElementById('workspace-top');
+      const appMain = document.getElementById('app-main');
+
+      if (splitterV && leftPane && workspaceTop) {
+        let isDraggingV = false;
+
+        splitterV.addEventListener('mousedown', (e) => {
+          isDraggingV = true;
+          splitterV.classList.add('dragging');
+          document.body.style.cursor = 'col-resize';
+          document.body.style.userSelect = 'none';
+          e.preventDefault();
+        });
+
+        splitterV.addEventListener('dblclick', () => {
+          leftPane.style.width = '44%';
+          try { localStorage.setItem('devarena_split_v', '44'); } catch (err) {}
+        });
+
+        document.addEventListener('mousemove', (e) => {
+          if (!isDraggingV) return;
+          const rect = workspaceTop.getBoundingClientRect();
+          const offsetX = e.clientX - rect.left;
+          const minW = 280;
+          const maxW = rect.width - 320;
+          const clampedX = Math.max(minW, Math.min(maxW, offsetX));
+          const pct = (clampedX / rect.width) * 100;
+          leftPane.style.width = `${pct}%`;
+          try { localStorage.setItem('devarena_split_v', pct.toFixed(1)); } catch (err) {}
+        });
+
+        document.addEventListener('mouseup', () => {
+          if (isDraggingV) {
+            isDraggingV = false;
+            splitterV.classList.remove('dragging');
+            document.body.style.cursor = '';
+            document.body.style.userSelect = '';
+          }
+        });
+
+        splitterV.addEventListener('touchstart', () => {
+          isDraggingV = true;
+          splitterV.classList.add('dragging');
+        }, { passive: true });
+
+        document.addEventListener('touchmove', (e) => {
+          if (!isDraggingV || !e.touches[0]) return;
+          const rect = workspaceTop.getBoundingClientRect();
+          const offsetX = e.touches[0].clientX - rect.left;
+          const minW = 280;
+          const maxW = rect.width - 320;
+          const clampedX = Math.max(minW, Math.min(maxW, offsetX));
+          const pct = (clampedX / rect.width) * 100;
+          leftPane.style.width = `${pct}%`;
+        }, { passive: true });
+
+        document.addEventListener('touchend', () => {
+          if (isDraggingV) {
+            isDraggingV = false;
+            splitterV.classList.remove('dragging');
+          }
+        });
+
+        try {
+          const savedV = localStorage.getItem('devarena_split_v');
+          if (savedV && !isNaN(Number(savedV))) {
+            const val = Number(savedV);
+            if (val >= 25 && val <= 75) leftPane.style.width = `${val}%`;
+          }
+        } catch (err) {}
+      }
+
+      if (splitterH && workspaceTop && appMain) {
+        let isDraggingH = false;
+
+        splitterH.addEventListener('mousedown', (e) => {
+          isDraggingH = true;
+          splitterH.classList.add('dragging');
+          document.body.style.cursor = 'row-resize';
+          document.body.style.userSelect = 'none';
+          e.preventDefault();
+        });
+
+        splitterH.addEventListener('dblclick', () => {
+          workspaceTop.style.height = '60%';
+          try { localStorage.setItem('devarena_split_h', '60'); } catch (err) {}
+        });
+
+        document.addEventListener('mousemove', (e) => {
+          if (!isDraggingH) return;
+          const rect = appMain.getBoundingClientRect();
+          const offsetY = e.clientY - rect.top;
+          const minH = 180;
+          const maxH = rect.height - 120;
+          const clampedY = Math.max(minH, Math.min(maxH, offsetY));
+          const pct = (clampedY / rect.height) * 100;
+          workspaceTop.style.height = `${pct}%`;
+          try { localStorage.setItem('devarena_split_h', pct.toFixed(1)); } catch (err) {}
+        });
+
+        document.addEventListener('mouseup', () => {
+          if (isDraggingH) {
+            isDraggingH = false;
+            splitterH.classList.remove('dragging');
+            document.body.style.cursor = '';
+            document.body.style.userSelect = '';
+          }
+        });
+
+        splitterH.addEventListener('touchstart', () => {
+          isDraggingH = true;
+          splitterH.classList.add('dragging');
+        }, { passive: true });
+
+        document.addEventListener('touchmove', (e) => {
+          if (!isDraggingH || !e.touches[0]) return;
+          const rect = appMain.getBoundingClientRect();
+          const offsetY = e.touches[0].clientY - rect.top;
+          const minH = 180;
+          const maxH = rect.height - 120;
+          const clampedY = Math.max(minH, Math.min(maxH, offsetY));
+          const pct = (clampedY / rect.height) * 100;
+          workspaceTop.style.height = `${pct}%`;
+        }, { passive: true });
+
+        document.addEventListener('touchend', () => {
+          if (isDraggingH) {
+            isDraggingH = false;
+            splitterH.classList.remove('dragging');
+          }
+        });
+
+        try {
+          const savedH = localStorage.getItem('devarena_split_h');
+          if (savedH && !isNaN(Number(savedH))) {
+            const val = Number(savedH);
+            if (val >= 30 && val <= 85) workspaceTop.style.height = `${val}%`;
+          }
+        } catch (err) {}
+      }
+    }
+
+    initSplitters();
 
     // Direct button in Player Bar to open trace table in Full View
     const btnOpenTraceFull = document.getElementById('btn-open-trace-full');
@@ -454,11 +633,11 @@
       if (savedTheme === 'light') {
         document.body.classList.add('light-theme');
         document.body.classList.remove('dark-theme');
-        btnTheme.textContent = '☀️';
+        btnTheme.innerHTML = typeof Icons !== 'undefined' ? Icons.get('sun', 'ui-icon-md') : '';
       } else {
         document.body.classList.add('dark-theme');
         document.body.classList.remove('light-theme');
-        btnTheme.textContent = '🌙';
+        btnTheme.innerHTML = typeof Icons !== 'undefined' ? Icons.get('moon', 'ui-icon-md') : '';
       }
 
       btnTheme.addEventListener('click', () => {
@@ -466,11 +645,11 @@
         const isLight = document.body.classList.toggle('light-theme');
         if (isLight) {
           document.body.classList.remove('dark-theme');
-          btnTheme.textContent = '☀️';
+          btnTheme.innerHTML = typeof Icons !== 'undefined' ? Icons.get('sun', 'ui-icon-md') : '';
           try { localStorage.setItem('devarena_theme', 'light'); } catch (e) {}
         } else {
           document.body.classList.add('dark-theme');
-          btnTheme.textContent = '🌙';
+          btnTheme.innerHTML = typeof Icons !== 'undefined' ? Icons.get('moon', 'ui-icon-md') : '';
           try { localStorage.setItem('devarena_theme', 'dark'); } catch (e) {}
         }
       });

@@ -26,6 +26,7 @@ const CSS_FILES = [
 ];
 
 const JS_FILES = [
+  'icons.js',
   'utils.js',
   'terminology.js',
   'lexer.js',

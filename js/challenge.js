@@ -98,14 +98,14 @@
               feedbackBox.style.background = 'rgba(52, 211, 153, 0.15)';
               feedbackBox.style.border = '1px solid var(--accent-green)';
               feedbackBox.style.color = 'var(--accent-green)';
-              feedbackBox.innerHTML = '🎉 <strong>Full 2 Marks!</strong> Your dry-run mental trace matched Python execution perfectly!';
+              feedbackBox.innerHTML = `${typeof Icons !== 'undefined' ? Icons.get('checkCircle', 'ui-icon-xs icon-emerald') : ''} <strong>Full 2 Marks!</strong> Your dry-run mental trace matched Python execution perfectly!`;
             } else {
               btn.classList.add('wrong');
               feedbackBox.style.display = 'block';
               feedbackBox.style.background = 'rgba(244, 63, 94, 0.15)';
               feedbackBox.style.border = '1px solid var(--accent-rose)';
               feedbackBox.style.color = 'var(--accent-rose)';
-              feedbackBox.innerHTML = `❌ <strong>Common Board Exam Trap!</strong> The actual value is <code>${correctAnswer}</code>. Review the trace table!`;
+              feedbackBox.innerHTML = `${typeof Icons !== 'undefined' ? Icons.get('alertCircle', 'ui-icon-xs icon-rose') : ''} <strong>Common Board Exam Trap!</strong> The actual value is <code>${correctAnswer}</code>. Review the trace table!`;
             }
             btnNextStep.style.display = 'inline-block';
           });

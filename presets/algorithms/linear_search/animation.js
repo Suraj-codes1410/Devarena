@@ -5,7 +5,7 @@
   const plugin = {
     id: 'linearSearch',
     render(container, snap, vars, helpers) {
-      if (helpers && helpers.badge) helpers.badge.textContent = '🔍 Linear Search';
+      if (helpers && helpers.badge) helpers.badge.innerHTML = `${typeof Icons !== 'undefined' ? Icons.get('search', 'ui-icon-xs icon-blue') : ''} Linear Search`;
       let listEntry = vars.arr || vars.nums || vars.data || Object.values(vars).find(v => v && v.type === 'list');
       const items = (listEntry && listEntry.value) ? listEntry.value : [];
       const iVal = vars.i !== undefined ? Number(vars.i.value) : null;
@@ -18,7 +18,7 @@
         helpers.statusSummary.innerHTML = `Scanning index i=${iVal !== null ? iVal : '?'} | Inspecting <span style="color:var(--accent-blue);">arr[${iVal !== null ? iVal : '?'}] (${curVal})</span> against Target: <strong>${target !== null ? target : '?'}</strong>`;
       }
       if (helpers && helpers.complexity) {
-        helpers.complexity.innerHTML = `💡 <strong>CBSE Sequential Scan:</strong> Linear search checks every element from index 0 to n-1. Best Case: <strong>O(1)</strong> (first item). Worst/Average Case: <strong>O(n)</strong>. Works on unsorted data.`;
+        helpers.complexity.innerHTML = `<span style="display:inline-flex;align-items:center;gap:4px;vertical-align:middle;">${typeof Icons !== 'undefined' ? Icons.get('lightbulb', 'ui-icon-xs icon-amber') : ''}</span> <strong>CBSE Sequential Scan:</strong> Linear search checks every element from index 0 to n-1. Best Case: <strong>O(1)</strong> (first item). Worst/Average Case: <strong>O(n)</strong>. Works on unsorted data.`;
       }
 
       if (typeof window !== 'undefined' && typeof window.renderStandardArrayVisualizer === 'function') {

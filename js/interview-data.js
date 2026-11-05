@@ -11,7 +11,7 @@
       id: 'iq-monotonic-stack-next-greater',
       title: 'Next Greater Element I',
       category: 'stack',
-      categoryLabel: '🥞 Monotonic Stack',
+      categoryLabel: 'Monotonic Stack',
       difficulty: 'Medium',
       companies: ['Amazon', 'Google', 'Bloomberg'],
       summary: 'Find the next element greater than the current one to its right in an array.',
@@ -44,7 +44,7 @@ print("Next Greater:", next_greater_elements(data))`
       id: 'iq-two-pointers-sum',
       title: 'Two Sum in a Sorted Array (Two Pointers)',
       category: 'pointers',
-      categoryLabel: '⚡ Two Pointers',
+      categoryLabel: 'Two Pointers',
       difficulty: 'Easy',
       companies: ['Meta', 'Amazon', 'Apple', 'TCS'],
       summary: 'Find two indices in a sorted array that sum to a given target in O(1) space.',
@@ -78,7 +78,7 @@ print("Indices:", two_sum_sorted(nums, 9))`
       id: 'iq-binary-search-rotated',
       title: 'Search in Rotated Sorted Array',
       category: 'search',
-      categoryLabel: '🔍 Binary Search',
+      categoryLabel: 'Binary Search',
       difficulty: 'Medium',
       companies: ['Microsoft', 'Uber', 'LinkedIn'],
       summary: 'Find a target value in a sorted array that has been rotated at an unknown pivot.',
@@ -121,7 +121,7 @@ print("Index of 0:", search_rotated(arr, 0))`
       id: 'iq-python-mutable-defaults',
       title: 'The Mutable Default Argument Gotcha',
       category: 'internals',
-      categoryLabel: '🐍 Python Internals',
+      categoryLabel: 'Python Internals',
       difficulty: 'Easy',
       companies: ['Google', 'Python Core', 'Stripe'],
       summary: 'Why `def append_to(item, target=[])` causes unexpected shared state across function calls.',
@@ -154,7 +154,7 @@ print("Safe call 2:", safe_append(2)) # Correctly prints [2]`
       id: 'iq-graph-bfs-shortest-path',
       title: 'Shortest Path in Unweighted Graph (BFS)',
       category: 'graph',
-      categoryLabel: '🌲 Graph / BFS',
+      categoryLabel: 'Graph / BFS',
       difficulty: 'Medium',
       companies: ['Amazon', 'Microsoft', 'DoorDash'],
       summary: 'Find the minimum number of edges to reach a target node using Breadth-First Search.',
@@ -197,7 +197,7 @@ print("Shortest steps 0 -> 3:", bfs_shortest_path(adj, 0, 3))`
       id: 'iq-python-scope-legb',
       title: 'Python LEGB Variable Scope & UnboundLocalError',
       category: 'internals',
-      categoryLabel: '🐍 Python Internals',
+      categoryLabel: 'Python Internals',
       difficulty: 'Hard',
       companies: ['Netflix', 'Meta', 'Databricks'],
       summary: 'Demystifying LEGB scope resolution and why modifying a global variable without the `global` keyword raises UnboundLocalError.',
@@ -247,7 +247,7 @@ print("After increment:", counter)`
     if (filtered.length === 0) {
       container.innerHTML = `
         <div class="empty-state-box">
-          <p>🔍 No interview questions match your current filters.</p>
+          <p style="display: flex; align-items: center; justify-content: center; gap: 6px;">${typeof Icons !== 'undefined' ? Icons.get('search', 'ui-icon-md') : ''} No interview questions match your current filters.</p>
           <button class="btn btn-sm" id="btn-reset-interview-filters">Reset Filters</button>
         </div>
       `;
@@ -294,14 +294,14 @@ print("After increment:", counter)`
             <!-- Accordion 1: Intuition -->
             <details class="interview-accordion">
               <summary class="accordion-header">
-                <span>🧠 Intuition &amp; Mental Model</span>
+                <span style="display: inline-flex; align-items: center; gap: 6px;">${typeof Icons !== 'undefined' ? Icons.get('lightbulb', 'ui-icon-xs icon-amber') : ''} Intuition &amp; Mental Model</span>
                 <span class="accordion-arrow">▾</span>
               </summary>
               <div class="accordion-content">
                 <p>${q.intuition}</p>
                 <div class="complexity-pills-row">
-                  <span class="complexity-pill">⚡ Time: ${q.timeComplexity}</span>
-                  <span class="complexity-pill">💾 Space: ${q.spaceComplexity}</span>
+                  <span class="complexity-pill" style="display: inline-flex; align-items: center; gap: 4px;">${typeof Icons !== 'undefined' ? Icons.get('zap', 'ui-icon-xs icon-amber') : ''} Time: ${q.timeComplexity}</span>
+                  <span class="complexity-pill" style="display: inline-flex; align-items: center; gap: 4px;">${typeof Icons !== 'undefined' ? Icons.get('cpu', 'ui-icon-xs icon-blue') : ''} Space: ${q.spaceComplexity}</span>
                 </div>
               </div>
             </details>
@@ -309,7 +309,7 @@ print("After increment:", counter)`
             <!-- Accordion 2: Traps -->
             <details class="interview-accordion">
               <summary class="accordion-header">
-                <span>⚠️ Common Pitfalls &amp; Edge Cases</span>
+                <span style="display: inline-flex; align-items: center; gap: 6px;">${typeof Icons !== 'undefined' ? Icons.get('alertTriangle', 'ui-icon-xs icon-rose') : ''} Common Pitfalls &amp; Edge Cases</span>
                 <span class="accordion-arrow">▾</span>
               </summary>
               <div class="accordion-content">
@@ -320,14 +320,14 @@ print("After increment:", counter)`
             <!-- Accordion 3: Code Solution -->
             <details class="interview-accordion" open>
               <summary class="accordion-header">
-                <span>💻 Verified Python Solution</span>
+                <span style="display: inline-flex; align-items: center; gap: 6px;">${typeof Icons !== 'undefined' ? Icons.get('code', 'ui-icon-xs icon-emerald') : ''} Verified Python Solution</span>
                 <span class="accordion-arrow">▾</span>
               </summary>
               <div class="accordion-content">
                 <pre class="interview-code-block"><code>${escapeHtml(q.code)}</code></pre>
                 <div style="display: flex; justify-content: flex-end; margin-top: 8px;">
-                  <button class="btn btn-primary btn-sm btn-load-interview-code" data-id="${q.id}">
-                    ▶ Dry Run in Studio Editor
+                  <button class="btn btn-primary btn-sm btn-load-interview-code" data-id="${q.id}" style="display: inline-flex; align-items: center; gap: 4px;">
+                    ${typeof Icons !== 'undefined' ? Icons.get('play', 'ui-icon-xs') : ''} Dry Run in Studio Editor
                   </button>
                 </div>
               </div>
