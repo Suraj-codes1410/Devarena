@@ -389,15 +389,15 @@
     /* Fullscreen / Full View Mode for Trace Table (Fully opened on the screen) */
     .trace-card.trace-fullscreen {
       position: fixed !important;
-      top: 0 !important;
+      top: 50px !important;
       left: 0 !important;
       right: 0 !important;
       bottom: 0 !important;
       width: 100vw !important;
-      height: 100vh !important;
+      height: calc(100vh - 50px) !important;
       max-width: 100vw !important;
-      max-height: 100vh !important;
-      z-index: 999999 !important;
+      max-height: calc(100vh - 50px) !important;
+      z-index: 1000010 !important;
       margin: 0 !important;
       border: none !important;
       border-radius: 0 !important;
@@ -407,6 +407,40 @@
       flex-direction: column !important;
       gap: 0 !important;
       overflow: hidden !important;
+    }
+
+    .btn-trace-back {
+      background: rgba(242, 199, 68, 0.15) !important;
+      border: 1px solid var(--accent-amber) !important;
+      color: var(--accent-amber) !important;
+      font-weight: 700 !important;
+      padding: 5px 14px !important;
+      border-radius: 999px !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 6px !important;
+      cursor: pointer !important;
+      margin-right: 12px !important;
+      transition: all 0.15s ease !important;
+      box-shadow: 0 0 10px rgba(242, 199, 68, 0.2) !important;
+    }
+
+    .btn-trace-back:hover {
+      background: var(--accent-amber) !important;
+      color: #0f172a !important;
+      transform: translateX(-1px) !important;
+    }
+
+    .trace-card.trace-fullscreen .btn-expand-trace {
+      background: rgba(242, 199, 68, 0.12) !important;
+      border: 1px solid var(--accent-amber) !important;
+      color: var(--accent-amber) !important;
+      font-weight: 700 !important;
+    }
+
+    .trace-card.trace-fullscreen .btn-expand-trace:hover {
+      background: var(--accent-amber) !important;
+      color: #0f172a !important;
     }
 
     .trace-card.trace-fullscreen .trace-card-header {
@@ -426,8 +460,8 @@
     .trace-card.trace-fullscreen .table-responsive {
       flex: 1;
       width: 100vw !important;
-      height: calc(100vh - 54px) !important;
-      max-height: none !important;
+      height: calc(100vh - 104px) !important;
+      max-height: calc(100vh - 104px) !important;
       min-height: 0 !important;
       margin: 0 !important;
       padding: 0 !important;

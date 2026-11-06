@@ -461,8 +461,15 @@
       if (btnToastPen) btnToastPen.classList.toggle('active', !this.eraserActive);
       if (btnToastEraser) btnToastEraser.classList.toggle('active', this.eraserActive);
 
-      if (badge) {
-        badge.textContent = this.eraserActive ? '🧹 Eraser Active' : '✏️ Pen Inking Active';
+      const badgeText = document.getElementById('pen-toast-badge-text');
+      const badgeIcon = document.getElementById('pen-toast-badge-icon');
+      if (badgeText) {
+        badgeText.textContent = this.eraserActive ? 'Eraser Active' : 'Pen Inking Active';
+      }
+      if (badgeIcon) {
+        badgeIcon.innerHTML = this.eraserActive
+          ? '<svg class="ui-icon ui-icon-xs icon-amber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20H7L3 16C2 15 2 13 3 12L13 2C14 1 16 1 17 2L21 6C22 7 22 9 21 10L14 17"/><path d="M18 13L11 6"/></svg>'
+          : '<svg class="ui-icon ui-icon-xs icon-amber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/></svg>';
       }
 
       if (colorsBox) {
@@ -502,8 +509,15 @@
       if (btnToastPen) btnToastPen.classList.toggle('active', !this.eraserActive);
       if (btnToastEraser) btnToastEraser.classList.toggle('active', this.eraserActive);
 
-      if (badge) {
-        badge.textContent = this.eraserActive ? '🧹 Eraser Active' : '✏️ Pen Inking Active';
+      const badgeText = document.getElementById('pen-toast-badge-text');
+      const badgeIcon = document.getElementById('pen-toast-badge-icon');
+      if (badgeText) {
+        badgeText.textContent = this.eraserActive ? 'Eraser Active' : 'Pen Inking Active';
+      }
+      if (badgeIcon) {
+        badgeIcon.innerHTML = this.eraserActive
+          ? '<svg class="ui-icon ui-icon-xs icon-amber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20H7L3 16C2 15 2 13 3 12L13 2C14 1 16 1 17 2L21 6C22 7 22 9 21 10L14 17"/><path d="M18 13L11 6"/></svg>'
+          : '<svg class="ui-icon ui-icon-xs icon-amber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/></svg>';
       }
 
       if (this.btnHeaderPen) this.btnHeaderPen.classList.toggle('active', this.penActive);

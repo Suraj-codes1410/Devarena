@@ -1193,6 +1193,10 @@ print("Is Balanced:", is_valid)</pre>
       <section class="trace-card" id="trace-card-section" aria-label="CBSE Trace Table">
         <div class="section-header trace-card-header">
           <div class="section-title">
+            <button id="btn-trace-back-workspace" class="btn btn-sm btn-trace-back" title="Exit Full Screen Mode and return to Workspace (Esc)" style="display: none;">
+              <svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+              <span>Back to Workspace</span>
+            </button>
             <span><svg class="ui-icon icon-blue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg> CBSE Blackboard Trace Table</span>
             <span class="term-badge">Standard Exam Format</span>
             <span id="trace-active-step-badge" class="step-pill" style="font-size: 0.72rem; display: none;">Step 1 of 1</span>
@@ -1508,11 +1512,23 @@ print("Is Balanced:", is_valid)</pre>
   <!-- SMARTBOARD INKING ACTIVE NOTIFICATION PILL -->
   <div id="present-pen-toast" class="present-pen-toast" style="display: none;" role="status" aria-live="polite">
     <div class="pen-toast-content">
-      <span class="pen-toast-badge" id="pen-toast-mode-badge">✏️ Pen Inking Active</span>
+      <span class="pen-toast-badge" id="pen-toast-mode-badge">
+        <span id="pen-toast-badge-icon" style="display: inline-flex; align-items: center;"><svg class="ui-icon ui-icon-xs icon-amber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/></svg></span>
+        <span id="pen-toast-badge-text">Pen Inking Active</span>
+      </span>
       <div class="pen-toast-tools">
-        <button id="btn-toast-tool-pen" class="btn-toast-tool active" title="Switch to Pen (P)">✏️ Pen</button>
-        <button id="btn-toast-tool-eraser" class="btn-toast-tool" title="Switch to Eraser (E)">🧹 Eraser</button>
-        <button id="btn-toast-tool-clear" class="btn-toast-tool" title="Clear Screen Ink (C)">🗑️ Clear</button>
+        <button id="btn-toast-tool-pen" class="btn-toast-tool active" title="Switch to Pen (P)">
+          <svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/></svg>
+          <span>Pen</span>
+        </button>
+        <button id="btn-toast-tool-eraser" class="btn-toast-tool" title="Switch to Eraser (E)">
+          <svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20H7L3 16C2 15 2 13 3 12L13 2C14 1 16 1 17 2L21 6C22 7 22 9 21 10L14 17"/><path d="M18 13L11 6"/></svg>
+          <span>Eraser</span>
+        </button>
+        <button id="btn-toast-tool-clear" class="btn-toast-tool" title="Clear Screen Ink (C)">
+          <svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+          <span>Clear</span>
+        </button>
       </div>
       <span class="pen-toast-keys">Press <strong>P</strong> (Pen), <strong>E</strong> (Eraser), or <strong>Esc</strong> to finish</span>
       <button id="btn-pen-toast-done" class="btn-pen-toast-done" title="Exit Inking Mode">Done Drawing</button>
@@ -1531,7 +1547,7 @@ print("Is Balanced:", is_valid)</pre>
         <span>SMARTBOARD MODE</span>
       </span>
       <button id="btn-dock-pose-quiz" class="dock-btn dock-btn-quiz" title="Pose question to classroom (Q)">
-        <svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        <svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
         <span>Ask Class (Q)</span>
       </button>
     </div>

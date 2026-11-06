@@ -203,6 +203,7 @@
     function toggleTraceFullView(forceState) {
       const traceCard = document.getElementById('trace-card-section') || document.querySelector('.trace-card');
       const btnExpandTrace = document.getElementById('btn-expand-trace');
+      const btnBackWorkspace = document.getElementById('btn-trace-back-workspace');
       if (!traceCard) return;
 
       const isFull = typeof forceState === 'boolean'
@@ -212,8 +213,12 @@
       traceCard.classList.toggle('trace-fullscreen', isFull);
       document.body.classList.toggle('trace-fullscreen-active', isFull);
 
+      if (btnBackWorkspace) {
+        btnBackWorkspace.style.display = isFull ? 'inline-flex' : 'none';
+      }
+
       const iconSvg = typeof Icons !== 'undefined' ? Icons.get(isFull ? 'minimize' : 'maximize', 'ui-icon-xs') : '';
-      const label = isFull ? 'Standard View' : 'Full Screen View';
+      const label = isFull ? 'Exit Full Screen' : 'Full Screen View';
       const title = isFull ? 'Exit full screen (or press Esc)' : 'Expand blackboard trace table fully on screen';
 
       if (btnExpandTrace) {
@@ -239,6 +244,11 @@
     const btnExpandTrace = document.getElementById('btn-expand-trace');
     if (btnExpandTrace) {
       btnExpandTrace.addEventListener('click', () => toggleTraceFullView());
+    }
+
+    const btnBackWorkspace = document.getElementById('btn-trace-back-workspace');
+    if (btnBackWorkspace) {
+      btnBackWorkspace.addEventListener('click', () => toggleTraceFullView(false));
     }
 
     // Initialize Interactive Draggable Splitters for 100vh Single-Page Workspace

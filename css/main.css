@@ -4638,13 +4638,22 @@ body.present-mode.present-zoom-130 .trace-table td {
   background: rgba(255, 255, 255, 0.08);
   border: 1px solid rgba(255, 255, 255, 0.18);
   color: #f1f5f9;
-  padding: 3px 9px;
-  border-radius: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
   font-size: 0.76rem;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.15s ease;
   user-select: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  line-height: 1;
+}
+
+.btn-toast-tool svg {
+  width: 13px;
+  height: 13px;
 }
 
 .btn-toast-tool:hover {
@@ -4760,12 +4769,15 @@ body.present-mode.present-zoom-130 .trace-table td {
   backdrop-filter: blur(16px);
   border: 1px solid rgba(242, 199, 68, 0.35);
   border-radius: 999px;
-  padding: 8px 16px;
+  padding: 6px 16px;
   box-shadow: 0 12px 40px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(242, 199, 68, 0.3);
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   user-select: none;
+  white-space: nowrap !important;
+  height: 48px;
+  box-sizing: border-box;
 }
 
 .present-dock-left,
@@ -4773,42 +4785,54 @@ body.present-mode.present-zoom-130 .trace-table td {
 .present-dock-right {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
+  white-space: nowrap !important;
+  flex-shrink: 0;
 }
 
 .present-dock-center {
-  padding: 0 8px;
-  border-left: 1px solid rgba(255, 255, 255, 0.1);
-  border-right: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 0 10px;
+  border-left: 1px solid rgba(255, 255, 255, 0.12);
+  border-right: 1px solid rgba(255, 255, 255, 0.12);
 }
 
 .present-badge {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  font-size: 0.72rem;
+  gap: 6px;
+  height: 32px;
+  box-sizing: border-box;
+  font-size: 0.74rem;
   font-weight: 800;
   color: var(--accent-amber);
-  letter-spacing: 0.05em;
-  padding: 2px 8px;
+  letter-spacing: 0.04em;
+  padding: 0 12px;
   background: var(--accent-amber-subtle);
   border-radius: 999px;
-  border: 1px solid rgba(242, 199, 68, 0.3);
+  border: 1px solid rgba(242, 199, 68, 0.35);
+  white-space: nowrap !important;
+  flex-shrink: 0;
+  line-height: 1;
 }
 
 .dock-btn {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
+  height: 32px;
+  box-sizing: border-box;
   background: var(--bg-surface-raised);
   border: 1px solid var(--border-color);
   color: var(--text-main);
   font-size: 0.78rem;
   font-weight: 700;
-  padding: 5px 12px;
+  padding: 0 12px;
   border-radius: 999px;
   cursor: pointer;
   transition: all 0.15s ease;
+  white-space: nowrap !important;
+  flex-shrink: 0;
+  line-height: 1;
 }
 
 .dock-btn:hover {
@@ -4823,14 +4847,19 @@ body.present-mode.present-zoom-130 .trace-table td {
 }
 
 .dock-btn-quiz {
-  background: linear-gradient(135deg, rgba(245, 158, 11, 0.25), rgba(59, 130, 246, 0.25));
-  border-color: var(--accent-amber);
-  color: #ffffff;
-  box-shadow: 0 0 10px rgba(242, 199, 68, 0.25);
+  background: rgba(245, 158, 11, 0.15) !important;
+  border: 1px solid var(--accent-amber) !important;
+  color: var(--accent-amber) !important;
+  box-shadow: 0 0 10px rgba(242, 199, 68, 0.2) !important;
+  height: 32px !important;
+  padding: 0 12px !important;
+  border-radius: 999px !important;
 }
 
 .dock-btn-quiz:hover {
-  filter: brightness(1.15);
+  background: var(--accent-amber) !important;
+  color: #0f172a !important;
+  box-shadow: 0 0 14px rgba(242, 199, 68, 0.45) !important;
   transform: translateY(-1px);
 }
 
