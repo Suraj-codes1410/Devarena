@@ -720,10 +720,16 @@ header {
   display: none;
 }
 
-body.fullview-active {
+body.fullview-active,
+body.trace-fullscreen-active {
   overflow: hidden !important;
   height: 100vh !important;
   max-height: 100vh !important;
+}
+
+body.fullview-active header,
+body.trace-fullscreen-active header {
+  display: none !important;
 }
 
 .app-main.dryrun-expanded,
