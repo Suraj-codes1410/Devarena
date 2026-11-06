@@ -1449,6 +1449,7 @@ body.fullview-active {
   pointer-events: none;
   display: none;
   z-index: 1;
+  transition: top 0.1s cubic-bezier(0.2, 0, 0, 1), height 0.1s cubic-bezier(0.2, 0, 0, 1);
 }
 
 .code-textarea {
@@ -4620,6 +4621,50 @@ body.present-mode.present-zoom-130 .trace-table td {
 .present-annotation-canvas.pen-active {
   pointer-events: auto !important;
   cursor: crosshair !important;
+}
+
+.present-annotation-canvas.eraser-active {
+  pointer-events: auto !important;
+  cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28"><circle cx="14" cy="14" r="12" fill="none" stroke="%23f2c744" stroke-width="2" stroke-dasharray="3 3"/><rect x="8" y="8" width="12" height="12" rx="2" fill="%23f87171" opacity="0.85"/></svg>') 14 14, cell !important;
+}
+
+.pen-toast-tools {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.btn-toast-tool {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #f1f5f9;
+  padding: 3px 9px;
+  border-radius: 6px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  user-select: none;
+}
+
+.btn-toast-tool:hover {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.32);
+}
+
+.btn-toast-tool.active {
+  background: var(--accent-amber);
+  color: #0f172a;
+  border-color: var(--accent-amber);
+  font-weight: 700;
+  box-shadow: 0 0 8px rgba(242, 199, 68, 0.4);
+}
+
+#btn-dock-eraser.active {
+  background: var(--accent-amber-subtle) !important;
+  border-color: var(--accent-amber) !important;
+  color: var(--accent-amber) !important;
+  box-shadow: 0 0 10px rgba(242, 199, 68, 0.4) !important;
 }
 
 /* Smartboard Inking Active Toast Notification */

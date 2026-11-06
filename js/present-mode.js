@@ -10,9 +10,11 @@
   const DevArenaPresentMode = {
     isActive: false,
     penActive: false,
+    eraserActive: false,
     laserActive: false,
     activeColor: '#f2c744', // Warm gold
     penWidth: 5,
+    eraserWidth: 32,
     zoomLevelIndex: 0,
     zoomLevels: [
       { className: 'present-zoom-115', label: '115%' },
@@ -38,6 +40,31 @@
         btnPenToastDone.addEventListener('click', (e) => {
           e.preventDefault();
           this.setPen(false);
+        });
+      }
+
+      const btnToastPen = document.getElementById('btn-toast-tool-pen');
+      if (btnToastPen) {
+        btnToastPen.addEventListener('click', (e) => {
+          e.preventDefault();
+          this.setEraser(false);
+          this.setPen(true);
+        });
+      }
+
+      const btnToastEraser = document.getElementById('btn-toast-tool-eraser');
+      if (btnToastEraser) {
+        btnToastEraser.addEventListener('click', (e) => {
+          e.preventDefault();
+          this.setEraser(true);
+        });
+      }
+
+      const btnToastClear = document.getElementById('btn-toast-tool-clear');
+      if (btnToastClear) {
+        btnToastClear.addEventListener('click', (e) => {
+          e.preventDefault();
+          this.clearCanvas();
         });
       }
 
@@ -115,6 +142,11 @@
 
       // Ensure canvas is resized to exact viewport dimensions
       this.resizeCanvas();
+
+      if (window.UI && typeof window.UI.realignHighlight === 'function') {
+        window.UI.realignHighlight();
+        requestAnimationFrame(() => window.UI.realignHighlight());
+      }
     },
 
     exitPresentMode: function() {
@@ -133,6 +165,7 @@
       if (this.dock) {
         this.dock.style.display = 'none';
       }
+      this.setEraser(false);
       this.setPen(false);
       this.setLaser(false);
       if (this.penToast) {
@@ -140,7 +173,7 @@
       }
       if (this.canvas) {
         this.canvas.style.display = 'none';
-        this.canvas.classList.remove('pen-active');
+        this.canvas.classList.remove('pen-active', 'eraser-active');
       }
       if (this.laserDot) {
         this.laserDot.style.display = 'none';
@@ -152,6 +185,11 @@
       if (workspace) {
         workspace.style.transform = '';
         workspace.style.transformOrigin = '';
+      }
+
+      if (window.UI && typeof window.UI.realignHighlight === 'function') {
+        window.UI.realignHighlight();
+        requestAnimationFrame(() => window.UI.realignHighlight());
       }
     },
 
@@ -206,7 +244,19 @@
       const btnPen = document.getElementById('btn-dock-pen');
       if (btnPen) {
         btnPen.addEventListener('click', () => {
-          this.setPen(!this.penActive);
+          if (this.penActive && this.eraserActive) {
+            this.setEraser(false);
+          } else {
+            this.setPen(!this.penActive);
+          }
+        });
+      }
+
+      // Eraser tool toggle
+      const btnEraser = document.getElementById('btn-dock-eraser');
+      if (btnEraser) {
+        btnEraser.addEventListener('click', () => {
+          this.setEraser(!this.eraserActive);
         });
       }
 
@@ -280,6 +330,11 @@
         workspace.style.transform = '';
         workspace.style.transformOrigin = '';
       }
+
+      if (window.UI && typeof window.UI.realignHighlight === 'function') {
+        window.UI.realignHighlight();
+        requestAnimationFrame(() => window.UI.realignHighlight());
+      }
     },
 
     // ==========================================================================
@@ -315,9 +370,16 @@
         this.lastY = e.clientY - rect.top;
 
         this.ctx.beginPath();
-        this.ctx.arc(this.lastX, this.lastY, this.penWidth / 2, 0, Math.PI * 2);
-        this.ctx.fillStyle = this.activeColor;
-        this.ctx.fill();
+        if (this.eraserActive) {
+          this.ctx.globalCompositeOperation = 'destination-out';
+          this.ctx.arc(this.lastX, this.lastY, (this.eraserWidth || 32) / 2, 0, Math.PI * 2);
+          this.ctx.fill();
+        } else {
+          this.ctx.globalCompositeOperation = 'source-over';
+          this.ctx.arc(this.lastX, this.lastY, this.penWidth / 2, 0, Math.PI * 2);
+          this.ctx.fillStyle = this.activeColor;
+          this.ctx.fill();
+        }
       });
 
       this.canvas.addEventListener('pointermove', (e) => {
@@ -334,8 +396,14 @@
         this.ctx.beginPath();
         this.ctx.moveTo(this.lastX, this.lastY);
         this.ctx.lineTo(curX, curY);
-        this.ctx.strokeStyle = this.activeColor;
-        this.ctx.lineWidth = this.penWidth;
+        if (this.eraserActive) {
+          this.ctx.globalCompositeOperation = 'destination-out';
+          this.ctx.lineWidth = this.eraserWidth || 32;
+        } else {
+          this.ctx.globalCompositeOperation = 'source-over';
+          this.ctx.strokeStyle = this.activeColor;
+          this.ctx.lineWidth = this.penWidth;
+        }
         this.ctx.lineCap = 'round';
         this.ctx.lineJoin = 'round';
         this.ctx.stroke();
@@ -371,8 +439,49 @@
       }
     },
 
+    setEraser: function(active) {
+      this.eraserActive = !!active;
+      if (this.eraserActive) {
+        if (!this.penActive) {
+          this.setPen(true);
+          this.eraserActive = true;
+        }
+        this.setLaser(false);
+      }
+
+      const btnDockPen = document.getElementById('btn-dock-pen');
+      const btnDockEraser = document.getElementById('btn-dock-eraser');
+      const btnToastPen = document.getElementById('btn-toast-tool-pen');
+      const btnToastEraser = document.getElementById('btn-toast-tool-eraser');
+      const badge = document.getElementById('pen-toast-mode-badge');
+      const colorsBox = document.getElementById('dock-pen-colors');
+
+      if (btnDockPen) btnDockPen.classList.toggle('active', this.penActive && !this.eraserActive);
+      if (btnDockEraser) btnDockEraser.classList.toggle('active', this.eraserActive);
+      if (btnToastPen) btnToastPen.classList.toggle('active', !this.eraserActive);
+      if (btnToastEraser) btnToastEraser.classList.toggle('active', this.eraserActive);
+
+      if (badge) {
+        badge.textContent = this.eraserActive ? '🧹 Eraser Active' : '✏️ Pen Inking Active';
+      }
+
+      if (colorsBox) {
+        colorsBox.style.display = (this.penActive && !this.eraserActive) ? 'flex' : 'none';
+      }
+
+      if (this.canvas) {
+        this.canvas.classList.toggle('eraser-active', this.eraserActive);
+        this.canvas.classList.toggle('pen-active', this.penActive && !this.eraserActive);
+        this.canvas.style.display = (this.penActive || this.laserActive) ? 'block' : 'none';
+        this.canvas.style.pointerEvents = this.penActive ? 'auto' : 'none';
+      }
+    },
+
     setPen: function(active) {
       this.penActive = active;
+      if (!this.penActive) {
+        this.eraserActive = false;
+      }
       if (this.penActive) {
         this.setLaser(false);
         this.resizeCanvas();
@@ -382,10 +491,23 @@
       }
 
       const btnDockPen = document.getElementById('btn-dock-pen');
+      const btnDockEraser = document.getElementById('btn-dock-eraser');
+      const btnToastPen = document.getElementById('btn-toast-tool-pen');
+      const btnToastEraser = document.getElementById('btn-toast-tool-eraser');
+      const badge = document.getElementById('pen-toast-mode-badge');
       const colorsBox = document.getElementById('dock-pen-colors');
-      if (btnDockPen) btnDockPen.classList.toggle('active', this.penActive);
+
+      if (btnDockPen) btnDockPen.classList.toggle('active', this.penActive && !this.eraserActive);
+      if (btnDockEraser) btnDockEraser.classList.toggle('active', this.eraserActive);
+      if (btnToastPen) btnToastPen.classList.toggle('active', !this.eraserActive);
+      if (btnToastEraser) btnToastEraser.classList.toggle('active', this.eraserActive);
+
+      if (badge) {
+        badge.textContent = this.eraserActive ? '🧹 Eraser Active' : '✏️ Pen Inking Active';
+      }
+
       if (this.btnHeaderPen) this.btnHeaderPen.classList.toggle('active', this.penActive);
-      if (colorsBox) colorsBox.style.display = this.penActive ? 'flex' : 'none';
+      if (colorsBox) colorsBox.style.display = (this.penActive && !this.eraserActive) ? 'flex' : 'none';
 
       if (this.penToast) {
         this.penToast.style.display = this.penActive ? 'block' : 'none';
@@ -393,7 +515,8 @@
 
       if (this.canvas) {
         this.canvas.style.display = (this.penActive || this.laserActive) ? 'block' : 'none';
-        this.canvas.classList.toggle('pen-active', this.penActive);
+        this.canvas.classList.toggle('pen-active', this.penActive && !this.eraserActive);
+        this.canvas.classList.toggle('eraser-active', this.eraserActive);
         this.canvas.style.pointerEvents = this.penActive ? 'auto' : 'none';
       }
 
@@ -409,6 +532,7 @@
       this.laserActive = active;
       if (this.laserActive) {
         this.setPen(false);
+        this.setEraser(false);
       }
 
       const btnLaser = document.getElementById('btn-dock-laser');
@@ -536,6 +660,52 @@
       this.startTimer(30);
     },
 
+    buildUniqueQuizOptions: function(correctAnswer, rawDistractors = [], fallbackPool = []) {
+      const normCorrect = String(correctAnswer !== undefined && correctAnswer !== null ? correctAnswer : '').trim();
+      const seen = new Set();
+      if (normCorrect.length > 0) seen.add(normCorrect);
+
+      const options = [{ text: normCorrect, isCorrect: true }];
+
+      const candidates = [...rawDistractors, ...fallbackPool];
+      for (const cand of candidates) {
+        if (cand === undefined || cand === null) continue;
+        const str = String(cand).trim();
+        if (!str || seen.has(str)) continue;
+        seen.add(str);
+        options.push({ text: str, isCorrect: false });
+        if (options.length === 4) break;
+      }
+
+      const emergencyPool = ['None', '0', '1', '-1', '2', 'True', 'False', '""', '[]', '{}', 'Error: Undefined', 'Pass', 'Skip'];
+      for (const fallback of emergencyPool) {
+        if (options.length >= 4) break;
+        const str = String(fallback).trim();
+        if (!seen.has(str)) {
+          seen.add(str);
+          options.push({ text: str, isCorrect: false });
+        }
+      }
+
+      let counter = 1;
+      while (options.length < 4) {
+        const extra = `Candidate ${counter++}`;
+        if (!seen.has(extra)) {
+          seen.add(extra);
+          options.push({ text: extra, isCorrect: false });
+        }
+      }
+
+      // Shuffle options
+      for (let i = options.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [options[i], options[j]] = [options[j], options[i]];
+      }
+
+      const correctIndex = options.findIndex(o => o.isCorrect);
+      return { options, correctIndex };
+    },
+
     generateQuizFromSnapshot: function(snap, allSnaps) {
       const stmt = (snap.stmt || '').trim();
       const changedVar = snap.changed && snap.changed.length > 0 ? snap.changed[0] : null;
@@ -549,59 +719,107 @@
         const valObj = snap.vars[changedVar];
         correctAnswer = String(valObj.display);
 
-        questionHtml = `What exact value is assigned to variable <strong style="color: var(--accent-amber);">${changedVar}</strong> at this line?`;
-        explanation = `Variable <code>${changedVar}</code> (${valObj.type}) evaluates to <strong>${correctAnswer}</strong> according to Python evaluation rules.`;
+        questionHtml = `What exact value is assigned to variable <strong style="color: var(--accent-amber);">${this.escapeHtml(changedVar)}</strong> at this line?`;
+        explanation = `Variable <code>${this.escapeHtml(changedVar)}</code> (${valObj.type}) evaluates to <strong>${this.escapeHtml(correctAnswer)}</strong> according to Python evaluation rules.`;
 
         if (valObj.type === 'int' || valObj.type === 'float') {
           const num = Number(valObj.value);
-          distractors = [
-            String(num + 1),
-            String(Math.max(0, num - 1)),
-            String(num * 2)
-          ];
-        } else if (valObj.type === 'list' || valObj.type === 'str') {
+          if (isNaN(num)) {
+            distractors = ['0', '1', '2', '-1'];
+          } else if (valObj.type === 'float') {
+            distractors = [
+              String((num + 1.0).toFixed(1)),
+              String((num - 1.0).toFixed(1)),
+              String((num * 2.0).toFixed(1)),
+              String((num + 0.5).toFixed(1)),
+              String(Math.abs(num - 2.0).toFixed(1))
+            ];
+          } else {
+            distractors = [
+              String(num + 1),
+              String(num - 1),
+              String(num + 2),
+              String(num - 2),
+              String(num * 2 + 1),
+              String(Math.abs(num) + 3),
+              String(-(Math.abs(num) + 1)),
+              'None'
+            ];
+          }
+        } else if (valObj.type === 'str') {
+          const sVal = String(valObj.value || '');
           distractors = [
             'None',
-            `len = ${valObj.value.length || 0}`,
-            `"${correctAnswer} "`
+            `"${sVal} "`,
+            `"${sVal.toLowerCase()}"`,
+            `"${sVal.toUpperCase()}"`,
+            `len = ${sVal.length}`,
+            '""'
           ];
+        } else if (valObj.type === 'list') {
+          const arr = Array.isArray(valObj.value) ? valObj.value : [];
+          distractors = [
+            'None',
+            '[]',
+            `len = ${arr.length}`,
+            `[${arr.slice(0, Math.max(1, arr.length - 1)).join(', ')}]`,
+            `[${arr.map(x => (typeof x === 'number' ? x + 1 : x)).join(', ')}]`
+          ];
+        } else if (valObj.type === 'bool') {
+          distractors = [ valObj.value ? 'False' : 'True', 'None', '0', '1' ];
         } else {
-          distractors = ['None', '0', 'True'];
+          distractors = ['None', '0', 'True', 'False'];
         }
-      } else if (snap.output && snap.output.length > 0) {
-        correctAnswer = snap.output[snap.output.length - 1];
+      } else if (snap.event === 'print' || stmt.startsWith('print')) {
+        correctAnswer = snap.output && snap.output.length > 0 ? snap.output[snap.output.length - 1] : '';
         questionHtml = `What exact output is printed to the terminal by this statement?`;
-        explanation = `The print function outputs the formatted string: <code>${correctAnswer}</code> followed by a newline.`;
+        explanation = `The print function outputs the formatted string: <code>${this.escapeHtml(correctAnswer)}</code> followed by a newline.`;
         distractors = [
           'None',
           `'${correctAnswer}'`,
+          `${correctAnswer}\\n`,
+          '<No output printed>',
+          `[${correctAnswer}]`,
           'Output suppressed'
         ];
-      } else if (stmt.startsWith('if') || stmt.startsWith('elif')) {
-        correctAnswer = 'True';
-        questionHtml = `Does the condition <code>${stmt}</code> evaluate to True or False for the current memory state?`;
-        explanation = `The boolean condition evaluates to True, so Python enters the indented execution branch.`;
-        distractors = ['False', 'None', 'Raises TypeError'];
+      } else if (stmt.startsWith('if') || stmt.startsWith('elif') || stmt.startsWith('while') || snap.condition) {
+        let isCondTrue = true;
+        if (snap.condition && typeof snap.condition.result === 'boolean') {
+          isCondTrue = snap.condition.result;
+        } else if (snap.story && /condition.*false/i.test(snap.story)) {
+          isCondTrue = false;
+        } else if (snap.explanation && /condition.*false/i.test(snap.explanation)) {
+          isCondTrue = false;
+        }
+        correctAnswer = isCondTrue ? 'True' : 'False';
+        questionHtml = `Does the condition <code>${this.escapeHtml(stmt)}</code> evaluate to True or False for the current memory state?`;
+        explanation = isCondTrue
+          ? `The condition evaluated to <strong>True</strong>, so execution proceeds into the branch block.`
+          : `The condition evaluated to <strong>False</strong>, so Python skips this block.`;
+        distractors = [ isCondTrue ? 'False' : 'True', 'None', 'Raises TypeError', 'SyntaxError' ];
+      } else if (stmt.startsWith('for ')) {
+        questionHtml = `How does Python evaluate the loop test on this line: <code>${this.escapeHtml(stmt)}</code>?`;
+        correctAnswer = 'Sequence has items; enters loop';
+        explanation = `The sequence contains items remaining to be processed, so execution continues in the loop body.`;
+        distractors = [
+          'Sequence exhausted; exits loop',
+          'Jumps to start of program',
+          'Raises StopIteration',
+          'Loops infinitely'
+        ];
       } else {
-        correctAnswer = 'Executes next line';
-        questionHtml = `How does Python transfer control flow after executing <code>${stmt}</code>?`;
+        correctAnswer = 'Progresses to next line';
+        questionHtml = `How does Python transfer control flow after executing <code>${this.escapeHtml(stmt)}</code>?`;
         explanation = `Control flow progresses sequentially to the next statement in this scope.`;
-        distractors = ['Jumps to loop start', 'Exits program', 'Raises NameError'];
+        distractors = ['Jumps to loop start', 'Exits program', 'Raises NameError', 'Suspends execution'];
       }
 
-      // Build options array
-      const rawOptions = [
-        { text: correctAnswer, isCorrect: true },
-        { text: distractors[0] || 'Option B', isCorrect: false },
-        { text: distractors[1] || 'Option C', isCorrect: false },
-        { text: distractors[2] || 'Option D', isCorrect: false }
-      ].sort(() => Math.random() - 0.5);
-
-      const correctIndex = rawOptions.findIndex(o => o.isCorrect);
+      // Build strictly deduplicated options array
+      const { options, correctIndex } = this.buildUniqueQuizOptions(correctAnswer, distractors);
 
       return {
         questionHtml,
-        options: rawOptions,
+        options,
         correctIndex,
         explanation
       };
@@ -708,7 +926,20 @@
         if (e.key === 'p' || e.key === 'P') {
           if (!e.ctrlKey && !e.metaKey) {
             e.preventDefault();
-            this.setPen(!this.penActive);
+            if (this.penActive && this.eraserActive) {
+              this.setEraser(false);
+            } else {
+              this.setPen(!this.penActive);
+            }
+            return;
+          }
+        }
+
+        // E: Toggle Eraser tool
+        if (e.key === 'e' || e.key === 'E') {
+          if (!e.ctrlKey && !e.metaKey) {
+            e.preventDefault();
+            this.setEraser(!this.eraserActive);
             return;
           }
         }
@@ -738,6 +969,7 @@
             return;
           }
           if (this.penActive) {
+            this.setEraser(false);
             this.setPen(false);
             return;
           }

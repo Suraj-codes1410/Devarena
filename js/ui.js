@@ -66,6 +66,53 @@
       const bytecodeList = document.getElementById('bytecode-list');
       const trayStackContainer = document.getElementById('tray-stack-container');
 
+      function resetHighlightColor() {
+        if (!editorHighlight) return;
+        editorHighlight.style.background = '';
+        editorHighlight.style.borderColor = '';
+      }
+
+      function positionEditorHighlight(lineNum) {
+        if (!editorHighlight || !codeInput) return;
+        const lines = (codeInput.value || '').split('\n');
+        if (lineNum > 0 && lineNum <= lines.length) {
+          editorHighlight.style.display = 'block';
+
+          const editorBody = codeInput.closest('.editor-body') || editorHighlight.parentElement;
+          const gutterLines = editorGutter ? editorGutter.querySelectorAll('.gutter-line') : [];
+          const targetGutter = gutterLines[lineNum - 1];
+
+          let topPx = 0;
+          let heightPx = 26;
+
+          if (targetGutter && editorBody) {
+            const bodyRect = editorBody.getBoundingClientRect();
+            const gutterRect = targetGutter.getBoundingClientRect();
+            if (bodyRect.height > 0 && gutterRect.height > 0) {
+              topPx = gutterRect.top - bodyRect.top;
+              heightPx = gutterRect.height;
+            } else {
+              const cs = window.getComputedStyle(codeInput);
+              const lh = parseFloat(cs.lineHeight) || 26;
+              const pt = parseFloat(cs.paddingTop) || 8;
+              topPx = (lineNum - 1) * lh + pt - (codeInput.scrollTop || 0);
+              heightPx = lh;
+            }
+          } else {
+            const cs = window.getComputedStyle(codeInput);
+            const lh = parseFloat(cs.lineHeight) || 26;
+            const pt = parseFloat(cs.paddingTop) || 8;
+            topPx = (lineNum - 1) * lh + pt - (codeInput.scrollTop || 0);
+            heightPx = lh;
+          }
+
+          editorHighlight.style.top = `${Math.round(topPx)}px`;
+          editorHighlight.style.height = `${Math.round(heightPx)}px`;
+        } else {
+          editorHighlight.style.display = 'none';
+        }
+      }
+
       function updateGutter() {
         const lines = codeInput.value.split('\n');
         let html = '';
@@ -86,12 +133,8 @@
         }
         editorGutter.innerHTML = html;
 
-        if (activeLine > 0 && activeLine <= lines.length) {
-          editorHighlight.style.display = 'block';
-          editorHighlight.style.top = `${(activeLine - 1) * 26 + 8}px`;
-        } else {
-          editorHighlight.style.display = 'none';
-        }
+        resetHighlightColor();
+        positionEditorHighlight(activeLine);
 
         const lineCountBadge = document.getElementById('editor-lines-badge');
         if (lineCountBadge) {
@@ -759,8 +802,7 @@
             }, 50);
 
             if (err.line) {
-              editorHighlight.style.display = 'block';
-              editorHighlight.style.top = `${(err.line - 1) * 26 + 8}px`;
+              positionEditorHighlight(err.line);
               editorHighlight.style.background = 'rgba(56, 189, 248, 0.2)';
               editorHighlight.style.borderColor = '#38bdf8';
             }
@@ -805,8 +847,7 @@
           storyDetail.textContent = 'Statement: Error on line ' + (err.line || '?');
 
           if (err.line) {
-            editorHighlight.style.display = 'block';
-            editorHighlight.style.top = `${(err.line - 1) * 26 + 8}px`;
+            positionEditorHighlight(err.line);
             editorHighlight.style.background = 'rgba(239, 68, 68, 0.25)';
             editorHighlight.style.borderColor = 'var(--accent-red)';
           }
@@ -1089,6 +1130,15 @@ print("Total:", total)
           });
           codeInput.addEventListener('scroll', () => {
             editorGutter.scrollTop = codeInput.scrollTop;
+            if (snapshots && snapshots[currentIndex]) {
+              positionEditorHighlight(snapshots[currentIndex].line);
+            }
+          });
+
+          window.addEventListener('resize', () => {
+            if (snapshots && snapshots[currentIndex]) {
+              positionEditorHighlight(snapshots[currentIndex].line);
+            }
           });
 
           btnPlay.addEventListener('click', togglePlay);
@@ -1839,15 +1889,25 @@ print("Is Balanced:", is_valid)`
         resetFlowchartZoom: () => (window.__resetFlowchartZoom ? window.__resetFlowchartZoom() : null),
         centerActiveFlowNode: () => (window.__centerActiveFlowNode ? window.__centerActiveFlowNode() : null),
         highlightLine: (lineNum) => {
-          const lines = codeInput.value.split("\n");
+          const lines = (codeInput.value || '').split("\n");
           if (lineNum > 0 && lineNum <= lines.length) {
-            editorHighlight.style.display = "block";
-            editorHighlight.style.top = `${(lineNum - 1) * 26 + 8}px`;
-            editorGutter.querySelectorAll(".gutter-line").forEach((g, i) => {
-              g.classList.toggle("active", i + 1 === lineNum);
-            });
+            resetHighlightColor();
+            positionEditorHighlight(lineNum);
+            if (editorGutter) {
+              editorGutter.querySelectorAll(".gutter-line").forEach((g, i) => {
+                g.classList.toggle("active", i + 1 === lineNum);
+              });
+            }
+          } else {
+            if (editorHighlight) editorHighlight.style.display = 'none';
           }
         },
+        realignHighlight: () => {
+          if (snapshots && snapshots[currentIndex]) {
+            positionEditorHighlight(snapshots[currentIndex].line);
+          }
+        },
+        positionEditorHighlight,
         switchToCustomProgram: (loadStarter) => switchToCustomProgram(loadStarter),
         renderSnapshot: (idx) => renderSnapshot(idx),
         renderTraceTable: (curIdx) => renderTraceTable(curIdx),

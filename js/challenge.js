@@ -8,6 +8,40 @@
       const feedbackBox = document.getElementById('challenge-feedback');
       const btnNextStep = document.getElementById('btn-challenge-next');
 
+      function buildUniqueOptions(correctAnswer, rawDistractors = []) {
+        const normCorrect = String(correctAnswer !== undefined && correctAnswer !== null ? correctAnswer : '').trim();
+        const seen = new Set();
+        if (normCorrect.length > 0) seen.add(normCorrect);
+
+        const options = [{ text: normCorrect, isCorrect: true }];
+
+        for (const cand of rawDistractors) {
+          if (cand === undefined || cand === null) continue;
+          const str = String(cand).trim();
+          if (!str || seen.has(str)) continue;
+          seen.add(str);
+          options.push({ text: str, isCorrect: false });
+          if (options.length === 4) break;
+        }
+
+        const emergencyPool = ['None', '0', '1', '-1', '2', 'True', 'False', '""', '[]', '{}', 'Error: Undefined'];
+        for (const fallback of emergencyPool) {
+          if (options.length >= 4) break;
+          const str = String(fallback).trim();
+          if (!seen.has(str)) {
+            seen.add(str);
+            options.push({ text: str, isCorrect: false });
+          }
+        }
+
+        for (let i = options.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [options[i], options[j]] = [options[j], options[i]];
+        }
+
+        return options;
+      }
+
       function generateQuestion() {
         const curSnap = UI.getCurrentSnapshot();
         const allSnaps = UI.getAllSnapshots();
@@ -18,13 +52,12 @@
         }
 
         const targetSnap = curSnap;
+        const stmt = (targetSnap.stmt || '').trim();
         const changedVar = targetSnap.changed && targetSnap.changed.length > 0 ? targetSnap.changed[0] : null;
 
         let questionHtml = '';
         let correctAnswer = '';
-        let distractor1 = '';
-        let distractor2 = '';
-        let distractor3 = '';
+        let rawDistractors = [];
 
         if (changedVar && targetSnap.vars[changedVar]) {
           const valObj = targetSnap.vars[changedVar];
@@ -38,41 +71,68 @@
 
           if (valObj.type === 'int' || valObj.type === 'float') {
             const num = Number(valObj.value);
-            distractor1 = String(num + 1);
-            distractor2 = String(Math.max(0, num - 1));
-            distractor3 = String(num * 2);
+            if (isNaN(num)) {
+              rawDistractors = ['0', '1', '2', '-1'];
+            } else if (valObj.type === 'float') {
+              rawDistractors = [
+                String((num + 1.0).toFixed(1)),
+                String((num - 1.0).toFixed(1)),
+                String((num * 2.0).toFixed(1)),
+                String((num + 0.5).toFixed(1)),
+                String(Math.abs(num - 2.0).toFixed(1))
+              ];
+            } else {
+              rawDistractors = [
+                String(num + 1),
+                String(num - 1),
+                String(num + 2),
+                String(num - 2),
+                String(num * 2 + 1),
+                String(Math.abs(num) + 3),
+                String(-(Math.abs(num) + 1)),
+                'None'
+              ];
+            }
+          } else if (valObj.type === 'str') {
+            const sVal = String(valObj.value || '');
+            rawDistractors = ['None', `"${sVal} "`, `"${sVal.toUpperCase()}"`, `len = ${sVal.length}`, '""'];
+          } else if (valObj.type === 'list') {
+            const arr = Array.isArray(valObj.value) ? valObj.value : [];
+            rawDistractors = ['None', '[]', `len = ${arr.length}`, `[${arr.slice(0, 1).join(', ')}]`];
           } else {
-            distractor1 = "'None'";
-            distractor2 = "SyntaxError";
-            distractor3 = "0";
+            rawDistractors = ["'None'", "SyntaxError", "0", "1", "True", "False"];
           }
-        } else if (targetSnap.output && targetSnap.output.length > 0) {
-          correctAnswer = targetSnap.output[targetSnap.output.length - 1];
+        } else if (targetSnap.event === 'print' || stmt.startsWith('print')) {
+          correctAnswer = targetSnap.output && targetSnap.output.length > 0 ? targetSnap.output[targetSnap.output.length - 1] : '';
           questionHtml = `
             <strong>CBSE Board Exam Output Prediction (3 Marks):</strong><br>
             What exact text was printed to the screen on line ${targetSnap.line}?<br>
             <div style="margin-top: 8px; color: var(--accent-blue);">Statement: <code>${targetSnap.stmt}</code></div>
           `;
-          distractor1 = "None";
-          distractor2 = "Inner loop: j = 1";
-          distractor3 = "Error: Undefined";
-        } else {
-          correctAnswer = "True";
+          rawDistractors = ["None", `'${correctAnswer}'`, `${correctAnswer}\\n`, "<No output printed>", "Error: Undefined"];
+        } else if (stmt.startsWith('if') || stmt.startsWith('elif') || stmt.startsWith('while') || targetSnap.condition) {
+          let isCondTrue = true;
+          if (targetSnap.condition && typeof targetSnap.condition.result === 'boolean') {
+            isCondTrue = targetSnap.condition.result;
+          } else if (targetSnap.story && /condition.*false/i.test(targetSnap.story)) {
+            isCondTrue = false;
+          }
+          correctAnswer = isCondTrue ? "True" : "False";
           questionHtml = `
             <strong>CBSE Question:</strong><br>
             Does condition <code>${targetSnap.stmt}</code> evaluate to True or False?
           `;
-          distractor1 = "False";
-          distractor2 = "SyntaxError";
-          distractor3 = "None";
+          rawDistractors = [isCondTrue ? "False" : "True", "SyntaxError", "None", "Raises TypeError"];
+        } else {
+          correctAnswer = "Progresses to next line";
+          questionHtml = `
+            <strong>CBSE Execution Question:</strong><br>
+            What occurs upon execution of <code>${targetSnap.stmt}</code> at Line ${targetSnap.line}?
+          `;
+          rawDistractors = ["Jumps to loop start", "Terminates program", "Raises NameError"];
         }
 
-        const options = [
-          { text: correctAnswer, isCorrect: true },
-          { text: distractor1, isCorrect: false },
-          { text: distractor2, isCorrect: false },
-          { text: distractor3, isCorrect: false }
-        ].sort(() => Math.random() - 0.5);
+        const options = buildUniqueOptions(correctAnswer, rawDistractors);
 
         questionBox.innerHTML = questionHtml;
         feedbackBox.style.display = 'none';

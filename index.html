@@ -1508,9 +1508,13 @@ print("Is Balanced:", is_valid)</pre>
   <!-- SMARTBOARD INKING ACTIVE NOTIFICATION PILL -->
   <div id="present-pen-toast" class="present-pen-toast" style="display: none;" role="status" aria-live="polite">
     <div class="pen-toast-content">
-      <span class="pen-toast-badge">✏️ Pen Inking Active</span>
-      <span class="pen-toast-text">Click &amp; drag anywhere to annotate</span>
-      <span class="pen-toast-keys">Press <strong>P</strong> or <strong>Esc</strong> to finish</span>
+      <span class="pen-toast-badge" id="pen-toast-mode-badge">✏️ Pen Inking Active</span>
+      <div class="pen-toast-tools">
+        <button id="btn-toast-tool-pen" class="btn-toast-tool active" title="Switch to Pen (P)">✏️ Pen</button>
+        <button id="btn-toast-tool-eraser" class="btn-toast-tool" title="Switch to Eraser (E)">🧹 Eraser</button>
+        <button id="btn-toast-tool-clear" class="btn-toast-tool" title="Clear Screen Ink (C)">🗑️ Clear</button>
+      </div>
+      <span class="pen-toast-keys">Press <strong>P</strong> (Pen), <strong>E</strong> (Eraser), or <strong>Esc</strong> to finish</span>
       <button id="btn-pen-toast-done" class="btn-pen-toast-done" title="Exit Inking Mode">Done Drawing</button>
     </div>
   </div>
@@ -1544,6 +1548,10 @@ print("Is Balanced:", is_valid)</pre>
       <button id="btn-dock-pen" class="dock-btn" title="Drawing Pen (P)">
         <svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/></svg>
         <span>Pen (P)</span>
+      </button>
+      <button id="btn-dock-eraser" class="dock-btn" title="Eraser Tool (E)">
+        <svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 20H7L3 16C2 15 2 13 3 12L13 2C14 1 16 1 17 2L21 6C22 7 22 9 21 10L14 17"/><path d="M18 13L11 6"/></svg>
+        <span>Eraser (E)</span>
       </button>
       <button id="btn-dock-laser" class="dock-btn" title="Laser Pointer (L)">
         <svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>
