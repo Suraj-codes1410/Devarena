@@ -189,6 +189,11 @@
     // SIDEBAR NAVIGATION
     // ==========================================================================
 
+    slugifyBadge: function(str) {
+      if (!str) return 'default';
+      return String(str).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+    },
+
     renderSidebar: function(filterQuery = '') {
       if (!this.textbookNavTree || typeof TextbookData === 'undefined') return;
 
@@ -210,21 +215,22 @@
         html += `
           <div class="textbook-chapter-group">
             <div class="textbook-chapter-heading">
-              <span>${this.escapeHtml(ch.num)}: ${this.escapeHtml(ch.title)}</span>
-              <span style="font-size: 0.65rem; color: var(--text-dim);">${matchingTopics.length}</span>
+              <span class="textbook-chapter-title-text">${this.escapeHtml(ch.num)}: ${this.escapeHtml(ch.title)}</span>
+              <span class="textbook-chapter-badge">${matchingTopics.length}</span>
             </div>`;
 
         matchingTopics.forEach(t => {
           const isActive = t.id === this.activeTopicId;
           const isMastered = mastery[t.id] && mastery[t.id].passed;
+          const badgeSlug = this.slugifyBadge(t.badge);
 
           html += `
             <button class="textbook-topic-btn ${isActive ? 'active' : ''} ${isMastered ? 'mastered' : ''}" data-topic-id="${t.id}" title="${this.escapeHtml(t.title)}">
-              <span style="display: flex; align-items: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 200px;">
-                ${isMastered ? '<span class="textbook-mastery-check" title="Mastered (+marks)">✓</span>' : ''}
-                <span style="overflow: hidden; text-overflow: ellipsis;">${this.escapeHtml(t.title)}</span>
+              <span class="textbook-topic-btn-left">
+                ${isMastered ? '<span class="textbook-mastery-check" title="Mastered (+marks)">✓</span>' : '<span class="textbook-topic-dot" aria-hidden="true"></span>'}
+                <span class="textbook-topic-title-text">${this.escapeHtml(t.title)}</span>
               </span>
-              <span class="textbook-topic-pill">${this.escapeHtml(t.badge)}</span>
+              <span class="textbook-topic-pill textbook-pill-${badgeSlug}">${this.escapeHtml(t.badge)}</span>
             </button>`;
         });
 
@@ -389,13 +395,18 @@
       let rulesHtml = '';
       if (topic.rules && topic.rules.length > 0) {
         rulesHtml = `
-          <div class="textbook-section-card">
+          <div class="textbook-section-card textbook-rules-card">
             <div class="textbook-card-title">
               <svg class="ui-icon icon-blue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
               <span>Rules, Syntax &amp; Execution Mechanics</span>
             </div>
             <ul class="textbook-rules-list">
-              ${topic.rules.map(r => `<li>${this.escapeHtml(r)}</li>`).join('')}
+              ${topic.rules.map((r, i) => `
+                <li class="textbook-rule-item">
+                  <span class="rule-num">${i + 1}</span>
+                  <div class="rule-content">${this.escapeHtml(r)}</div>
+                </li>
+              `).join('')}
             </ul>
           </div>`;
       }
@@ -405,11 +416,17 @@
         trapsHtml = `
           <div class="textbook-trap-card">
             <div class="textbook-trap-title">
-              <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              <svg class="ui-icon icon-rose" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
               <span>CBSE Board Exam Watch-Outs &amp; Common Trap Points</span>
+              <span class="trap-pill">Examiner Traps</span>
             </div>
             <ul class="textbook-trap-list">
-              ${topic.examTraps.map(tr => `<li>${this.escapeHtml(tr)}</li>`).join('')}
+              ${topic.examTraps.map(tr => `
+                <li class="textbook-trap-item">
+                  <span class="trap-bullet" aria-hidden="true">⚠️</span>
+                  <div class="trap-content">${this.escapeHtml(tr)}</div>
+                </li>
+              `).join('')}
             </ul>
           </div>`;
       }
@@ -417,14 +434,21 @@
       let teacherPromptHtml = '';
       if (isTeacher) {
         teacherPromptHtml = `
-          <div class="textbook-section-card" style="border-left: 4px solid var(--accent-purple, #a78bfa); background: rgba(167, 139, 250, 0.08);">
-            <div class="textbook-card-title" style="color: var(--accent-purple, #a78bfa);">
+          <div class="textbook-section-card textbook-teacher-prompt-card">
+            <div class="textbook-card-title teacher-title">
               <svg class="ui-icon icon-purple" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
-              <span>Teacher Classroom Smartboard Prompt &amp; Marking Advice</span>
+              <span>Teacher Smartboard Classroom Coaching &amp; CBSE Advice</span>
+              <span class="teacher-role-badge">Teacher Mode</span>
             </div>
-            <div style="font-size: 0.88rem; line-height: 1.55; color: var(--text-main);">
-              <strong>Classroom Prompt:</strong> Ask the class: <em>"What will be the output before we click Play in the Visualizer?"</em><br>
-              <strong>CBSE Marking Guidance:</strong> ${this.escapeHtml(topic.markingCriteria || 'Award 1 mark for correct boundary check; 1 mark for exact terminal output.')}
+            <div class="teacher-prompt-grid">
+              <div class="teacher-prompt-item">
+                <div class="teacher-prompt-label">💡 Inquiry Question / Classroom Hook</div>
+                <div class="teacher-prompt-text">Ask the class: <em>"What will be the output before we click Play in the Visualizer?"</em></div>
+              </div>
+              <div class="teacher-prompt-item">
+                <div class="teacher-prompt-label">📋 CBSE Board Marking Criteria</div>
+                <div class="teacher-prompt-text">${this.escapeHtml(topic.markingCriteria || 'Award 1 mark for correct boundary check; 1 mark for exact terminal output.')}</div>
+              </div>
             </div>
           </div>`;
       }
@@ -544,6 +568,8 @@
           </div>`;
       }
 
+      const badgeSlug = this.slugifyBadge(topic.badge);
+
       this.textbookCanvas.innerHTML = `
         <div class="textbook-topic-header">
           <div class="textbook-breadcrumbs">
@@ -553,27 +579,40 @@
           </div>
           <h1 class="textbook-topic-main-title">${this.escapeHtml(topic.title)}</h1>
           <div class="textbook-topic-meta-row">
-            <span class="textbook-topic-pill" style="font-size: 0.75rem; padding: 3px 8px;">${this.escapeHtml(topic.badge)}</span>
-            <span style="font-size: 0.78rem; color: var(--text-dim); font-family: var(--font-mono);">${this.escapeHtml(topic.ncertRef)}</span>
+            <span class="textbook-topic-pill textbook-pill-${badgeSlug}" style="font-size: 0.72rem; padding: 3px 10px;">${this.escapeHtml(topic.badge)}</span>
+            <span class="textbook-meta-tag"><svg class="ui-icon ui-icon-xs icon-amber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg> ${this.escapeHtml(topic.ncertRef)}</span>
+            <span class="textbook-meta-tag"><svg class="ui-icon ui-icon-xs icon-blue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> 4 min read</span>
+            ${topic.codeExample ? `
+              <button class="btn-trace-bridge btn-trace-bridge-sm" id="btn-trace-example-quick" title="Load code into Studio and trace live">
+                <svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 19 12 6 20 6 4" fill="currentColor"/></svg>
+                <span>▶ Open in Studio</span>
+              </button>
+            ` : ''}
           </div>
         </div>
 
         ${teacherPromptHtml}
 
         <!-- 1. Formal Definition Card -->
-        <div class="textbook-section-card">
+        <div class="textbook-section-card textbook-def-card">
           <div class="textbook-card-title">
             <svg class="ui-icon icon-amber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
             <span>Official NCERT Definition &amp; Core Concept</span>
+            <span class="textbook-card-badge">NCERT Aligned</span>
           </div>
           <div class="textbook-def-text">${this.escapeHtml(topic.definition)}</div>
         </div>
 
         <!-- 2. Syntax Blueprint Card -->
-        <div class="textbook-section-card">
-          <div class="textbook-card-title">
-            <svg class="ui-icon icon-emerald" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
-            <span>Syntax Blueprint &amp; Grammar Template</span>
+        <div class="textbook-section-card textbook-terminal-card">
+          <div class="terminal-card-header">
+            <div class="terminal-dots">
+              <span class="dot dot-red"></span>
+              <span class="dot dot-yellow"></span>
+              <span class="dot dot-green"></span>
+              <span class="terminal-title">Python Syntax Blueprint &amp; Grammar Template</span>
+            </div>
+            <span class="terminal-tag">Formal Grammar</span>
           </div>
           <pre class="textbook-syntax-pre"><code>${this.escapeHtml(topic.syntax)}</code></pre>
         </div>
@@ -584,13 +623,17 @@
         ${practiceHtml}
       `;
 
-      // Bind Theory Trace Bridge Button
-      const traceExampleBtn = document.getElementById('btn-trace-example');
-      if (traceExampleBtn && topic.codeExample) {
-        traceExampleBtn.addEventListener('click', () => {
-          this.openInStudio(topic.codeExample.code, topic.title, topic.codeExample.presetKey);
-        });
-      }
+      // Bind Theory Trace Bridge Buttons (both main and quick)
+      const bindBridge = (btnId) => {
+        const btn = document.getElementById(btnId);
+        if (btn && topic.codeExample) {
+          btn.addEventListener('click', () => {
+            this.openInStudio(topic.codeExample.code, topic.title, topic.codeExample.presetKey);
+          });
+        }
+      };
+      bindBridge('btn-trace-example');
+      bindBridge('btn-trace-example-quick');
 
       // Bind Assessment Controls
       this.bindAssessmentControls(topic);

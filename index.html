@@ -14,11 +14,11 @@
   <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   
   <!-- MODULAR CSS STYLESHEETS -->
-  <link rel="stylesheet" href="css/main.css?v=2.4">
-  <link rel="stylesheet" href="css/flowchart.css?v=2.4">
-  <link rel="stylesheet" href="css/pvm.css?v=2.4">
-  <link rel="stylesheet" href="css/visualizer.css?v=2.4">
-  <link rel="stylesheet" href="css/modals.css?v=2.4">
+  <link rel="stylesheet" href="css/main.css?v=2.5">
+  <link rel="stylesheet" href="css/flowchart.css?v=2.5">
+  <link rel="stylesheet" href="css/pvm.css?v=2.5">
+  <link rel="stylesheet" href="css/visualizer.css?v=2.5">
+  <link rel="stylesheet" href="css/modals.css?v=2.5">
 </head>
 <body class="dark-theme">
 
@@ -1505,6 +1505,16 @@ print("Is Balanced:", is_valid)</pre>
     </div>
   </div>
 
+  <!-- SMARTBOARD INKING ACTIVE NOTIFICATION PILL -->
+  <div id="present-pen-toast" class="present-pen-toast" style="display: none;" role="status" aria-live="polite">
+    <div class="pen-toast-content">
+      <span class="pen-toast-badge">✏️ Pen Inking Active</span>
+      <span class="pen-toast-text">Click &amp; drag anywhere to annotate</span>
+      <span class="pen-toast-keys">Press <strong>P</strong> or <strong>Esc</strong> to finish</span>
+      <button id="btn-pen-toast-done" class="btn-pen-toast-done" title="Exit Inking Mode">Done Drawing</button>
+    </div>
+  </div>
+
   <!-- SMARTBOARD ANNOTATION CANVAS & LASER DOT -->
   <canvas id="present-annotation-canvas" class="present-annotation-canvas" style="display: none;"></canvas>
   <div id="present-laser-dot" class="present-laser-dot" style="display: none;" aria-hidden="true"></div>
@@ -1593,27 +1603,27 @@ print("Is Balanced:", is_valid)</pre>
   </div>
 
   <!-- MODULAR JAVASCRIPT ARCHITECTURE -->
-  <script src="js/icons.js?v=2.4"></script>
-  <script src="js/utils.js?v=2.4"></script>
-  <script src="js/terminology.js?v=2.4"></script>
-  <script src="js/lexer.js?v=2.4"></script>
-  <script src="js/parser.js?v=2.4"></script>
-  <script src="js/interpreter.js?v=2.4"></script>
-  <script src="js/presets.js?v=2.4"></script>
-  <script src="js/flowchart.js?v=2.4"></script>
-  <script src="js/visualizer.js?v=2.4"></script>
-  <script src="js/animations.js?v=2.4"></script>
-  <script src="js/engine-real-python.js?v=2.4"></script>
-  <script src="js/ui.js?v=2.4"></script>
-  <script src="js/challenge.js?v=2.4"></script>
-  <script src="js/lab-record.js?v=2.4"></script>
-  <script src="js/pyq-data.js?v=2.4"></script>
-  <script src="js/interview-data.js?v=2.4"></script>
-  <script src="js/case-data.js?v=2.4"></script>
-  <script src="js/textbook-data.js?v=2.4"></script>
-  <script src="js/textbook.js?v=2.4"></script>
-  <script src="js/present-mode.js?v=2.4"></script>
-  <script src="js/tests.js?v=2.4"></script>
-  <script src="js/app.js?v=2.4"></script>
+  <script src="js/icons.js?v=2.5"></script>
+  <script src="js/utils.js?v=2.5"></script>
+  <script src="js/terminology.js?v=2.5"></script>
+  <script src="js/lexer.js?v=2.5"></script>
+  <script src="js/parser.js?v=2.5"></script>
+  <script src="js/interpreter.js?v=2.5"></script>
+  <script src="js/presets.js?v=2.5"></script>
+  <script src="js/flowchart.js?v=2.5"></script>
+  <script src="js/visualizer.js?v=2.5"></script>
+  <script src="js/animations.js?v=2.5"></script>
+  <script src="js/engine-real-python.js?v=2.5"></script>
+  <script src="js/ui.js?v=2.5"></script>
+  <script src="js/challenge.js?v=2.5"></script>
+  <script src="js/lab-record.js?v=2.5"></script>
+  <script src="js/pyq-data.js?v=2.5"></script>
+  <script src="js/interview-data.js?v=2.5"></script>
+  <script src="js/case-data.js?v=2.5"></script>
+  <script src="js/textbook-data.js?v=2.5"></script>
+  <script src="js/textbook.js?v=2.5"></script>
+  <script src="js/present-mode.js?v=2.5"></script>
+  <script src="js/tests.js?v=2.5"></script>
+  <script src="js/app.js?v=2.5"></script>
 </body>
 </html>

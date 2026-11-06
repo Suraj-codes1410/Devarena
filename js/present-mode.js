@@ -32,6 +32,14 @@
       this.quizModal = document.getElementById('modal-present-quiz');
       this.canvas = document.getElementById('present-annotation-canvas');
       this.laserDot = document.getElementById('present-laser-dot');
+      this.penToast = document.getElementById('present-pen-toast');
+      const btnPenToastDone = document.getElementById('btn-pen-toast-done');
+      if (btnPenToastDone) {
+        btnPenToastDone.addEventListener('click', (e) => {
+          e.preventDefault();
+          this.setPen(false);
+        });
+      }
 
       if (!this.btnHeaderPresent && !this.btnHeaderPen) return;
 
@@ -127,6 +135,9 @@
       }
       this.setPen(false);
       this.setLaser(false);
+      if (this.penToast) {
+        this.penToast.style.display = 'none';
+      }
       if (this.canvas) {
         this.canvas.style.display = 'none';
         this.canvas.classList.remove('pen-active');
@@ -284,7 +295,7 @@
       this.lastY = 0;
 
       window.addEventListener('resize', () => {
-        if (this.isActive) this.resizeCanvas();
+        if (this.isActive || this.penActive) this.resizeCanvas();
       });
 
       // Global pointer tracking for laser dot
@@ -346,14 +357,28 @@
 
     resizeCanvas: function() {
       if (!this.canvas) return;
-      this.canvas.width = window.innerWidth;
-      this.canvas.height = window.innerHeight;
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      if (this.canvas.width === w && this.canvas.height === h) return;
+      let imgData = null;
+      if (this.ctx && this.canvas.width > 0 && this.canvas.height > 0) {
+        try { imgData = this.ctx.getImageData(0, 0, this.canvas.width, this.canvas.height); } catch (e) {}
+      }
+      this.canvas.width = w;
+      this.canvas.height = h;
+      if (imgData && this.ctx) {
+        try { this.ctx.putImageData(imgData, 0, 0); } catch (e) {}
+      }
     },
 
     setPen: function(active) {
       this.penActive = active;
       if (this.penActive) {
         this.setLaser(false);
+        this.resizeCanvas();
+        if (this.canvas) {
+          this.canvas.style.backgroundColor = 'transparent';
+        }
       }
 
       const btnDockPen = document.getElementById('btn-dock-pen');
@@ -361,6 +386,10 @@
       if (btnDockPen) btnDockPen.classList.toggle('active', this.penActive);
       if (this.btnHeaderPen) this.btnHeaderPen.classList.toggle('active', this.penActive);
       if (colorsBox) colorsBox.style.display = this.penActive ? 'flex' : 'none';
+
+      if (this.penToast) {
+        this.penToast.style.display = this.penActive ? 'block' : 'none';
+      }
 
       if (this.canvas) {
         this.canvas.style.display = (this.penActive || this.laserActive) ? 'block' : 'none';
