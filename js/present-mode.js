@@ -15,9 +15,9 @@
     penWidth: 5,
     zoomLevelIndex: 0,
     zoomLevels: [
-      { scale: '1.15', label: '115%' },
-      { scale: '1.30', label: '130%' },
-      { scale: '1.00', label: '100%' }
+      { className: 'present-zoom-115', label: '115%' },
+      { className: 'present-zoom-130', label: '130%' },
+      { className: 'present-zoom-100', label: '100%' }
     ],
     timerInterval: null,
     timerSeconds: 30,
@@ -27,29 +27,47 @@
     init: function() {
       // 1. Cache elements
       this.btnHeaderPresent = document.getElementById('btn-present-mode');
+      this.btnHeaderPen = document.getElementById('btn-header-pen');
       this.dock = document.getElementById('present-teacher-dock');
       this.quizModal = document.getElementById('modal-present-quiz');
       this.canvas = document.getElementById('present-annotation-canvas');
       this.laserDot = document.getElementById('present-laser-dot');
 
-      if (!this.btnHeaderPresent) return;
+      if (!this.btnHeaderPresent && !this.btnHeaderPen) return;
 
-      // 2. Wire Header Button
-      this.btnHeaderPresent.addEventListener('click', (e) => {
-        e.preventDefault();
-        this.togglePresentMode();
+      // 2. Wire Header Buttons
+      if (this.btnHeaderPresent) {
+        this.btnHeaderPresent.addEventListener('click', (e) => {
+          e.preventDefault();
+          this.togglePresentMode();
+        });
+      }
+
+      if (this.btnHeaderPen) {
+        this.btnHeaderPen.addEventListener('click', (e) => {
+          e.preventDefault();
+          this.setPen(!this.penActive);
+        });
+      }
+
+      // 3. Wire native browser fullscreen changes
+      document.addEventListener('fullscreenchange', () => {
+        const isFs = !!document.fullscreenElement;
+        if (!isFs && this.isActive) {
+          this.exitPresentMode();
+        }
       });
 
-      // 3. Wire Dock Controls
+      // 4. Wire Dock Controls
       this.bindDockControls();
 
-      // 4. Wire Quiz Controls
+      // 5. Wire Quiz Controls
       this.bindQuizControls();
 
-      // 5. Wire Canvas Drawing & Laser
+      // 6. Wire Canvas Drawing & Laser
       this.initCanvas();
 
-      // 6. Wire Global Keyboard Shortcuts
+      // 7. Wire Global Keyboard Shortcuts
       this.bindShortcuts();
     },
 
@@ -67,6 +85,9 @@
     enterPresentMode: function() {
       this.isActive = true;
       document.body.classList.add('present-mode');
+      if (this.btnHeaderPresent) {
+        this.btnHeaderPresent.classList.add('active');
+      }
 
       // Request browser fullscreen if supported
       if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
@@ -81,18 +102,21 @@
       // Sync step label
       this.updateDockStep();
 
-      // Apply initial classroom zoom
+      // Apply initial classroom zoom (clean CSS font scaling, ZERO transforms)
       this.applyZoom();
 
-      // Ensure canvas is resized
+      // Ensure canvas is resized to exact viewport dimensions
       this.resizeCanvas();
     },
 
     exitPresentMode: function() {
       this.isActive = false;
-      document.body.classList.remove('present-mode');
+      document.body.classList.remove('present-mode', 'present-zoom-100', 'present-zoom-115', 'present-zoom-130');
+      if (this.btnHeaderPresent) {
+        this.btnHeaderPresent.classList.remove('active');
+      }
 
-      // Exit fullscreen
+      // Exit fullscreen if active
       if (document.fullscreenElement && document.exitFullscreen) {
         document.exitFullscreen().catch(() => {});
       }
@@ -105,13 +129,14 @@
       this.setLaser(false);
       if (this.canvas) {
         this.canvas.style.display = 'none';
+        this.canvas.classList.remove('pen-active');
       }
       if (this.laserDot) {
         this.laserDot.style.display = 'none';
       }
       this.closeQuiz();
 
-      // Reset transform zoom
+      // Guarantee zero leftover transform on workspace
       const workspace = document.getElementById('app-main');
       if (workspace) {
         workspace.style.transform = '';
@@ -234,15 +259,15 @@
         zoomLabel.textContent = current.label;
       }
 
+      // Toggle clean CSS font zoom classes on body - zero viewport clipping!
+      document.body.classList.remove('present-zoom-100', 'present-zoom-115', 'present-zoom-130');
+      document.body.classList.add(current.className);
+
+      // Workspace always stays strictly at 100% viewport width without clipping edges
       const workspace = document.getElementById('app-main');
       if (workspace) {
-        if (current.scale === '1.00') {
-          workspace.style.transform = '';
-          workspace.style.transformOrigin = '';
-        } else {
-          workspace.style.transform = `scale(${current.scale})`;
-          workspace.style.transformOrigin = 'top center';
-        }
+        workspace.style.transform = '';
+        workspace.style.transformOrigin = '';
       }
     },
 
@@ -331,14 +356,23 @@
         this.setLaser(false);
       }
 
-      const btnPen = document.getElementById('btn-dock-pen');
+      const btnDockPen = document.getElementById('btn-dock-pen');
       const colorsBox = document.getElementById('dock-pen-colors');
-      if (btnPen) btnPen.classList.toggle('active', this.penActive);
+      if (btnDockPen) btnDockPen.classList.toggle('active', this.penActive);
+      if (this.btnHeaderPen) this.btnHeaderPen.classList.toggle('active', this.penActive);
       if (colorsBox) colorsBox.style.display = this.penActive ? 'flex' : 'none';
 
       if (this.canvas) {
-        this.canvas.style.display = 'block';
+        this.canvas.style.display = (this.penActive || this.laserActive) ? 'block' : 'none';
+        this.canvas.classList.toggle('pen-active', this.penActive);
         this.canvas.style.pointerEvents = this.penActive ? 'auto' : 'none';
+      }
+
+      // If pen is turned on and dock is hidden, show dock so teacher has the color palette
+      if (this.penActive && this.dock) {
+        this.dock.style.display = 'flex';
+      } else if (!this.penActive && !this.isActive && !this.laserActive && this.dock) {
+        this.dock.style.display = 'none';
       }
     },
 
@@ -632,51 +666,67 @@
         const tag = (e.target.tagName || '').toLowerCase();
         if (tag === 'input' || tag === 'textarea') return;
 
-        // F or F11 toggles present mode (if not in browser native F11)
-        if (e.key === 'F' && (e.shiftKey || e.altKey)) {
-          e.preventDefault();
-          this.togglePresentMode();
-          return;
+        // F or Shift+F: Toggle Smartboard Presentation Mode
+        if (e.key === 'f' || e.key === 'F') {
+          if (!e.ctrlKey && !e.metaKey) {
+            e.preventDefault();
+            this.togglePresentMode();
+            return;
+          }
+        }
+
+        // P: Toggle Drawing Pen tool
+        if (e.key === 'p' || e.key === 'P') {
+          if (!e.ctrlKey && !e.metaKey) {
+            e.preventDefault();
+            this.setPen(!this.penActive);
+            return;
+          }
+        }
+
+        // L: Toggle Laser pointer
+        if (e.key === 'l' || e.key === 'L') {
+          if (!e.ctrlKey && !e.metaKey) {
+            e.preventDefault();
+            this.setLaser(!this.laserActive);
+            return;
+          }
+        }
+
+        // C: Clear ink drawings
+        if (e.key === 'c' || e.key === 'C') {
+          if (!e.ctrlKey && !e.metaKey) {
+            e.preventDefault();
+            this.clearCanvas();
+            return;
+          }
+        }
+
+        // Escape: Closes quiz modal, exits pen mode, or exits present mode
+        if (e.key === 'Escape') {
+          if (this.quizModal && this.quizModal.style.display !== 'none') {
+            this.closeQuiz();
+            return;
+          }
+          if (this.penActive) {
+            this.setPen(false);
+            return;
+          }
+          if (this.isActive) {
+            this.exitPresentMode();
+            return;
+          }
         }
 
         if (!this.isActive) return;
 
-        // Escape exits present mode or closes quiz
-        if (e.key === 'Escape') {
-          if (this.quizModal && this.quizModal.style.display !== 'none') {
-            this.closeQuiz();
-          } else {
-            this.exitPresentMode();
-          }
-          return;
-        }
-
-        // Q: Pose quiz question
+        // Q: Pose quiz question (when in Present Mode)
         if (e.key === 'q' || e.key === 'Q') {
-          e.preventDefault();
-          this.poseQuestion();
-          return;
-        }
-
-        // P: Toggle pen
-        if (e.key === 'p' || e.key === 'P') {
-          e.preventDefault();
-          this.setPen(!this.penActive);
-          return;
-        }
-
-        // L: Toggle laser
-        if (e.key === 'l' || e.key === 'L') {
-          e.preventDefault();
-          this.setLaser(!this.laserActive);
-          return;
-        }
-
-        // C: Clear ink
-        if (e.key === 'c' || e.key === 'C') {
-          e.preventDefault();
-          this.clearCanvas();
-          return;
+          if (!e.ctrlKey && !e.metaKey) {
+            e.preventDefault();
+            this.poseQuestion();
+            return;
+          }
         }
       });
     },

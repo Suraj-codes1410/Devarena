@@ -4196,22 +4196,48 @@ body.fullview-active {
 
 /* Present Mode Body Overrides */
 body.present-mode {
-  padding: 0 !important;
+  padding: 0 10px 10px 10px !important;
 }
 
 body.present-mode .app-header {
-  height: 40px !important;
+  height: 42px !important;
+  min-height: 42px !important;
   padding: 0 16px !important;
+}
+
+body.present-mode .app-main {
+  height: calc(100vh - 42px) !important;
+  max-height: calc(100vh - 42px) !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  box-sizing: border-box !important;
+  transform: none !important;
 }
 
 body.present-mode .header-brand .brand-logo,
 body.present-mode .header-brand p,
 body.present-mode .role-text-wrap,
+body.present-mode #btn-role-switcher,
 body.present-mode #btn-persona-select,
-body.present-mode #btn-theme-toggle {
+body.present-mode #btn-theme-toggle,
+body.present-mode #btn-open-challenge,
+body.present-mode #btn-open-labsheet,
+body.present-mode #btn-open-concepts,
+body.present-mode #btn-open-help {
   display: none !important;
 }
 
+.btn-header-pen.active,
+#btn-present-mode.active {
+  background: var(--accent-amber-subtle) !important;
+  border-color: var(--accent-amber) !important;
+  color: var(--accent-amber) !important;
+  box-shadow: 0 0 12px rgba(242, 199, 68, 0.45) !important;
+}
+
+/* Base Present Mode Font Scaling */
+body.present-mode .code-textarea,
 body.present-mode .editor-textarea,
 body.present-mode .editor-line {
   font-size: 1.14rem !important;
@@ -4262,6 +4288,56 @@ body.present-mode .trace-table-wrap {
   font-size: 0.96rem !important;
 }
 
+/* Classroom Zoom Level 1: 100% Standard Crisp */
+body.present-mode.present-zoom-100 .code-textarea,
+body.present-mode.present-zoom-100 .gutter-line {
+  font-size: 1.04rem !important;
+  line-height: 26px !important;
+}
+body.present-mode.present-zoom-100 .editor-active-highlight {
+  height: 26px !important;
+}
+
+/* Classroom Zoom Level 2: 115% Projector */
+body.present-mode.present-zoom-115 .code-textarea,
+body.present-mode.present-zoom-115 .gutter-line {
+  font-size: 1.16rem !important;
+  line-height: 29px !important;
+}
+body.present-mode.present-zoom-115 .editor-active-highlight {
+  height: 29px !important;
+}
+body.present-mode.present-zoom-115 .story-title {
+  font-size: 1.30rem !important;
+}
+body.present-mode.present-zoom-115 .story-text {
+  font-size: 1.10rem !important;
+}
+body.present-mode.present-zoom-115 .trace-table th,
+body.present-mode.present-zoom-115 .trace-table td {
+  font-size: 0.98rem !important;
+}
+
+/* Classroom Zoom Level 3: 130% Large Hall */
+body.present-mode.present-zoom-130 .code-textarea,
+body.present-mode.present-zoom-130 .gutter-line {
+  font-size: 1.28rem !important;
+  line-height: 32px !important;
+}
+body.present-mode.present-zoom-130 .editor-active-highlight {
+  height: 32px !important;
+}
+body.present-mode.present-zoom-130 .story-title {
+  font-size: 1.38rem !important;
+}
+body.present-mode.present-zoom-130 .story-text {
+  font-size: 1.18rem !important;
+}
+body.present-mode.present-zoom-130 .trace-table th,
+body.present-mode.present-zoom-130 .trace-table td {
+  font-size: 1.08rem !important;
+}
+
 /* Annotation Full-Screen Canvas Layer */
 .present-annotation-canvas {
   position: fixed;
@@ -4269,8 +4345,13 @@ body.present-mode .trace-table-wrap {
   left: 0;
   width: 100vw;
   height: 100vh;
-  z-index: 9997;
+  z-index: 999990 !important;
   pointer-events: none;
+}
+
+.present-annotation-canvas.pen-active {
+  pointer-events: auto !important;
+  cursor: crosshair !important;
 }
 
 /* Glowing Laser Dot Pointer */
@@ -4282,7 +4363,7 @@ body.present-mode .trace-table-wrap {
   height: 24px;
   border-radius: 50%;
   pointer-events: none;
-  z-index: 9998;
+  z-index: 999995 !important;
   background: radial-gradient(circle, #ffffff 18%, rgba(239, 68, 68, 0.95) 45%, rgba(239, 68, 68, 0) 75%);
   box-shadow: 0 0 16px rgba(239, 68, 68, 0.85), 0 0 32px rgba(239, 68, 68, 0.45);
   transform: translate3d(-100px, -100px, 0);
@@ -4292,16 +4373,16 @@ body.present-mode .trace-table-wrap {
 /* Smartboard Floating Dock */
 .present-teacher-dock {
   position: fixed;
-  bottom: 16px;
+  bottom: 18px;
   left: 50%;
   transform: translateX(-50%);
-  z-index: 9999;
-  background: rgba(24, 26, 29, 0.94);
-  backdrop-filter: blur(14px);
-  border: 1px solid rgba(255, 255, 255, 0.15);
+  z-index: 1000000 !important;
+  background: rgba(20, 22, 26, 0.96);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(242, 199, 68, 0.35);
   border-radius: 999px;
-  padding: 6px 14px;
-  box-shadow: 0 10px 35px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(242, 199, 68, 0.2);
+  padding: 8px 16px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(242, 199, 68, 0.3);
   display: flex;
   align-items: center;
   gap: 12px;
