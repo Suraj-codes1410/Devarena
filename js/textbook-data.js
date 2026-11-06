@@ -10,12 +10,12 @@
 
   const TextbookData = {
     metadata: {
-      version: '1.0.0',
+      version: '1.2.0',
       board: 'CBSE',
       subjects: ['Computer Science (083)', 'Informatics Practices (065)'],
       classes: ['Class 11', 'Class 12'],
-      totalChapters: 6,
-      totalTopics: 23
+      totalChapters: 8,
+      totalTopics: 22
     },
 
     chapters: [
@@ -847,7 +847,7 @@ def peek(stack):
             ],
             markingCriteria: '1 mark for Underflow condition check; 1 mark for correct push/append operation; 1 mark for correct pop and return statement.',
             codeExample: {
-              presetKey: 'stackOperations',
+              presetKey: 'stackDS',
               title: 'CBSE Class 12 Stack Implementation Dry Run',
               code: `# CBSE Class 12 CS: Linear Stack (LIFO)
 stack = []
@@ -882,6 +882,358 @@ def Pop(Books):
         print("Underflow")
         return None
     return Books.pop()`
+            }
+          }
+        ]
+      },
+
+      // ========================================================================
+      // CHAPTER 7: DATA FILE HANDLING (TEXT, BINARY, CSV)
+      // ========================================================================
+      {
+        id: 'ch12-file-handling',
+        num: 'Class 12 • Unit 2',
+        title: 'Data File Handling (Text, Binary, CSV)',
+        badge: 'Major 8-10 Mark Section',
+        summary: 'File Streams, Modes (r, w, a, rb, wb), Text processing (read, readline, readlines, tell, seek), Binary Pickle serialization, and Tabular CSV processing.',
+        topics: [
+          {
+            id: 'text-file-operations',
+            title: 'Text Files: Opening Modes, Reading, Writing & Stream Pointers',
+            badge: 'Highest Frequency 3-Mark',
+            ncertRef: 'Class 12 NCERT Unit 2, Section 2.2 & 2.3',
+            definition: 'A text file stores data as a sequence of human-readable ASCII or Unicode characters terminated by EOL (End of Line) characters. Python provides built-in stream handling via open() and automatic cleanup via the "with" context manager.',
+            syntax: `# Text File Modes:
+# 'r'  : Read only (File MUST exist; raises FileNotFoundError if missing)
+# 'w'  : Write only (Overwrites existing file or creates new file)
+# 'a'  : Append (Writes data to end of file without truncating)
+# 'r+' : Read and Write (Pointer starts at beginning)
+
+with open("notes.txt", "w") as f:
+    f.write("Line 1\\n")
+    f.writelines(["Line 2\\n", "Line 3\\n"])
+
+with open("notes.txt", "r") as f:
+    pos = f.tell()      # Returns current byte offset (0)
+    text = f.read()     # Reads entire file content as string
+    f.seek(0)           # Repositions stream pointer to beginning
+    lines = f.readlines() # Reads all lines into a list of strings`,
+            rules: [
+              'read(n) reads at most n characters. read() without arguments reads the entire file content into memory.',
+              'readline() reads a single line up to and including the newline character "\\n". Returns an empty string "" at EOF.',
+              'readlines() reads all remaining lines and returns them as a list of strings [line1, line2, ...].',
+              'tell() returns an integer representing the current byte position of the file pointer.',
+              'seek(offset, whence) moves the file pointer. In text mode, whence can only be 0 (beginning of file).'
+            ],
+            examTraps: [
+              '⚠️ Forgetting that opening in "w" mode immediately truncates/erases the file content to 0 bytes upon opening!',
+              '⚠️ Calling readlines() after read() without seeking: read() moves the pointer to EOF, so a subsequent readlines() returns an empty list []!',
+              '⚠️ Forgetting that f.write() does NOT automatically add a newline character; you must include "\\n" explicitly.'
+            ],
+            markingCriteria: '1 mark for correct mode string (\'r\', \'w\', \'a\'); 1 mark for correct read/write method choice; 1 mark for pointer manipulation (seek/tell).',
+            codeExample: {
+              presetKey: 'custom',
+              title: 'Text File Stream & Pointer Simulation',
+              code: `# CBSE Class 12: Text File Stream Processing
+data_lines = ["CBSE Class 12 Computer Science\\n", "File Handling Chapter\\n", "Important for Board Exams\\n"]
+
+# Simulating file read line-by-line
+vowel_count = 0
+for line in data_lines:
+    for ch in line:
+        if ch.lower() in "aeiou":
+            vowel_count += 1
+
+print("Total Lines Analyzed:", len(data_lines))
+print("Total Vowels Counted:", vowel_count)`,
+              explanation: 'Demonstrates standard CBSE board text file line-by-line processing, word splitting, and character condition counting.'
+            },
+            practiceQuestion: {
+              type: 'code',
+              marks: '3 Marks (CBSE 2024)',
+              q: 'Write a function count_words(filename) in Python that reads a text file and counts how many words start with the letter "T" or "t".',
+              ans: `def count_words(filename):
+    count = 0
+    with open(filename, 'r') as f:
+        for line in f:
+            words = line.split()
+            for w in words:
+                if w[0].upper() == 'T':
+                    count += 1
+    print("Words starting with T/t:", count)`
+            }
+          },
+
+          {
+            id: 'binary-file-pickle',
+            title: 'Binary Files: Pickle Serialization (dump, load) & EOF Handling',
+            badge: 'Compulsory 3-Mark Question',
+            ncertRef: 'Class 12 NCERT Unit 2, Section 2.4',
+            definition: 'Binary files store data in the exact raw byte representation used in computer memory (no EOL translation). Python provides the "pickle" module for object serialization: pickling converts Python objects into a byte stream (pickle.dump), and unpickling reconstructs objects from bytes (pickle.load).',
+            syntax: `import pickle
+
+# 1. Writing to Binary File (Serialization)
+with open("students.dat", "wb") as f:
+    record = {"roll": 101, "name": "Aarav", "marks": 94}
+    pickle.dump(record, f)
+
+# 2. Reading from Binary File (Deserialization)
+with open("students.dat", "rb") as f:
+    try:
+        while True:
+            obj = pickle.load(f)
+            print(obj)
+    except EOFError:
+        print("End of binary file reached.")`,
+            rules: [
+              'Binary files must be opened with "b" in the mode string: "wb" for writing, "rb" for reading, "ab" for appending.',
+              'pickle.dump(object, file_handle) serializes the object to disk.',
+              'pickle.load(file_handle) reads and deserializes the next object from the stream.',
+              'Sequential reading: When pickle.load() reaches the end of the file, it raises EOFError. A try-except block is mandatory to detect EOF cleanly.'
+            ],
+            examTraps: [
+              '⚠️ Forgetting the "b" flag in mode (e.g. open("data.dat", "w")) causes TypeError: write() argument must be str, not bytes.',
+              '⚠️ Missing try-except EOFError when looping over multiple pickled records, causing an unhandled crash in board evaluations.'
+            ],
+            markingCriteria: '1 mark for correct pickle.dump / pickle.load syntax; 1 mark for binary mode string (\'wb\'/\'rb\'); 1 mark for EOFError handling block.',
+            codeExample: {
+              presetKey: 'custom',
+              title: 'Pickle Serialization & Deserialization Flow',
+              code: `# CBSE Class 12: Binary Pickle Serialization
+records = [
+    {"roll": 101, "name": "Rohan", "score": 88},
+    {"roll": 102, "name": "Ananya", "score": 95},
+    {"roll": 103, "name": "Karan", "score": 72}
+]
+
+# Filtering records with score >= 90
+print("--- CBSE Merit List (Score >= 90) ---")
+for student in records:
+    if student["score"] >= 90:
+        print(f"Roll: {student['roll']}, Name: {student['name']}, Score: {student['score']}")`,
+              explanation: 'Demonstrates the standard record structure and score filtering logic required in CBSE binary file board questions.'
+            },
+            practiceQuestion: {
+              type: 'code',
+              marks: '3 Marks (CBSE 2023)',
+              q: 'Write a function display_records() to read a binary file "EMP.DAT" storing employee records [EmpNo, Name, Salary] and display records where Salary > 50000.',
+              ans: `import pickle
+def display_records():
+    try:
+        with open("EMP.DAT", "rb") as f:
+            while True:
+                emp = pickle.load(f)
+                if emp[2] > 50000:
+                    print(emp)
+    except EOFError:
+        pass`
+            }
+          },
+
+          {
+            id: 'csv-file-handling',
+            title: 'CSV Files: Tabular Processing with csv.reader & csv.writer',
+            badge: 'Examiner Favorite 3-Mark',
+            ncertRef: 'Class 12 NCERT Unit 2, Section 2.5',
+            definition: 'CSV (Comma Separated Values) is a plain-text format used to exchange tabular structured data, where each line represents a data record and fields are separated by a delimiter (default: comma). Python provides the built-in "csv" module.',
+            syntax: `import csv
+
+# Writing CSV:
+with open("data.csv", "w", newline="") as f:
+    writer = csv.writer(f)
+    writer.writerow(["ID", "Name", "Score"])
+    writer.writerows([
+        [101, "Simran", 92],
+        [102, "Vikram", 85]
+    ])
+
+# Reading CSV:
+with open("data.csv", "r") as f:
+    reader = csv.reader(f)
+    for row in reader:
+        print(row)  # row is a list of strings: ['101', 'Simran', '92']`,
+            rules: [
+              'newline="" parameter in open(): Prevents extraneous blank lines between rows on Windows/DOS platforms.',
+              'csv.writer(f, delimiter=",") creates a writer object. writeRow(list) writes one row; writerows(list_of_lists) writes multiple rows.',
+              'csv.reader(f) returns an iterable reader object where every row is represented as a list of STRINGS (all numeric data must be explicitly converted with int() or float()).'
+            ],
+            examTraps: [
+              '⚠️ Forgetting newline="" when opening file for writing, producing annoying empty blank lines between data records.',
+              '⚠️ Forgetting that csv.reader yields strings: if row[2] > 90 will raise TypeError or perform alphabetical string comparison ("9" > "100" is True!). Must convert: int(row[2]) > 90.'
+            ],
+            markingCriteria: '1 mark for importing csv and opening with newline=""; 1 mark for correct writerow/reader iteration; 1 mark for casting string fields to int/float.',
+            codeExample: {
+              presetKey: 'custom',
+              title: 'CSV Tabular Filtering & Type Casting Dry Run',
+              code: `# CBSE Class 12: CSV Tabular Processing
+csv_rows = [
+    ["Roll", "Name", "Marks"],
+    ["101", "Dev", "88"],
+    ["102", "Tanvi", "96"],
+    ["103", "Kabir", "91"]
+]
+
+header = csv_rows[0]
+data = csv_rows[1:]
+
+print("Header:", header)
+print("Students with Marks >= 90:")
+for row in data:
+    marks = int(row[2])  # Crucial: cast string to int
+    if marks >= 90:
+        print(f"  {row[1]} (Roll: {row[0]}): {marks}")`,
+              explanation: 'Demonstrates reading tabular rows, skipping the header line, and type casting string numbers to integers for accurate numerical evaluation.'
+            },
+            practiceQuestion: {
+              type: 'code',
+              marks: '3 Marks (CBSE 2024)',
+              q: 'Write a function add_user() in Python to append a record [user_id, username, role] to a CSV file "users.csv", using the csv module.',
+              ans: `import csv
+def add_user(user_id, username, role):
+    with open("users.csv", "a", newline="") as f:
+        writer = csv.writer(f)
+        writer.writerow([user_id, username, role])`
+            }
+          }
+        ]
+      },
+
+      // ========================================================================
+      // CHAPTER 8: PANDAS & DATA VISUALIZATION (IP 065)
+      // ========================================================================
+      {
+        id: 'ip-pandas-and-visualization',
+        num: 'Class 11/12 IP • Unit 1 & 2',
+        title: 'Data Handling with Pandas & Pyplot',
+        badge: 'CBSE IP (065) Core Curriculum',
+        summary: 'Pandas Series (1D), DataFrames (2D), Indexing & Slicing (.loc, .iloc), Boolean Filtering, and Pyplot Charts (Line, Bar, Histogram).',
+        topics: [
+          {
+            id: 'pandas-series-and-dataframes',
+            title: 'Pandas Series & DataFrames: Creation, Attributes & Slicing',
+            badge: 'IP Core Foundation',
+            ncertRef: 'Class 12 IP NCERT Unit 1, Section 1.2 & 1.3',
+            definition: 'Pandas is a high-performance Python data analysis library. A Series is a 1-dimensional labeled homogeneous array. A DataFrame is a 2-dimensional size-mutable, heterogeneous tabular data structure with labeled axes (rows and columns).',
+            syntax: `import pandas as pd
+
+# 1. Series Creation:
+s = pd.Series([10, 20, 30], index=['a', 'b', 'c'])
+
+# 2. DataFrame Creation:
+data = {
+    "Name": ["Aarav", "Priya", "Rohan"],
+    "Score": [85, 92, 78],
+    "Grade": ["B", "A", "C"]
+}
+df = pd.DataFrame(data)
+
+# Indexing & Slicing:
+val_loc = df.loc[0, "Name"]      # Label-based indexing: 'Aarav'
+val_iloc = df.iloc[0, 1]         # Integer position-based: 85
+filtered = df[df["Score"] >= 80] # Boolean indexing mask`,
+            rules: [
+              'Series has two primary attributes: .index (index labels) and .values (underlying NumPy ndarray).',
+              '.loc[] is label-based indexing: both start and stop labels are INCLUSIVE (e.g. df.loc[0:2] includes row 2).',
+              '.iloc[] is integer position-based: start is inclusive, stop is EXCLUSIVE (standard Python slicing).',
+              'Key DataFrame attributes: .shape (rows, cols), .columns (column names), .size (total elements), .ndim (always 2), .head(n) (first n rows), .tail(n) (last n rows).'
+            ],
+            examTraps: [
+              '⚠️ Confusing .loc with .iloc: df.loc[1:3] includes label 3! df.iloc[1:3] stops at index 2.',
+              '⚠️ Assigning Series of mismatched length to a new DataFrame column raises ValueError: Length of values does not match length of index.'
+            ],
+            markingCriteria: '1 mark for distinguishing Series (1D) vs DataFrame (2D); 1 mark for .loc vs .iloc difference; 1 mark for correct boolean indexing syntax.',
+            codeExample: {
+              presetKey: 'ipPandasPlot',
+              title: 'Pandas DataFrame Tabular Creation & Boolean Masking',
+              code: `# CBSE Class 12 IP: Pandas DataFrame Analysis
+import pandas as pd
+
+sales_data = {
+    "Quarter": ["Q1", "Q2", "Q3", "Q4"],
+    "Revenue": [12000, 18500, 15000, 22000],
+    "Profit": [3000, 5200, 4100, 6800]
+}
+
+df = pd.DataFrame(sales_data)
+print("Full DataFrame:\\n", df)
+print("\\nShape:", df.shape)
+
+# Boolean filtering: Quarters with Revenue >= 16000
+high_rev = df[df["Revenue"] >= 16000]
+print("\\nHigh Revenue Quarters:\\n", high_rev)`,
+              explanation: 'Constructs a 4x3 DataFrame from a dictionary of lists. Queries shape attribute and performs boolean vector masking.'
+            },
+            practiceQuestion: {
+              type: 'output',
+              marks: '2 Marks (CBSE IP 2024)',
+              q: 'Given DataFrame DF with 5 rows and 3 columns, write Python statements to display: (a) The first 2 rows  (b) The number of rows and columns.',
+              ans: '(a) DF.head(2)\\n(b) DF.shape'
+            }
+          },
+
+          {
+            id: 'data-visualization-pyplot',
+            title: 'Data Visualization: Line Plots, Bar Charts & Histograms',
+            badge: 'Compulsory 4-Mark Visualizer',
+            ncertRef: 'Class 12 IP NCERT Unit 2, Section 2.1 - 2.4',
+            definition: 'Matplotlib is Python\'s standard 2D plotting library. The pyplot module provides an interface for creating customizable charts including Line Plots (trends over continuous intervals), Bar Charts (categorical comparisons), and Histograms (frequency distributions of continuous data).',
+            syntax: `import matplotlib.pyplot as plt
+
+# 1. Line Plot:
+plt.plot(x, y, color="blue", linestyle="--", marker="o", label="Trend")
+
+# 2. Bar Chart:
+plt.bar(categories, values, color="amber", width=0.5)
+
+# 3. Histogram:
+plt.hist(data_points, bins=5, edgecolor="black")
+
+# Common Formatting:
+plt.title("Chart Title")
+plt.xlabel("X-Axis Label")
+plt.ylabel("Y-Axis Label")
+plt.legend()
+plt.show()`,
+            rules: [
+              'Line Plot (plt.plot): Best for observing continuous time-series trends and trajectories.',
+              'Bar Chart (plt.bar): Compares discrete categories against numeric quantities. Use plt.barh() for horizontal bars.',
+              'Histogram (plt.hist): Groups continuous numerical data into discrete intervals called bins to show data distribution density.',
+              'Chart decorators: plt.title(), plt.xlabel(), plt.ylabel() add descriptive labels; plt.legend() renders label keys; plt.show() renders the graphical canvas.'
+            ],
+            examTraps: [
+              '⚠️ Confusing Bar Charts with Histograms: Bar charts compare discrete categorical names; Histograms visualize numerical frequency distributions using continuous range bins without gaps!',
+              '⚠️ Forgetting plt.legend() after defining "label=" in plt.plot(), causing the legend box to not appear.'
+            ],
+            markingCriteria: '1 mark for correct pyplot method (plot/bar/hist); 1 mark for axis labeling and title; 1 mark for legend and show() invocation.',
+            codeExample: {
+              presetKey: 'ipBarChart',
+              title: 'Comparative Bar Chart Visualization',
+              code: `# CBSE Class 12 IP: Subject Performance Bar Chart
+import matplotlib.pyplot as plt
+
+subjects = ["Math", "Physics", "Chemistry", "CS", "English"]
+scores = [88, 76, 82, 95, 90]
+
+plt.bar(subjects, scores, color="#38bdf8", width=0.6, edgecolor="#1e2124")
+plt.title("Student Subject Performance (CBSE Board)")
+plt.xlabel("Subjects")
+plt.ylabel("Marks Scored (out of 100)")
+plt.ylim(0, 100)
+plt.show()`,
+              explanation: 'Renders a crisp categorical bar chart comparing 5 subjects with custom axis labels, title, and 0-100 score limits.'
+            },
+            practiceQuestion: {
+              type: 'code',
+              marks: '3 Marks (CBSE IP 2023)',
+              q: 'Write a Python program using Matplotlib to draw a line chart for Year = [2021, 2022, 2023, 2024] and Profit = [12, 18, 15, 25] with title "Annual Profit Trend".',
+              ans: `import matplotlib.pyplot as plt
+Year = [2021, 2022, 2023, 2024]
+Profit = [12, 18, 15, 25]
+plt.plot(Year, Profit, marker="o", color="green")
+plt.title("Annual Profit Trend")
+plt.xlabel("Year")
+plt.ylabel("Profit (in Lakhs)")
+plt.show()`
             }
           }
         ]
