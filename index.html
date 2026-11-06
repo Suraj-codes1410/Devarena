@@ -59,6 +59,13 @@
         </button>
       </div>
 
+      <!-- Learner / Teacher Profile Switcher -->
+      <button id="btn-role-switcher" class="btn btn-role-switcher" title="Switch Workspace Profile (Beginner / Intermediate / Pro / Teacher)" aria-haspopup="dialog" aria-expanded="false">
+        <span class="role-dot role-beginner" id="role-dot"></span>
+        <span class="role-text-wrap">Role: <strong id="current-role-label">Beginner</strong></span>
+        <svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+
       <!-- Theme Switcher -->
       <button id="btn-theme-toggle" class="btn" title="Toggle Light/Dark Theme" aria-label="Toggle Theme">
         Theme
@@ -1262,6 +1269,16 @@ print("Is Balanced:", is_valid)</pre>
     <div class="modal-card">
       <button class="modal-close" id="btn-close-help" aria-label="Close Help">&times;</button>
       <h2 id="help-title" style="font-size: 1.25rem;"><svg class="ui-icon icon-amber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> Python Dry-Run Guide &amp; Specifications</h2>
+      <div style="display: flex; gap: 8px; margin: 4px 0 10px 0; flex-wrap: wrap;">
+        <button id="btn-guide-replay-tour" class="btn btn-primary" style="font-size: 0.8rem; padding: 6px 12px;">
+          <svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
+          <span>Replay Animated Button Tour</span>
+        </button>
+        <button id="btn-guide-change-role" class="btn" style="font-size: 0.8rem; padding: 6px 12px;">
+          <svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+          <span>Change Learning / Teaching Profile</span>
+        </button>
+      </div>
       <div style="font-size: 0.88rem; color: var(--text-muted); display: flex; flex-direction: column; gap: 12px; line-height: 1.6;">
         <p><strong>Target Audience:</strong> CBSE Class 11 &amp; 12 Computer Science (Code 083) and Informatics Practices (Code 065).</p>
         <p><strong>Supported Python Features:</strong></p>
@@ -1310,6 +1327,123 @@ print("Is Balanced:", is_valid)</pre>
     <div style="font-weight: 800; color: var(--accent-green);" id="test-banner-title">Golden Tests Running...</div>
     <div id="test-banner-results" style="font-size: 0.78rem;"></div>
   </div>
+
+  <!-- MODAL: PERSONA ONBOARDING GATEWAY -->
+  <div class="modal-backdrop" id="modal-persona" role="dialog" aria-modal="true" aria-labelledby="persona-title">
+    <div class="modal-card modal-persona-card">
+      <button class="modal-close" id="btn-close-persona" aria-label="Close Profile Chooser">&times;</button>
+      <div class="persona-header">
+        <div class="persona-icon-badge">
+          <svg class="ui-icon icon-amber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </div>
+        <div>
+          <h2 id="persona-title" style="font-size: 1.25rem;">Welcome to DevArena Studio</h2>
+          <div class="persona-subtitle">Select your profile to optimize your interactive learning or teaching workspace</div>
+        </div>
+      </div>
+
+      <div class="persona-grid" role="radiogroup" aria-label="Learning and Teaching Roles">
+        <!-- 1. Complete Beginner -->
+        <div class="persona-card active" data-role="beginner" role="radio" aria-checked="true" tabindex="0">
+          <div class="persona-card-header">
+            <span class="persona-badge badge-beginner">🟢 Beginner</span>
+            <span class="persona-check-indicator"><svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+          </div>
+          <h3 class="persona-role-name">Complete Beginner</h3>
+          <p class="persona-role-desc">Step-by-step guidance, friendly plain-English narration, memory cubbyholes, and basic starter code.</p>
+          <ul class="persona-features">
+            <li>• Friendly analogies ("Cubbyholes", "Action")</li>
+            <li>• Plain-English line-by-line story narration</li>
+            <li>• Gentle starter presets &amp; basic expressions</li>
+          </ul>
+        </div>
+
+        <!-- 2. Intermediate -->
+        <div class="persona-card" data-role="intermediate" role="radio" aria-checked="false" tabindex="0">
+          <div class="persona-card-header">
+            <span class="persona-badge badge-intermediate">🟡 Intermediate</span>
+            <span class="persona-check-indicator"><svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+          </div>
+          <h3 class="persona-role-name">Intermediate Student</h3>
+          <p class="persona-role-desc">Focus on loops, nested logic, visual flowcharts, and official CBSE Board exam terms.</p>
+          <ul class="persona-features">
+            <li>• Standard CBSE Board exam terms</li>
+            <li>• Live Code Flowcharts synchronized with code</li>
+            <li>• Nested loops, strings &amp; list operations</li>
+          </ul>
+        </div>
+
+        <!-- 3. Advanced / Pro -->
+        <div class="persona-card" data-role="pro" role="radio" aria-checked="false" tabindex="0">
+          <div class="persona-card-header">
+            <span class="persona-badge badge-pro">🟣 Pro / Advanced</span>
+            <span class="persona-check-indicator"><svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+          </div>
+          <h3 class="persona-role-name">Advanced / CS Pro</h3>
+          <p class="persona-role-desc">Algorithms, recursion stacks, search/sort, and low-level Python Virtual Machine (PVM) bytecode.</p>
+          <ul class="persona-features">
+            <li>• Algorithms &amp; Data Structures (Stack, Queue, Graph)</li>
+            <li>• Recursive call frames &amp; heap aliasing</li>
+            <li>• PVM bytecode disassembly &amp; opcodes</li>
+          </ul>
+        </div>
+
+        <!-- 4. Teacher / Instructor -->
+        <div class="persona-card" data-role="teacher" role="radio" aria-checked="false" tabindex="0">
+          <div class="persona-card-header">
+            <span class="persona-badge badge-teacher">🎓 Teacher</span>
+            <span class="persona-check-indicator"><svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+          </div>
+          <h3 class="persona-role-name">Teacher / Instructor</h3>
+          <p class="persona-role-desc">Classroom presentation mode, blackboard trace table priority, and 1-click CBSE Lab Record export.</p>
+          <ul class="persona-features">
+            <li>• High-contrast Blackboard Trace Table priority</li>
+            <li>• Ready for classroom projector / smartboard</li>
+            <li>• Fast CBSE Practical Lab Record generation</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="persona-footer">
+        <label class="persona-tour-option">
+          <input type="checkbox" id="persona-opt-tour" checked>
+          <span>Take a 60-second interactive tour of the core buttons</span>
+        </label>
+        <button id="btn-confirm-persona" class="btn btn-primary btn-confirm-persona">
+          <span>Enter DevArena Studio</span>
+          <svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- INTERACTIVE ANIMATED SPOTLIGHT TOUR -->
+  <div class="tour-backdrop" id="tour-backdrop" aria-hidden="true" style="display: none;">
+    <!-- Moving spotlight cutout / glowing ring -->
+    <div class="tour-spotlight" id="tour-spotlight">
+      <div class="tour-beacon"></div>
+    </div>
+
+    <!-- Floating Tour Tooltip Card -->
+    <div class="tour-card" id="tour-card" role="dialog" aria-modal="true" aria-labelledby="tour-step-title">
+      <div class="tour-card-header">
+        <span class="tour-step-badge" id="tour-step-badge">Step 1 of 5</span>
+        <button class="tour-btn-close" id="btn-tour-close" title="Exit Tour (Esc)" aria-label="Exit Tour">&times;</button>
+      </div>
+      <div class="tour-card-body">
+        <h3 class="tour-step-title" id="tour-step-title">Curriculum Presets &amp; Code Editor</h3>
+        <p class="tour-step-text" id="tour-step-text">Choose from 26 CBSE Class 11 &amp; 12 programs or write your own Python code here.</p>
+      </div>
+      <div class="tour-card-footer">
+        <button class="btn btn-sm btn-ghost" id="btn-tour-skip">Skip Tour</button>
+        <div class="tour-nav-btns">
+          <button class="btn btn-sm" id="btn-tour-prev" disabled>⬅ Back</button>
+          <button class="btn btn-sm btn-primary" id="btn-tour-next">Next ➔</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
 
 
   <!-- MODULAR JAVASCRIPT ARCHITECTURE -->

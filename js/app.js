@@ -685,6 +685,525 @@
       });
     });
 
+    // =========================================================================
+    // LEARNER & TEACHER PERSONA ONBOARDING CONTROLLER
+    // =========================================================================
+    const DevArenaPersona = {
+      ROLES: {
+        beginner: {
+          key: 'beginner',
+          name: 'Beginner',
+          badgeClass: 'role-beginner',
+          defaultPreset: 'base',
+          mode: 'friendly',
+          tab: 'tab-btn-story',
+          splitV: '46',
+          splitH: '60',
+          tourSteps: [
+            {
+              targetId: 'preset-select',
+              fallbackTarget: '.editor-header-bar',
+              title: 'Curriculum Presets & Code',
+              text: 'Start here! Choose gentle starter topics like basic expressions or type Python code.'
+            },
+            {
+              targetId: 'btn-run',
+              fallbackTarget: '.editor-header-bar',
+              title: 'Run & Trace Engine',
+              text: 'Click Run & Trace (or press Ctrl+Enter). The engine executes code step-by-step so nothing is hidden.'
+            },
+            {
+              targetId: 'player-step-forward',
+              fallbackTarget: '.player-bar',
+              title: 'Time-Travel Player Bar',
+              text: 'Use Step Forward (or Right Arrow) to step line-by-line at your own speed.'
+            },
+            {
+              targetId: 'right-pane',
+              fallbackTarget: '.workspace-top',
+              title: 'Memory Cubbyholes & Human Story',
+              text: 'Watch your variables get created in memory with plain-English narration explaining what happened.'
+            },
+            {
+              targetId: 'trace-card-section',
+              fallbackTarget: '.workspace-bottom',
+              title: 'CBSE Blackboard Trace Table',
+              text: 'Standard exam trace table! Click any row to jump backward or forward in time.'
+            }
+          ]
+        },
+        intermediate: {
+          key: 'intermediate',
+          name: 'Intermediate',
+          badgeClass: 'role-intermediate',
+          defaultPreset: 'loops',
+          mode: 'exam',
+          tab: 'tab-btn-ast',
+          splitV: '44',
+          splitH: '58',
+          tourSteps: [
+            {
+              targetId: 'preset-select',
+              fallbackTarget: '.editor-header-bar',
+              title: 'Curriculum Presets & Code',
+              text: 'Explore nested loops, string slicing, and functions across 26 CBSE curriculum presets.'
+            },
+            {
+              targetId: 'btn-run',
+              fallbackTarget: '.editor-header-bar',
+              title: 'Run & Trace Engine',
+              text: 'Instant AST trace engine verifies logic and records conditions without browser freezing.'
+            },
+            {
+              targetId: 'player-step-forward',
+              fallbackTarget: '.player-bar',
+              title: 'Time-Travel Player Bar',
+              text: 'Scrub loop iterations or step backward to observe condition branches evaluate to True or False.'
+            },
+            {
+              targetId: 'tab-btn-ast',
+              fallbackTarget: '.right-pane',
+              title: 'Live Code Flowcharts',
+              text: 'Dynamic decision diamonds and loop blocks light up in real-time as execution flows.'
+            },
+            {
+              targetId: 'trace-card-section',
+              fallbackTarget: '.workspace-bottom',
+              title: 'Blackboard Trace Table',
+              text: 'Track iterations, variable deltas, and printed output formatted for full marks in CBSE exams.'
+            }
+          ]
+        },
+        pro: {
+          key: 'pro',
+          name: 'Pro',
+          badgeClass: 'role-pro',
+          defaultPreset: 'recursion',
+          mode: 'exam',
+          tab: 'tab-btn-ds',
+          splitV: '42',
+          splitH: '55',
+          tourSteps: [
+            {
+              targetId: 'preset-select',
+              fallbackTarget: '.editor-header-bar',
+              title: 'Algorithms & Advanced Code',
+              text: 'Test recursion, binary search, sorting algorithms, and custom complex Python scripts.'
+            },
+            {
+              targetId: 'btn-run',
+              fallbackTarget: '.editor-header-bar',
+              title: 'Execution Engine',
+              text: 'Dry-run with high-speed AST interpretation or switch to Real CPython 3.14 Pyodide engine.'
+            },
+            {
+              targetId: 'player-step-forward',
+              fallbackTarget: '.player-bar',
+              title: 'Execution Slider',
+              text: 'Time-travel across up to 2,000 recorded execution frames with sub-millisecond fidelity.'
+            },
+            {
+              targetId: 'tab-btn-ds',
+              fallbackTarget: '.right-pane',
+              title: 'Data Structures & PVM Bytecode',
+              text: 'Inspect LIFO call stacks, list heap references, and low-level Python Virtual Machine opcodes.'
+            },
+            {
+              targetId: 'trace-card-section',
+              fallbackTarget: '.workspace-bottom',
+              title: 'Execution Trace Analysis',
+              text: 'Deep inspection of statement expressions, mutation deltas, and state transitions.'
+            }
+          ]
+        },
+        teacher: {
+          key: 'teacher',
+          name: 'Teacher',
+          badgeClass: 'role-teacher',
+          defaultPreset: 'loops',
+          mode: 'exam',
+          tab: 'tab-btn-story',
+          splitV: '40',
+          splitH: '50',
+          tourSteps: [
+            {
+              targetId: 'preset-select',
+              fallbackTarget: '.editor-header-bar',
+              title: 'Classroom Curriculum Library',
+              text: '26 pre-loaded syllabus programs. No typing needed before starting a classroom lecture.'
+            },
+            {
+              targetId: 'btn-run',
+              fallbackTarget: '.editor-header-bar',
+              title: 'Instant Execution',
+              text: 'Dry-runs code instantly. Replaces slow and error-prone chalkboard handwriting.'
+            },
+            {
+              targetId: 'player-step-forward',
+              fallbackTarget: '.player-bar',
+              title: 'Socratic Step-by-Step Tool',
+              text: 'Pause before lines and ask students to predict output before hitting Step Forward.'
+            },
+            {
+              targetId: 'btn-open-labsheet',
+              fallbackTarget: '.header-actions',
+              title: 'CBSE Lab Record Ready',
+              text: 'Export verified code, problem statements, and trace tables directly into student practical sheets.'
+            },
+            {
+              targetId: 'trace-card-section',
+              fallbackTarget: '.workspace-bottom',
+              title: 'Blackboard Trace Table',
+              text: '50% projector height with Full Screen button. Students can copy the exact CBSE exam format.'
+            }
+          ]
+        }
+      },
+
+      currentRole: 'beginner',
+
+      getStoredRole() {
+        try {
+          return localStorage.getItem('devarena_user_role');
+        } catch (e) {
+          return null;
+        }
+      },
+
+      setRole(roleKey, applyDefaults) {
+        if (!this.ROLES[roleKey]) roleKey = 'beginner';
+        this.currentRole = roleKey;
+        try {
+          localStorage.setItem('devarena_user_role', roleKey);
+        } catch (e) {}
+
+        this.updatePill(roleKey);
+        this.updateModalSelection(roleKey);
+
+        if (applyDefaults) {
+          this.applyDefaults(roleKey);
+        }
+      },
+
+      applyDefaults(roleKey) {
+        const config = this.ROLES[roleKey] || this.ROLES.beginner;
+
+        // 1. Terminology Mode
+        if (typeof Terminology !== 'undefined' && typeof Terminology.setMode === 'function') {
+          Terminology.setMode(config.mode);
+        }
+
+        // 2. Active Tab
+        const tabBtn = document.getElementById(config.tab);
+        if (tabBtn) tabBtn.click();
+
+        // 3. Preset Code
+        if (typeof UI !== 'undefined' && typeof UI.loadPreset === 'function') {
+          UI.loadPreset(config.defaultPreset);
+        }
+
+        // 4. Splitters
+        const leftPane = document.getElementById('left-pane');
+        const workspaceTop = document.getElementById('workspace-top');
+        if (leftPane && config.splitV) {
+          leftPane.style.width = `${config.splitV}%`;
+          try { localStorage.setItem('devarena_split_v', config.splitV); } catch (e) {}
+        }
+        if (workspaceTop && config.splitH) {
+          workspaceTop.style.height = `${config.splitH}%`;
+          try { localStorage.setItem('devarena_split_h', config.splitH); } catch (e) {}
+        }
+      },
+
+      updatePill(roleKey) {
+        const label = document.getElementById('current-role-label');
+        const dot = document.getElementById('role-dot');
+        const config = this.ROLES[roleKey] || this.ROLES.beginner;
+        if (label) label.textContent = config.name;
+        if (dot) {
+          dot.className = `role-dot ${config.badgeClass}`;
+        }
+      },
+
+      updateModalSelection(roleKey) {
+        document.querySelectorAll('.persona-card').forEach(card => {
+          const isSelected = card.getAttribute('data-role') === roleKey;
+          card.classList.toggle('active', isSelected);
+          card.setAttribute('aria-checked', String(isSelected));
+        });
+      },
+
+      init() {
+        const modalPersona = document.getElementById('modal-persona');
+        const btnRoleSwitcher = document.getElementById('btn-role-switcher');
+        const btnClosePersona = document.getElementById('btn-close-persona');
+        const btnConfirm = document.getElementById('btn-confirm-persona');
+        const btnGuideChangeRole = document.getElementById('btn-guide-change-role');
+        const stored = this.getStoredRole();
+
+        if (stored && this.ROLES[stored]) {
+          this.currentRole = stored;
+          this.updatePill(stored);
+          this.updateModalSelection(stored);
+        } else {
+          // First visit: Auto-open modal after a gentle 400ms delay
+          this.currentRole = 'beginner';
+          this.updatePill('beginner');
+          this.updateModalSelection('beginner');
+          if (modalPersona) {
+            setTimeout(() => {
+              modalPersona.classList.add('show');
+            }, 350);
+          }
+        }
+
+        // Card Selection clicks
+        document.querySelectorAll('.persona-card').forEach(card => {
+          card.addEventListener('click', () => {
+            const role = card.getAttribute('data-role');
+            if (role && this.ROLES[role]) {
+              this.currentRole = role;
+              this.updateModalSelection(role);
+            }
+          });
+          card.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              card.click();
+            }
+          });
+        });
+
+        // Open Modal from Navbar Pill
+        if (btnRoleSwitcher && modalPersona) {
+          btnRoleSwitcher.addEventListener('click', () => {
+            modalPersona.classList.add('show');
+            btnRoleSwitcher.setAttribute('aria-expanded', 'true');
+          });
+        }
+
+        // Open Modal from Guide
+        if (btnGuideChangeRole && modalPersona) {
+          btnGuideChangeRole.addEventListener('click', () => {
+            const modalHelp = document.getElementById('modal-help');
+            if (modalHelp) modalHelp.classList.remove('show');
+            modalPersona.classList.add('show');
+          });
+        }
+
+        // Close Modal
+        if (btnClosePersona && modalPersona) {
+          btnClosePersona.addEventListener('click', () => {
+            modalPersona.classList.remove('show');
+            if (btnRoleSwitcher) btnRoleSwitcher.setAttribute('aria-expanded', 'false');
+          });
+        }
+
+        // Confirm Button
+        if (btnConfirm && modalPersona) {
+          btnConfirm.addEventListener('click', () => {
+            const selectedRole = this.currentRole || 'beginner';
+            const takeTour = document.getElementById('persona-opt-tour')?.checked ?? true;
+            this.setRole(selectedRole, true);
+            modalPersona.classList.remove('show');
+            if (btnRoleSwitcher) btnRoleSwitcher.setAttribute('aria-expanded', 'false');
+
+            if (takeTour) {
+              setTimeout(() => {
+                DevArenaTour.start(selectedRole);
+              }, 250);
+            }
+          });
+        }
+      }
+    };
+
+    // =========================================================================
+    // INTERACTIVE ANIMATED SPOTLIGHT TOUR CONTROLLER
+    // =========================================================================
+    const DevArenaTour = {
+      isActive: false,
+      currentStep: 0,
+      activeRole: 'beginner',
+
+      backdrop: null,
+      spotlight: null,
+      card: null,
+      stepBadge: null,
+      titleEl: null,
+      textEl: null,
+      btnPrev: null,
+      btnNext: null,
+      btnSkip: null,
+      btnClose: null,
+
+      init() {
+        this.backdrop = document.getElementById('tour-backdrop');
+        this.spotlight = document.getElementById('tour-spotlight');
+        this.card = document.getElementById('tour-card');
+        this.stepBadge = document.getElementById('tour-step-badge');
+        this.titleEl = document.getElementById('tour-step-title');
+        this.textEl = document.getElementById('tour-step-text');
+        this.btnPrev = document.getElementById('btn-tour-prev');
+        this.btnNext = document.getElementById('btn-tour-next');
+        this.btnSkip = document.getElementById('btn-tour-skip');
+        this.btnClose = document.getElementById('btn-tour-close');
+
+        if (this.btnNext) this.btnNext.addEventListener('click', () => this.next());
+        if (this.btnPrev) this.btnPrev.addEventListener('click', () => this.prev());
+        if (this.btnSkip) this.btnSkip.addEventListener('click', () => this.end());
+        if (this.btnClose) this.btnClose.addEventListener('click', () => this.end());
+
+        // Replay tour button inside Guide modal
+        const btnReplay = document.getElementById('btn-guide-replay-tour');
+        if (btnReplay) {
+          btnReplay.addEventListener('click', () => {
+            const modalHelp = document.getElementById('modal-help');
+            if (modalHelp) modalHelp.classList.remove('show');
+            this.start(DevArenaPersona.currentRole || 'beginner');
+          });
+        }
+
+        // Global Keydown Handler
+        document.addEventListener('keydown', (e) => {
+          if (!this.isActive) return;
+          if (e.key === 'Escape') {
+            e.preventDefault();
+            this.end();
+          } else if (e.key === 'ArrowRight' || e.key === 'Enter') {
+            e.preventDefault();
+            this.next();
+          } else if (e.key === 'ArrowLeft') {
+            e.preventDefault();
+            this.prev();
+          }
+        });
+
+        window.addEventListener('resize', () => {
+          if (this.isActive) this.positionStep();
+        });
+      },
+
+      start(roleKey) {
+        this.activeRole = roleKey || DevArenaPersona.currentRole || 'beginner';
+        this.currentStep = 0;
+        this.isActive = true;
+
+        if (this.backdrop) {
+          this.backdrop.style.display = 'block';
+          this.backdrop.setAttribute('aria-hidden', 'false');
+        }
+
+        this.positionStep();
+      },
+
+      getSteps() {
+        const config = DevArenaPersona.ROLES[this.activeRole] || DevArenaPersona.ROLES.beginner;
+        return config.tourSteps;
+      },
+
+      positionStep() {
+        if (!this.isActive) return;
+        const steps = this.getSteps();
+        if (this.currentStep < 0 || this.currentStep >= steps.length) {
+          this.end();
+          return;
+        }
+
+        const step = steps[this.currentStep];
+        let target = document.getElementById(step.targetId);
+        if (!target && step.fallbackTarget) {
+          target = document.querySelector(step.fallbackTarget);
+        }
+        if (!target) {
+          target = document.getElementById('left-pane') || document.body;
+        }
+
+        // Update Text
+        if (this.stepBadge) this.stepBadge.textContent = `Step ${this.currentStep + 1} of ${steps.length}`;
+        if (this.titleEl) this.titleEl.textContent = step.title;
+        if (this.textEl) this.textEl.textContent = step.text;
+        if (this.btnPrev) this.btnPrev.disabled = this.currentStep === 0;
+        if (this.btnNext) {
+          this.btnNext.textContent = this.currentStep === steps.length - 1 ? 'Finish & Explore ➔' : 'Next ➔';
+        }
+
+        // Target Bounding Rect
+        const rect = target.getBoundingClientRect();
+        const pad = 6;
+        const spotTop = Math.max(0, rect.top - pad);
+        const spotLeft = Math.max(0, rect.left - pad);
+        const spotW = Math.min(window.innerWidth - spotLeft, rect.width + (pad * 2));
+        const spotH = Math.min(window.innerHeight - spotTop, rect.height + (pad * 2));
+
+        if (this.spotlight) {
+          this.spotlight.style.top = `${spotTop}px`;
+          this.spotlight.style.left = `${spotLeft}px`;
+          this.spotlight.style.width = `${spotW}px`;
+          this.spotlight.style.height = `${spotH}px`;
+        }
+
+        // Position Floating Card
+        if (this.card) {
+          const cardW = 330;
+          const cardH = 200;
+          let cardTop;
+          let cardLeft;
+
+          // Vertical placement
+          if (spotTop + spotH + cardH + 16 < window.innerHeight) {
+            cardTop = spotTop + spotH + 12;
+          } else if (spotTop - cardH - 16 > 0) {
+            cardTop = spotTop - cardH - 12;
+          } else {
+            cardTop = Math.max(16, (window.innerHeight - cardH) / 2);
+          }
+
+          // Horizontal alignment
+          cardLeft = spotLeft + (spotW / 2) - (cardW / 2);
+          cardLeft = Math.max(16, Math.min(window.innerWidth - cardW - 16, cardLeft));
+
+          this.card.style.top = `${cardTop}px`;
+          this.card.style.left = `${cardLeft}px`;
+        }
+      },
+
+      next() {
+        const steps = this.getSteps();
+        if (this.currentStep < steps.length - 1) {
+          this.currentStep++;
+          this.positionStep();
+        } else {
+          this.end();
+        }
+      },
+
+      prev() {
+        if (this.currentStep > 0) {
+          this.currentStep--;
+          this.positionStep();
+        }
+      },
+
+      end() {
+        this.isActive = false;
+        if (this.backdrop) {
+          this.backdrop.style.display = 'none';
+          this.backdrop.setAttribute('aria-hidden', 'true');
+        }
+        try {
+          localStorage.setItem('devarena_tour_completed', 'true');
+        } catch (e) {}
+      }
+    };
+
+    DevArenaPersona.init();
+    DevArenaTour.init();
+
+    window.DevArenaPersona = DevArenaPersona;
+    window.DevArenaTour = DevArenaTour;
+
+
     if (typeof window !== 'undefined' && window.location) {
       const urlParams = new URLSearchParams(window.location.search);
       if (urlParams.get('test') === '1' && typeof GoldenTestRunner !== 'undefined') {
