@@ -1,0 +1,707 @@
+/**
+ * ==============================================================================
+ * DEVARENA STUDIO - TEACHER SMARTBOARD & PRESENTATION MODE (MODULE 23)
+ * Fullscreen Interactive Smartboard Toolbar, Classroom Quiz Pose & Inking Layer
+ * ==============================================================================
+ */
+(function(global) {
+  'use strict';
+
+  const DevArenaPresentMode = {
+    isActive: false,
+    penActive: false,
+    laserActive: false,
+    activeColor: '#f2c744', // Warm gold
+    penWidth: 5,
+    zoomLevelIndex: 0,
+    zoomLevels: [
+      { scale: '1.15', label: '115%' },
+      { scale: '1.30', label: '130%' },
+      { scale: '1.00', label: '100%' }
+    ],
+    timerInterval: null,
+    timerSeconds: 30,
+    currentQuizCorrectIndex: -1,
+    laserTrail: [],
+
+    init: function() {
+      // 1. Cache elements
+      this.btnHeaderPresent = document.getElementById('btn-present-mode');
+      this.dock = document.getElementById('present-teacher-dock');
+      this.quizModal = document.getElementById('modal-present-quiz');
+      this.canvas = document.getElementById('present-annotation-canvas');
+      this.laserDot = document.getElementById('present-laser-dot');
+
+      if (!this.btnHeaderPresent) return;
+
+      // 2. Wire Header Button
+      this.btnHeaderPresent.addEventListener('click', (e) => {
+        e.preventDefault();
+        this.togglePresentMode();
+      });
+
+      // 3. Wire Dock Controls
+      this.bindDockControls();
+
+      // 4. Wire Quiz Controls
+      this.bindQuizControls();
+
+      // 5. Wire Canvas Drawing & Laser
+      this.initCanvas();
+
+      // 6. Wire Global Keyboard Shortcuts
+      this.bindShortcuts();
+    },
+
+    togglePresentMode: function(forceState) {
+      const nextState = typeof forceState === 'boolean' ? forceState : !this.isActive;
+      if (nextState === this.isActive) return;
+
+      if (nextState) {
+        this.enterPresentMode();
+      } else {
+        this.exitPresentMode();
+      }
+    },
+
+    enterPresentMode: function() {
+      this.isActive = true;
+      document.body.classList.add('present-mode');
+
+      // Request browser fullscreen if supported
+      if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      }
+
+      // Show Teacher Dock
+      if (this.dock) {
+        this.dock.style.display = 'flex';
+      }
+
+      // Sync step label
+      this.updateDockStep();
+
+      // Apply initial classroom zoom
+      this.applyZoom();
+
+      // Ensure canvas is resized
+      this.resizeCanvas();
+    },
+
+    exitPresentMode: function() {
+      this.isActive = false;
+      document.body.classList.remove('present-mode');
+
+      // Exit fullscreen
+      if (document.fullscreenElement && document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
+      }
+
+      // Hide dock and canvas
+      if (this.dock) {
+        this.dock.style.display = 'none';
+      }
+      this.setPen(false);
+      this.setLaser(false);
+      if (this.canvas) {
+        this.canvas.style.display = 'none';
+      }
+      if (this.laserDot) {
+        this.laserDot.style.display = 'none';
+      }
+      this.closeQuiz();
+
+      // Reset transform zoom
+      const workspace = document.getElementById('app-main');
+      if (workspace) {
+        workspace.style.transform = '';
+        workspace.style.transformOrigin = '';
+      }
+    },
+
+    bindDockControls: function() {
+      if (!this.dock) return;
+
+      // Pose Classroom Quiz
+      const btnQuiz = document.getElementById('btn-dock-pose-quiz');
+      if (btnQuiz) {
+        btnQuiz.addEventListener('click', () => this.poseQuestion());
+      }
+
+      // Execution step player
+      const btnFirst = document.getElementById('btn-dock-first');
+      const btnPrev = document.getElementById('btn-dock-prev');
+      const btnPlay = document.getElementById('btn-dock-play');
+      const btnNext = document.getElementById('btn-dock-next');
+
+      if (btnFirst) {
+        btnFirst.addEventListener('click', () => {
+          const mainReset = document.getElementById('btn-reset');
+          if (mainReset) mainReset.click();
+          this.updateDockStep();
+        });
+      }
+
+      if (btnPrev) {
+        btnPrev.addEventListener('click', () => {
+          const mainBack = document.getElementById('btn-back');
+          if (mainBack) mainBack.click();
+          this.updateDockStep();
+        });
+      }
+
+      if (btnPlay) {
+        btnPlay.addEventListener('click', () => {
+          const mainPlay = document.getElementById('btn-play');
+          if (mainPlay) mainPlay.click();
+          this.updateDockStep();
+        });
+      }
+
+      if (btnNext) {
+        btnNext.addEventListener('click', () => {
+          const mainNext = document.getElementById('btn-next');
+          if (mainNext) mainNext.click();
+          this.updateDockStep();
+        });
+      }
+
+      // Pen tool toggle
+      const btnPen = document.getElementById('btn-dock-pen');
+      if (btnPen) {
+        btnPen.addEventListener('click', () => {
+          this.setPen(!this.penActive);
+        });
+      }
+
+      // Laser tool toggle
+      const btnLaser = document.getElementById('btn-dock-laser');
+      if (btnLaser) {
+        btnLaser.addEventListener('click', () => {
+          this.setLaser(!this.laserActive);
+        });
+      }
+
+      // Clear drawings
+      const btnClear = document.getElementById('btn-dock-clear');
+      if (btnClear) {
+        btnClear.addEventListener('click', () => {
+          this.clearCanvas();
+        });
+      }
+
+      // Color palette buttons
+      const colorBtns = this.dock.querySelectorAll('.pen-color-btn');
+      colorBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          colorBtns.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          this.activeColor = btn.getAttribute('data-color') || '#f2c744';
+          this.setPen(true);
+        });
+      });
+
+      // Zoom cycle button
+      const btnZoom = document.getElementById('btn-dock-zoom');
+      if (btnZoom) {
+        btnZoom.addEventListener('click', () => {
+          this.zoomLevelIndex = (this.zoomLevelIndex + 1) % this.zoomLevels.length;
+          this.applyZoom();
+        });
+      }
+
+      // Exit button
+      const btnExit = document.getElementById('btn-dock-exit');
+      if (btnExit) {
+        btnExit.addEventListener('click', () => {
+          this.exitPresentMode();
+        });
+      }
+    },
+
+    updateDockStep: function() {
+      const stepLabel = document.getElementById('step-label');
+      const dockStepLabel = document.getElementById('dock-step-label');
+      if (stepLabel && dockStepLabel) {
+        dockStepLabel.textContent = stepLabel.textContent || 'Step 1 of 1';
+      }
+    },
+
+    applyZoom: function() {
+      const current = this.zoomLevels[this.zoomLevelIndex];
+      const zoomLabel = document.getElementById('dock-zoom-label');
+      if (zoomLabel) {
+        zoomLabel.textContent = current.label;
+      }
+
+      const workspace = document.getElementById('app-main');
+      if (workspace) {
+        if (current.scale === '1.00') {
+          workspace.style.transform = '';
+          workspace.style.transformOrigin = '';
+        } else {
+          workspace.style.transform = `scale(${current.scale})`;
+          workspace.style.transformOrigin = 'top center';
+        }
+      }
+    },
+
+    // ==========================================================================
+    // SMARTBOARD INK ANNOTATION & LASER POINTER
+    // ==========================================================================
+
+    initCanvas: function() {
+      if (!this.canvas || typeof this.canvas.getContext !== 'function') return;
+
+      this.ctx = this.canvas.getContext('2d');
+      this.isDrawing = false;
+      this.lastX = 0;
+      this.lastY = 0;
+
+      window.addEventListener('resize', () => {
+        if (this.isActive) this.resizeCanvas();
+      });
+
+      // Global pointer tracking for laser dot
+      window.addEventListener('pointermove', (e) => {
+        if (this.laserActive) {
+          this.drawLaser(e.clientX, e.clientY);
+        }
+      });
+
+      // Pointer Event listeners
+      this.canvas.addEventListener('pointerdown', (e) => {
+        if (!this.penActive) return;
+        this.isDrawing = true;
+        this.canvas.setPointerCapture(e.pointerId);
+        const rect = this.canvas.getBoundingClientRect();
+        this.lastX = e.clientX - rect.left;
+        this.lastY = e.clientY - rect.top;
+
+        this.ctx.beginPath();
+        this.ctx.arc(this.lastX, this.lastY, this.penWidth / 2, 0, Math.PI * 2);
+        this.ctx.fillStyle = this.activeColor;
+        this.ctx.fill();
+      });
+
+      this.canvas.addEventListener('pointermove', (e) => {
+        const rect = this.canvas.getBoundingClientRect();
+        const curX = e.clientX - rect.left;
+        const curY = e.clientY - rect.top;
+
+        if (this.laserActive) {
+          this.drawLaser(curX, curY);
+        }
+
+        if (!this.penActive || !this.isDrawing) return;
+
+        this.ctx.beginPath();
+        this.ctx.moveTo(this.lastX, this.lastY);
+        this.ctx.lineTo(curX, curY);
+        this.ctx.strokeStyle = this.activeColor;
+        this.ctx.lineWidth = this.penWidth;
+        this.ctx.lineCap = 'round';
+        this.ctx.lineJoin = 'round';
+        this.ctx.stroke();
+
+        this.lastX = curX;
+        this.lastY = curY;
+      });
+
+      const stopDrawing = (e) => {
+        if (this.isDrawing) {
+          this.isDrawing = false;
+          try { this.canvas.releasePointerCapture(e.pointerId); } catch (err) {}
+        }
+      };
+
+      this.canvas.addEventListener('pointerup', stopDrawing);
+      this.canvas.addEventListener('pointercancel', stopDrawing);
+    },
+
+    resizeCanvas: function() {
+      if (!this.canvas) return;
+      this.canvas.width = window.innerWidth;
+      this.canvas.height = window.innerHeight;
+    },
+
+    setPen: function(active) {
+      this.penActive = active;
+      if (this.penActive) {
+        this.setLaser(false);
+      }
+
+      const btnPen = document.getElementById('btn-dock-pen');
+      const colorsBox = document.getElementById('dock-pen-colors');
+      if (btnPen) btnPen.classList.toggle('active', this.penActive);
+      if (colorsBox) colorsBox.style.display = this.penActive ? 'flex' : 'none';
+
+      if (this.canvas) {
+        this.canvas.style.display = 'block';
+        this.canvas.style.pointerEvents = this.penActive ? 'auto' : 'none';
+      }
+    },
+
+    setLaser: function(active) {
+      this.laserActive = active;
+      if (this.laserActive) {
+        this.setPen(false);
+      }
+
+      const btnLaser = document.getElementById('btn-dock-laser');
+      if (btnLaser) btnLaser.classList.toggle('active', this.laserActive);
+
+      if (this.laserDot) {
+        this.laserDot.style.display = this.laserActive ? 'block' : 'none';
+      }
+
+      if (this.canvas) {
+        this.canvas.style.pointerEvents = 'none'; // Laser never blocks interactions
+      }
+    },
+
+    drawLaser: function(x, y) {
+      if (!this.laserDot) return;
+      this.laserDot.style.transform = `translate3d(${x - 12}px, ${y - 12}px, 0)`;
+    },
+
+    clearCanvas: function() {
+      if (this.ctx && this.canvas) {
+        this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+      }
+    },
+
+    // ==========================================================================
+    // CLASSROOM LIVE POSE & POLL ENGINE
+    // ==========================================================================
+
+    bindQuizControls: function() {
+      if (!this.quizModal) return;
+
+      const btnClose = document.getElementById('btn-quiz-close');
+      if (btnClose) {
+        btnClose.addEventListener('click', () => this.closeQuiz());
+      }
+
+      const btnReveal = document.getElementById('btn-quiz-reveal');
+      if (btnReveal) {
+        btnReveal.addEventListener('click', () => this.revealQuizAnswer());
+      }
+
+      const btnStepExecute = document.getElementById('btn-quiz-step-execute');
+      if (btnStepExecute) {
+        btnStepExecute.addEventListener('click', () => {
+          this.closeQuiz();
+          const btnNext = document.getElementById('btn-next');
+          if (btnNext) btnNext.click();
+          this.updateDockStep();
+        });
+      }
+
+      const btnTimerToggle = document.getElementById('btn-quiz-timer-toggle');
+      if (btnTimerToggle) {
+        btnTimerToggle.addEventListener('click', () => {
+          if (this.timerInterval) {
+            clearInterval(this.timerInterval);
+            this.timerInterval = null;
+            btnTimerToggle.textContent = 'Resume';
+          } else {
+            this.startTimer();
+            btnTimerToggle.textContent = 'Pause';
+          }
+        });
+      }
+    },
+
+    poseQuestion: function() {
+      if (typeof UI === 'undefined') return;
+
+      const curSnap = UI.getCurrentSnapshot ? UI.getCurrentSnapshot() : null;
+      const allSnaps = UI.getAllSnapshots ? UI.getAllSnapshots() : [];
+
+      if (!curSnap || allSnaps.length === 0) {
+        alert('Please run a Python program first so execution steps are available to quiz!');
+        return;
+      }
+
+      const lineEl = document.getElementById('present-quiz-line');
+      const questionEl = document.getElementById('present-quiz-question');
+      const stmtEl = document.getElementById('present-quiz-stmt');
+      const optionsEl = document.getElementById('present-quiz-options');
+      const feedbackEl = document.getElementById('present-quiz-feedback');
+      const btnReveal = document.getElementById('btn-quiz-reveal');
+      const btnStepExecute = document.getElementById('btn-quiz-step-execute');
+
+      if (!questionEl || !optionsEl) return;
+
+      // Reset UI state
+      if (feedbackEl) feedbackEl.style.display = 'none';
+      if (btnStepExecute) btnStepExecute.style.display = 'none';
+      if (btnReveal) btnReveal.style.display = 'inline-flex';
+
+      if (lineEl) {
+        lineEl.textContent = `Line ${curSnap.line} Execution (Step ${curSnap.step || 1} of ${allSnaps.length})`;
+      }
+      if (stmtEl) {
+        stmtEl.textContent = curSnap.stmt || '';
+      }
+
+      // Generate question and options based on current snapshot
+      const quiz = this.generateQuizFromSnapshot(curSnap, allSnaps);
+      this.currentQuizCorrectIndex = quiz.correctIndex;
+      this.currentQuizExplanation = quiz.explanation;
+
+      questionEl.innerHTML = quiz.questionHtml;
+
+      // Render 4 options
+      optionsEl.innerHTML = quiz.options.map((opt, i) => `
+        <button class="present-quiz-tile" data-index="${i}">
+          <span class="quiz-tile-letter">${String.fromCharCode(65 + i)}</span>
+          <span class="quiz-tile-text">${this.escapeHtml(opt.text)}</span>
+        </button>
+      `).join('');
+
+      // Attach tile click
+      optionsEl.querySelectorAll('.present-quiz-tile').forEach(btn => {
+        btn.addEventListener('click', () => {
+          this.revealQuizAnswer(parseInt(btn.getAttribute('data-index'), 10));
+        });
+      });
+
+      // Show modal & start 30s countdown
+      this.quizModal.style.display = 'flex';
+      this.startTimer(30);
+    },
+
+    generateQuizFromSnapshot: function(snap, allSnaps) {
+      const stmt = (snap.stmt || '').trim();
+      const changedVar = snap.changed && snap.changed.length > 0 ? snap.changed[0] : null;
+
+      let questionHtml = '';
+      let correctAnswer = '';
+      let distractors = [];
+      let explanation = '';
+
+      if (changedVar && snap.vars && snap.vars[changedVar]) {
+        const valObj = snap.vars[changedVar];
+        correctAnswer = String(valObj.display);
+
+        questionHtml = `What exact value is assigned to variable <strong style="color: var(--accent-amber);">${changedVar}</strong> at this line?`;
+        explanation = `Variable <code>${changedVar}</code> (${valObj.type}) evaluates to <strong>${correctAnswer}</strong> according to Python evaluation rules.`;
+
+        if (valObj.type === 'int' || valObj.type === 'float') {
+          const num = Number(valObj.value);
+          distractors = [
+            String(num + 1),
+            String(Math.max(0, num - 1)),
+            String(num * 2)
+          ];
+        } else if (valObj.type === 'list' || valObj.type === 'str') {
+          distractors = [
+            'None',
+            `len = ${valObj.value.length || 0}`,
+            `"${correctAnswer} "`
+          ];
+        } else {
+          distractors = ['None', '0', 'True'];
+        }
+      } else if (snap.output && snap.output.length > 0) {
+        correctAnswer = snap.output[snap.output.length - 1];
+        questionHtml = `What exact output is printed to the terminal by this statement?`;
+        explanation = `The print function outputs the formatted string: <code>${correctAnswer}</code> followed by a newline.`;
+        distractors = [
+          'None',
+          `'${correctAnswer}'`,
+          'Output suppressed'
+        ];
+      } else if (stmt.startsWith('if') || stmt.startsWith('elif')) {
+        correctAnswer = 'True';
+        questionHtml = `Does the condition <code>${stmt}</code> evaluate to True or False for the current memory state?`;
+        explanation = `The boolean condition evaluates to True, so Python enters the indented execution branch.`;
+        distractors = ['False', 'None', 'Raises TypeError'];
+      } else {
+        correctAnswer = 'Executes next line';
+        questionHtml = `How does Python transfer control flow after executing <code>${stmt}</code>?`;
+        explanation = `Control flow progresses sequentially to the next statement in this scope.`;
+        distractors = ['Jumps to loop start', 'Exits program', 'Raises NameError'];
+      }
+
+      // Build options array
+      const rawOptions = [
+        { text: correctAnswer, isCorrect: true },
+        { text: distractors[0] || 'Option B', isCorrect: false },
+        { text: distractors[1] || 'Option C', isCorrect: false },
+        { text: distractors[2] || 'Option D', isCorrect: false }
+      ].sort(() => Math.random() - 0.5);
+
+      const correctIndex = rawOptions.findIndex(o => o.isCorrect);
+
+      return {
+        questionHtml,
+        options: rawOptions,
+        correctIndex,
+        explanation
+      };
+    },
+
+    startTimer: function(seconds = 30) {
+      if (this.timerInterval) clearInterval(this.timerInterval);
+      this.timerSeconds = seconds;
+
+      const timerEl = document.getElementById('present-quiz-timer');
+      const timerBtn = document.getElementById('btn-quiz-timer-toggle');
+      if (timerBtn) timerBtn.textContent = 'Pause';
+
+      const updateDisplay = () => {
+        if (timerEl) {
+          timerEl.textContent = `${this.timerSeconds}s`;
+          if (this.timerSeconds <= 5) {
+            timerEl.style.color = 'var(--accent-rose, #f87171)';
+          } else {
+            timerEl.style.color = 'var(--accent-amber, #f2c744)';
+          }
+        }
+      };
+
+      updateDisplay();
+      this.timerInterval = setInterval(() => {
+        this.timerSeconds--;
+        updateDisplay();
+        if (this.timerSeconds <= 0) {
+          clearInterval(this.timerInterval);
+          this.timerInterval = null;
+          this.revealQuizAnswer();
+        }
+      }, 1000);
+    },
+
+    revealQuizAnswer: function(selectedIndex = -1) {
+      if (this.timerInterval) {
+        clearInterval(this.timerInterval);
+        this.timerInterval = null;
+      }
+
+      const optionsEl = document.getElementById('present-quiz-options');
+      const feedbackEl = document.getElementById('present-quiz-feedback');
+      const btnReveal = document.getElementById('btn-quiz-reveal');
+      const btnStepExecute = document.getElementById('btn-quiz-step-execute');
+
+      if (optionsEl) {
+        const tiles = optionsEl.querySelectorAll('.present-quiz-tile');
+        tiles.forEach((tile, i) => {
+          tile.disabled = true;
+          if (i === this.currentQuizCorrectIndex) {
+            tile.classList.add('correct');
+          } else if (i === selectedIndex) {
+            tile.classList.add('wrong');
+          } else {
+            tile.classList.add('dimmed');
+          }
+        });
+      }
+
+      if (feedbackEl) {
+        feedbackEl.style.display = 'block';
+        feedbackEl.innerHTML = `
+          <div style="font-weight: 700; color: var(--accent-green); margin-bottom: 4px;">
+            ✓ Official CBSE Solution &amp; Marking Rubric:
+          </div>
+          <div style="color: var(--text-main); font-size: 0.95rem; line-height: 1.5;">
+            ${this.currentQuizExplanation || 'Correct execution verified.'}
+          </div>
+        `;
+      }
+
+      if (btnReveal) btnReveal.style.display = 'none';
+      if (btnStepExecute) btnStepExecute.style.display = 'inline-flex';
+    },
+
+    closeQuiz: function() {
+      if (this.timerInterval) {
+        clearInterval(this.timerInterval);
+        this.timerInterval = null;
+      }
+      if (this.quizModal) {
+        this.quizModal.style.display = 'none';
+      }
+    },
+
+    bindShortcuts: function() {
+      window.addEventListener('keydown', (e) => {
+        // Prevent interfering when typing in an input or textarea
+        const tag = (e.target.tagName || '').toLowerCase();
+        if (tag === 'input' || tag === 'textarea') return;
+
+        // F or F11 toggles present mode (if not in browser native F11)
+        if (e.key === 'F' && (e.shiftKey || e.altKey)) {
+          e.preventDefault();
+          this.togglePresentMode();
+          return;
+        }
+
+        if (!this.isActive) return;
+
+        // Escape exits present mode or closes quiz
+        if (e.key === 'Escape') {
+          if (this.quizModal && this.quizModal.style.display !== 'none') {
+            this.closeQuiz();
+          } else {
+            this.exitPresentMode();
+          }
+          return;
+        }
+
+        // Q: Pose quiz question
+        if (e.key === 'q' || e.key === 'Q') {
+          e.preventDefault();
+          this.poseQuestion();
+          return;
+        }
+
+        // P: Toggle pen
+        if (e.key === 'p' || e.key === 'P') {
+          e.preventDefault();
+          this.setPen(!this.penActive);
+          return;
+        }
+
+        // L: Toggle laser
+        if (e.key === 'l' || e.key === 'L') {
+          e.preventDefault();
+          this.setLaser(!this.laserActive);
+          return;
+        }
+
+        // C: Clear ink
+        if (e.key === 'c' || e.key === 'C') {
+          e.preventDefault();
+          this.clearCanvas();
+          return;
+        }
+      });
+    },
+
+    escapeHtml: function(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+  };
+
+  // Auto-init on DOM ready
+  if (typeof document !== 'undefined') {
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', () => DevArenaPresentMode.init());
+    } else {
+      setTimeout(() => DevArenaPresentMode.init(), 0);
+    }
+  }
+
+  // Export to global scope
+  global.DevArenaPresentMode = DevArenaPresentMode;
+
+})(typeof window !== 'undefined' ? window : this);

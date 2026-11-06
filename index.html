@@ -1499,7 +1499,92 @@ print("Is Balanced:", is_valid)</pre>
     </div>
   </div>
 
+  <!-- SMARTBOARD ANNOTATION CANVAS & LASER DOT -->
+  <canvas id="present-annotation-canvas" class="present-annotation-canvas" style="display: none;"></canvas>
+  <div id="present-laser-dot" class="present-laser-dot" style="display: none;" aria-hidden="true"></div>
 
+  <!-- TEACHER SMARTBOARD & PRESENTATION DOCK -->
+  <div id="present-teacher-dock" class="present-teacher-dock" style="display: none;" role="toolbar" aria-label="Smartboard Presentation Controls">
+    <div class="present-dock-left">
+      <span class="present-badge">
+        <svg class="ui-icon ui-icon-xs icon-amber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+        <span>SMARTBOARD MODE</span>
+      </span>
+      <button id="btn-dock-pose-quiz" class="dock-btn dock-btn-quiz" title="Pose question to classroom (Q)">
+        <svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        <span>Ask Class (Q)</span>
+      </button>
+    </div>
+
+    <div class="present-dock-center">
+      <button id="btn-dock-first" class="dock-player-btn" title="First Step (Home)"><svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2"><polygon points="19 20 9 12 19 4 19 20"/><line x1="5" y1="19" x2="5" y2="5"/></svg></button>
+      <button id="btn-dock-prev" class="dock-player-btn" title="Step Back (Left Arrow)"><svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg></button>
+      <button id="btn-dock-play" class="dock-player-btn play-btn" title="Play / Pause (Space)"><svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2"><polygon points="6 4 19 12 6 20 6 4"/></svg></button>
+      <button id="btn-dock-next" class="dock-player-btn" title="Step Forward (Right Arrow)"><svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></button>
+      <span id="dock-step-label" class="dock-step-pill">Step 1 of 1</span>
+    </div>
+
+    <div class="present-dock-right">
+      <button id="btn-dock-pen" class="dock-btn" title="Drawing Pen (P)">
+        <svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/></svg>
+        <span>Pen (P)</span>
+      </button>
+      <button id="btn-dock-laser" class="dock-btn" title="Laser Pointer (L)">
+        <svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>
+        <span>Laser (L)</span>
+      </button>
+      <button id="btn-dock-clear" class="dock-btn" title="Clear Screen Ink (C)">
+        <svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+        <span>Clear</span>
+      </button>
+      <div class="dock-pen-colors" id="dock-pen-colors" style="display: none;">
+        <button class="pen-color-btn active" data-color="#f2c744" style="background: #f2c744;" title="Gold"></button>
+        <button class="pen-color-btn" data-color="#f87171" style="background: #f87171;" title="Coral"></button>
+        <button class="pen-color-btn" data-color="#34d399" style="background: #34d399;" title="Emerald"></button>
+        <button class="pen-color-btn" data-color="#38bdf8" style="background: #38bdf8;" title="Cyan"></button>
+      </div>
+      <button id="btn-dock-zoom" class="dock-btn" title="Cycle Classroom Zoom (100% / 115% / 130%)">
+        <span id="dock-zoom-label">115%</span>
+      </button>
+      <button id="btn-dock-exit" class="dock-btn dock-btn-exit" title="Exit Presentation Mode (Esc)">
+        <svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        <span>Exit</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- CLASSROOM LIVE POSE & POLL MODAL -->
+  <div id="modal-present-quiz" class="modal-present-quiz" style="display: none;" role="dialog" aria-modal="true" aria-label="Classroom Interactive Quiz">
+    <div class="present-quiz-card">
+      <div class="present-quiz-header">
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <span class="present-quiz-badge">CLASSROOM CHALLENGE</span>
+          <span id="present-quiz-line" style="font-family: var(--font-mono); font-size: 0.92rem; color: var(--accent-amber);">Line 4 Execution</span>
+        </div>
+        <div class="present-quiz-timer-group">
+          <span id="present-quiz-timer" class="present-quiz-timer">30s</span>
+          <button id="btn-quiz-timer-toggle" class="btn btn-sm btn-ghost" title="Pause / Resume Timer">Pause</button>
+          <button id="btn-quiz-close" class="btn btn-sm btn-ghost" title="Close Overlay (Esc)">&times;</button>
+        </div>
+      </div>
+
+      <div class="present-quiz-body">
+        <div id="present-quiz-question" class="present-quiz-question"></div>
+        <div id="present-quiz-stmt" class="present-quiz-stmt"></div>
+        <div class="present-quiz-options" id="present-quiz-options"></div>
+        <div id="present-quiz-feedback" class="present-quiz-feedback" style="display: none;"></div>
+      </div>
+
+      <div class="present-quiz-footer">
+        <button id="btn-quiz-reveal" class="btn btn-lg btn-assess-primary">
+          <span>Reveal Answer to Class</span>
+        </button>
+        <button id="btn-quiz-step-execute" class="btn btn-lg btn-assess-bridge" style="display: none;">
+          <span>▶ Execute Step &amp; Watch Memory Update</span>
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- MODULAR JAVASCRIPT ARCHITECTURE -->
   <script src="js/icons.js?v=2.4"></script>
@@ -1521,6 +1606,7 @@ print("Is Balanced:", is_valid)</pre>
   <script src="js/case-data.js?v=2.4"></script>
   <script src="js/textbook-data.js?v=2.4"></script>
   <script src="js/textbook.js?v=2.4"></script>
+  <script src="js/present-mode.js?v=2.4"></script>
   <script src="js/tests.js?v=2.4"></script>
   <script src="js/app.js?v=2.4"></script>
 </body>

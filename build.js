@@ -45,6 +45,7 @@ const JS_FILES = [
   'case-data.js',
   'textbook-data.js',
   'textbook.js',
+  'present-mode.js',
   'tests.js',
   'app.js'
 ];
