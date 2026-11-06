@@ -50,6 +50,8 @@
       const storyStepInfo = document.getElementById('story-step-info');
       const storyBody = document.getElementById('story-body');
       const storyDetail = document.getElementById('story-detail');
+      const storyExplanation = document.getElementById('story-explanation');
+      const storyExplanationText = document.getElementById('story-explanation-text');
 
       const memoryContainer = document.getElementById('memory-boxes-container');
       const varCountLabel = document.getElementById('var-count-label');
@@ -121,6 +123,16 @@
         }
         storyBody.textContent = snap.story;
         storyDetail.textContent = snap.stmt ? `Code: ${snap.stmt}` : snap.explanation;
+
+        if (storyExplanation && storyExplanationText) {
+          if (snap.explanation) {
+            storyExplanation.style.display = 'flex';
+            storyExplanationText.textContent = snap.explanation;
+          } else {
+            storyExplanation.style.display = 'none';
+            storyExplanationText.textContent = '';
+          }
+        }
 
         renderMemory(snap);
 
@@ -614,6 +626,7 @@
           storyStepInfo.textContent = 'Step 1';
           storyBody.textContent = 'Executing Python code in CPython 3.14 WebAssembly runtime...';
           storyDetail.textContent = '';
+          if (storyExplanation) storyExplanation.style.display = 'none';
 
           if (typeof RealPythonEngine === 'undefined') {
             statusIndicator.className = 'status-msg error';
@@ -723,6 +736,7 @@
 
           renderSnapshot(0);
         } catch (err) {
+          if (storyExplanation) storyExplanation.style.display = 'none';
           if (err.isEngineLimitation) {
             statusIndicator.className = 'status-msg warning';
             statusIndicator.innerHTML = `<span style="display: inline-flex; align-items: center; gap: 5px;">${typeof Icons !== 'undefined' ? Icons.get('lightbulb', 'ui-icon-xs icon-amber') : ''} Unsupported Instant Engine feature: ${escapeHtml(err.feature || 'syntax')}. Run with Real Python?</span>`;

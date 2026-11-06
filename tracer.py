@@ -661,7 +661,7 @@ class AstAnalyzer:
             val_disp = snap_vars.get(target, {}).get('display', 'value')
             return {
                 "story": f"Updated '{target}': value is now {val_disp}.",
-                "explanation": f"In-place augmented assignment evaluated on variable '{target}'."
+                "explanation": f"Augmented assignment: updated variable '{target}' to {val_disp}."
             }
 
         if condition_info:
@@ -682,7 +682,7 @@ class AstAnalyzer:
             val_disp = snap_vars.get(target, {}).get('display', 'item')
             return {
                 "story": f"Loop step: variable '{target}' is now {val_disp}.",
-                "explanation": f"For loop sequence advance: variable '{target}' assigned next sequence value."
+                "explanation": f"For loop sequence advance: variable '{target}' assigned value {val_disp}."
             }
 
         if isinstance(node, ast.Return):

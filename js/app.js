@@ -946,13 +946,15 @@
           this.updatePill(stored);
           this.updateModalSelection(stored);
         } else {
-          // First visit: Auto-open modal after a gentle 400ms delay
+          // First visit: Auto-open modal after a gentle delay if no role selected yet
           this.currentRole = 'beginner';
           this.updatePill('beginner');
           this.updateModalSelection('beginner');
           if (modalPersona) {
             setTimeout(() => {
-              modalPersona.classList.add('show');
+              if (!this.getStoredRole()) {
+                modalPersona.classList.add('show');
+              }
             }, 350);
           }
         }

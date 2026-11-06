@@ -43,6 +43,8 @@ const JS_FILES = [
   'pyq-data.js',
   'interview-data.js',
   'case-data.js',
+  'textbook-data.js',
+  'textbook.js',
   'tests.js',
   'app.js'
 ];

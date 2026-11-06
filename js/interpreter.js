@@ -54,6 +54,7 @@
       function interpret(code, inputCallback) {
         const tokens = Lexer.tokenize(code);
         const ast = Parser.parse(tokens, code);
+        const codeLines = (code || '').split('\n');
 
         const snapshots = [];
         let stepCount = 0;
@@ -480,7 +481,7 @@
 
             recordSnapshot(expr, 'call', {
               story: `A helper function '${calleeName}' was called with ${Object.entries(frameArgs).map(([k, v]) => `${k}=${v.display}`).join(', ')}.`,
-              explanation: `Call Frame created for ${calleeName}(). Parameters pushed onto local frame stack.`,
+              explanation: `Call frame created for ${calleeName}(). Parameters bound: ${Object.entries(frameArgs).map(([k, v]) => `${k}=${v.display}`).join(', ')}.`,
               changed: Object.keys(frameLocals),
               bytecode: [{ offset: stepCount * 2, op: 'CALL_FUNCTION', arg: calleeName, desc: `Spawn call frame for ${calleeName}` }]
             });
@@ -500,7 +501,7 @@
 
             recordSnapshot(expr, 'return', {
               story: `The helper '${calleeName}' finished and returned ${returnVal.display}.`,
-              explanation: `Call Frame for ${calleeName} popped off call stack. Returned ${returnVal.display}.`,
+              explanation: `Call frame for ${calleeName}() popped off call stack. Returned ${returnVal.display}.`,
               bytecode: [{ offset: stepCount * 2, op: 'RETURN_VALUE', arg: returnVal.display, desc: `Pop frame and return ${returnVal.display}` }]
             });
 
@@ -663,7 +664,7 @@
             globals[stmt.name] = createValue(fnObj, heap);
             recordSnapshot(stmt, 'assign', {
               story: `The computer defined a blueprint for function '${stmt.name}' with parameters (${stmt.params.join(', ')}).`,
-              explanation: `Function '${stmt.name}' registered in global symbol table.`,
+              explanation: `Function '${stmt.name}(${stmt.params.join(', ')})' registered in global symbol table.`,
               changed: [stmt.name],
               bytecode: [{ offset: stepCount * 2, op: 'MAKE_FUNCTION', arg: stmt.name, desc: `Bind function ${stmt.name}` }]
             });
@@ -678,7 +679,7 @@
           if (stmt.type === 'BreakStmt') {
             recordSnapshot(stmt, 'branch', {
               story: `The computer encountered 'break' and immediately exited the loop.`,
-              explanation: `Loop interrupted early by break statement. Control jumps past loop block.`,
+              explanation: `Loop interrupted early by 'break' statement. Control jumps past loop block.`,
               bytecode: [{ offset: stepCount * 2, op: 'BREAK_LOOP', arg: '', desc: 'Unconditional break from loop' }]
             });
             return { _isBreak: true };
@@ -687,7 +688,7 @@
           if (stmt.type === 'ContinueStmt') {
             recordSnapshot(stmt, 'loopIter', {
               story: `The computer encountered 'continue' and skipped to the next loop round.`,
-              explanation: `Current iteration aborted by continue statement. Control jumps to loop start.`,
+              explanation: `Current iteration aborted by 'continue' statement. Control jumps to next cycle.`,
               bytecode: [{ offset: stepCount * 2, op: 'CONTINUE_LOOP', arg: '', desc: 'Skip to next iteration' }]
             });
             return { _isContinue: true };
@@ -719,7 +720,7 @@
                 const varName = stmt.target.target.name || 'dict';
                 recordSnapshot(stmt, 'assign', {
                   story: `Dict key ${JSON.stringify(kStr)} in '${varName}' was updated to ${newVal.display}.`,
-                  explanation: `Updated key in dictionary.`,
+                  explanation: `Dictionary mutation: updated key ${JSON.stringify(kStr)} in '${varName}' to ${newVal.display}.`,
                   changed: [varName],
                   bytecode: [{ offset: stepCount * 2, op: 'STORE_SUBSCR', arg: `[${kStr}]`, desc: 'Store value in dict' }]
                 });
@@ -739,7 +740,7 @@
               const varName = stmt.target.target.name || 'list';
               recordSnapshot(stmt, 'assign', {
                 story: `Slot [${indexVal}] in '${varName}' was updated from ${oldVal} to ${newVal.display}.`,
-                explanation: `Indexed assignment into list at index ${indexVal}.`,
+                explanation: `List mutation: updated index [${indexVal}] in '${varName}' to ${newVal.display} (was ${oldVal}).`,
                 changed: [varName],
                 bytecode: [{ offset: stepCount * 2, op: 'STORE_SUBSCR', arg: `[${indexVal}]`, desc: 'Store value into list slot' }]
               });
@@ -753,6 +754,8 @@
 
             let finalVal;
             let exprStory = null;
+            let currentVal = null;
+            let rightVal = null;
 
             if (op === '=') {
               if (stmt.value.type === 'BinaryExpr' && stmt.value.left.type === 'VariableExpr' && stmt.value.right.type === 'VariableExpr') {
@@ -766,10 +769,10 @@
                 finalVal = evalExpr(stmt.value);
               }
             } else {
-              const currentVal = locals[varName] || globals[varName];
+              currentVal = locals[varName] || globals[varName];
               if (!currentVal) throw new Error(`Line ${stmt.line}: NameError: name '${varName}' is not defined`);
               const arithOp = op.replace('=', '');
-              const rightVal = evalExpr(stmt.value);
+              rightVal = evalExpr(stmt.value);
               const fakeBinary = {
                 type: 'BinaryExpr',
                 left: { type: 'LiteralExpr', value: currentVal.value, isFloat: currentVal.type === 'float' },
@@ -783,17 +786,25 @@
             locals[varName] = finalVal;
 
             let story;
+            let exp;
             if (exprStory) {
               story = exprStory;
+              exp = `Assignment: evaluated ${finalVal.display}; stored in '${varName}'.`;
+            } else if (op !== '=') {
+              const arithOp = op.replace('=', '');
+              story = `Updated '${varName}': computed ${currentVal.display} ${arithOp} ${rightVal.display} = ${finalVal.display}; stored in '${varName}'.`;
+              exp = `Augmented assignment: evaluated ${varName} ${op} ${rightVal.display} -> ${finalVal.display}.`;
             } else if (!isReassign) {
               story = `The computer found an empty spot in memory, labeled it '${varName}', and placed ${finalVal.display} inside.`;
+              exp = `Variable '${varName}' (${finalVal.type}) assigned value ${finalVal.display}.`;
             } else {
               story = `The box '${varName}' previously had ${oldVal}; now it holds ${finalVal.display}.`;
+              exp = `Variable '${varName}' updated to ${finalVal.type} value ${finalVal.display} (was ${oldVal}).`;
             }
 
             recordSnapshot(stmt, 'assign', {
               story: story,
-              explanation: `Variable '${varName}' bound to ${finalVal.type} value ${finalVal.display}.`,
+              explanation: exp,
               changed: [varName],
               bytecode: [
                 { offset: stepCount * 2, op: 'LOAD_CONST', arg: finalVal.display, desc: 'Push value to stack' },
@@ -816,7 +827,7 @@
 
               recordSnapshot(stmt, 'assign', {
                 story: `Appended ${argVal.display} to the end of list '${varName}'. It now holds ${targetObj.display}.`,
-                explanation: `List mutation: .append() updated object in-place on heap.`,
+                explanation: `List mutation: appended ${argVal.display} to end of '${varName}' in-place. Result: ${targetObj.display}.`,
                 changed: [varName],
                 bytecode: [{ offset: stepCount * 2, op: 'CALL_METHOD', arg: 'append', desc: 'Append element to list' }]
               });
@@ -837,7 +848,7 @@
 
               recordSnapshot(stmt, 'assign', {
                 story: `Popped ${popped.display} (at index ${idx}) from '${varName}'. It now holds ${targetObj.display}.`,
-                explanation: `List mutation: .pop(${stmt.expr.args && stmt.expr.args.length > 0 ? idx : ''}) removed element in-place.`,
+                explanation: `List mutation: popped element ${popped.display} (at index ${idx}) from '${varName}'. Result: ${targetObj.display}.`,
                 changed: [varName],
                 bytecode: [{ offset: stepCount * 2, op: 'CALL_METHOD', arg: 'pop', desc: 'Pop element from list' }]
               });
@@ -865,17 +876,21 @@
               output.push(...rawLines.slice(0, MAX_OUTPUT));
 
               let storyText;
+              let expText;
               if (textParts.length === 0) {
                 storyText = `The computer printed a newline, moving to the next row on screen.`;
+                expText = `Standard output: printed newline character.`;
               } else if (evaluatedKwargs.end && evaluatedKwargs.end.value !== '\n') {
                 storyText = `The computer printed: ${text} (staying on same line with end=${evaluatedKwargs.end.display}).`;
+                expText = `Standard output: printed ${JSON.stringify(text)} (end=${JSON.stringify(end)}).`;
               } else {
                 storyText = `The computer displayed: ${text.replace(/\n/g, '\\n')}`;
+                expText = `Standard output: printed ${JSON.stringify(text)} to terminal.`;
               }
 
               recordSnapshot(stmt, 'print', {
                 story: storyText,
-                explanation: textParts.length === 0 ? `print() with no arguments flushes a newline character.` : `print() displayed with sep=${JSON.stringify(sep)}, end=${JSON.stringify(end)}.`,
+                explanation: expText,
                 bytecode: [
                   { offset: stepCount * 2, op: 'LOAD_GLOBAL', arg: 'print', desc: 'Load built-in print' },
                   { offset: stepCount * 2 + 2, op: 'CALL_FUNCTION', arg: text || '\\n', desc: 'Invoke stdout' }
@@ -960,10 +975,13 @@
               const condVal = evalExpr(branch.cond);
               const isTrue = Boolean(condVal.value);
 
-              recordSnapshot({ line: branch.line, raw: branch.line === stmt.line ? stmt.raw.split(':')[0] : `elif ...:` }, 'branch', {
-                condition: { expr: 'branch condition', result: isTrue },
-                story: `The computer checked the condition: it is ${isTrue ? 'True' : 'False'}, so it ${isTrue ? 'runs' : 'skips'} this block.`,
-                explanation: `Branch condition evaluated to boolean ${isTrue}.`,
+              const rawCondLine = (codeLines[branch.line - 1] || '').trim().replace(/:$/, '');
+              const condExprClean = rawCondLine.replace(/^(if|elif)\s+/, '').trim() || 'condition';
+
+              recordSnapshot({ line: branch.line, raw: branch.line === stmt.line ? stmt.raw.split(':')[0] : `elif ${condExprClean}:` }, 'branch', {
+                condition: { expr: condExprClean, result: isTrue },
+                story: `Condition '${condExprClean}': evaluated to ${isTrue ? 'True' : 'False'}. ${isTrue ? 'Entering block.' : 'Condition failed; skipping branch.'}`,
+                explanation: `Branch test: (${condExprClean}) -> ${isTrue ? 'True' : 'False'}. ${isTrue ? 'Executing branch block.' : 'Condition failed, skipping branch.'}`,
                 bytecode: [{ offset: stepCount * 2, op: 'POP_JUMP_IF_FALSE', arg: isTrue ? 'FALLTHROUGH' : 'NEXT_BRANCH', desc: 'Test conditional jump' }]
               });
 
@@ -979,8 +997,8 @@
 
             if (!taken && stmt.elseBody) {
               recordSnapshot({ line: stmt.elseBody[0] ? stmt.elseBody[0].line - 1 : stmt.line, raw: 'else:' }, 'branch', {
-                story: `None of the conditions were True, so execution falls into the else block.`,
-                explanation: `Default else branch selected.`,
+                story: `None of the prior conditions were True; execution falls into the default 'else' block.`,
+                explanation: `Default 'else' branch selected: executing else block.`,
                 bytecode: [{ offset: stepCount * 2, op: 'JUMP_FORWARD', arg: 'ELSE_BLOCK', desc: 'Jump into else body' }]
               });
               for (const s of stmt.elseBody) {
@@ -996,12 +1014,14 @@
             while (true) {
               const condVal = evalExpr(stmt.cond);
               const isTrue = Boolean(condVal.value);
+              const rawWhileLine = (codeLines[stmt.line - 1] || '').trim().replace(/:$/, '');
+              const whileCondClean = rawWhileLine.replace(/^while\s+/, '').trim() || 'condition';
 
               recordSnapshot(stmt, 'branch', {
-                condition: { expr: 'while condition', result: isTrue },
+                condition: { expr: whileCondClean, result: isTrue },
                 iteration: isTrue ? iter : null,
-                story: isTrue ? `Round ${iter}: While condition is True, running loop body.` : `The loop ended because the while condition became False.`,
-                explanation: `While loop condition evaluated to ${isTrue}.`,
+                story: isTrue ? `Round ${iter}: while condition '${whileCondClean}' is True, running loop body.` : `While condition '${whileCondClean}' became False, loop terminates.`,
+                explanation: `While loop test: (${whileCondClean}) -> ${isTrue ? 'True (continuing iteration ' + iter + ')' : 'False (loop terminates)'}.`,
                 bytecode: [{ offset: stepCount * 2, op: 'POP_JUMP_IF_FALSE', arg: isTrue ? 'LOOP_BODY' : 'EXIT_LOOP', desc: 'Evaluate loop condition' }]
               });
 
@@ -1051,7 +1071,7 @@
                 iteration: iterNum,
                 changed: [stmt.target],
                 story: `Round ${iterNum} [${loopPrefix}]: '${stmt.target}' is now set to ${item.display}.`,
-                explanation: `${loopPrefix} iteration ${iterNum}. Variable '${stmt.target}' assigned next sequence value.`,
+                explanation: `${loopPrefix} iteration ${iterNum}: variable '${stmt.target}' assigned sequence value ${item.display}.`,
                 bytecode: [{ offset: stepCount * 2, op: 'FOR_ITER', arg: item.display, desc: `Advance loop variable ${stmt.target}` }]
               });
 
@@ -1078,7 +1098,7 @@
               const exitPrefix = currentLoopLevel > 1 ? `Inner loop (${stmt.target})` : `Loop (${stmt.target})`;
               recordSnapshot(stmt, 'loopIter', {
                 story: `The ${exitPrefix} finished all ${items.length} rounds.`,
-                explanation: `Sequence exhausted. Loop exits and execution continues below.`,
+                explanation: `Loop (${stmt.target}) sequence exhausted (${items.length} items processed). Control exits loop.`,
                 bytecode: [{ offset: stepCount * 2, op: 'EXIT_LOOP', arg: '', desc: 'Loop completed' }]
               });
             }

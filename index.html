@@ -42,6 +42,10 @@
       </div>
       <!-- Primary Navigation Pills (from designSite.png) -->
       <nav class="header-nav-pills" role="navigation" aria-label="Primary Studio Modes">
+        <button id="nav-pill-textbook" class="nav-pill" title="Living Interactive Textbook &amp; Chapter Theory">
+          <svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+          <span>Textbook &amp; Theory</span>
+        </button>
         <button id="nav-pill-visualize" class="nav-pill active" title="Dry-Run Visualizer &amp; Story Workspace">Visualize</button>
         <button id="nav-pill-practice" class="nav-pill" title="Progressive Practice Challenges">Practice</button>
         <button id="nav-pill-examtools" class="nav-pill" title="Exam Tools Hub (Predictor, Lab Sheet, Concept Bridge)">Exam tools</button>
@@ -125,6 +129,12 @@
           </div>
 
           <div class="editor-header-top-actions">
+            <!-- Return to Chapter Theory Button -->
+            <button id="btn-return-textbook" class="btn-textbook-return" style="display: none;" title="Return to active chapter theory">
+              <svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+              <span id="btn-return-textbook-label">Return to Theory</span>
+            </button>
+
             <!-- Preset Selector Dropdown -->
             <div class="preset-dropdown-container">
               <select id="preset-select" class="preset-dropdown" aria-label="Choose Python Preset">
@@ -328,6 +338,13 @@
           </div>
           <div class="story-subtext" id="story-detail">
             Statement: None
+          </div>
+          <div class="story-explanation" id="story-explanation" style="display: none;">
+            <span class="story-explanation-badge">
+              <svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+              EXPLANATION
+            </span>
+            <span class="story-explanation-text" id="story-explanation-text"></span>
           </div>
         </div>
 
@@ -1222,6 +1239,28 @@ print("Is Balanced:", is_valid)</pre>
       </section>
     </div><!-- END #workspace-bottom -->
 
+    <!-- FULL-WIDTH LIVING TEXTBOOK & CHAPTER THEORY VIEW -->
+    <div id="view-textbook" class="view-textbook" style="display: none;">
+      <!-- Sidebar Chapter Navigator -->
+      <aside class="textbook-sidebar" id="textbook-sidebar">
+        <div class="textbook-sidebar-header">
+          <div class="textbook-sidebar-title">
+            <svg class="ui-icon icon-amber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+            <span>CBSE Curriculum Chapters</span>
+          </div>
+          <input type="text" id="textbook-search" class="textbook-search-input" placeholder="Search topic (e.g. range, slicing, stack)..." aria-label="Search curriculum topics">
+        </div>
+        <div class="textbook-nav-scroll" id="textbook-nav-tree">
+          <!-- Populated dynamically by js/textbook.js -->
+        </div>
+      </aside>
+
+      <!-- Main Reading Canvas -->
+      <section class="textbook-canvas" id="textbook-canvas" aria-label="Chapter Theory Reading Canvas">
+        <!-- Populated dynamically by js/textbook.js -->
+      </section>
+    </div>
+
   </main><!-- END #app-main -->
 
 
@@ -1464,6 +1503,8 @@ print("Is Balanced:", is_valid)</pre>
   <script src="js/pyq-data.js?v=2.4"></script>
   <script src="js/interview-data.js?v=2.4"></script>
   <script src="js/case-data.js?v=2.4"></script>
+  <script src="js/textbook-data.js?v=2.4"></script>
+  <script src="js/textbook.js?v=2.4"></script>
   <script src="js/tests.js?v=2.4"></script>
   <script src="js/app.js?v=2.4"></script>
 </body>

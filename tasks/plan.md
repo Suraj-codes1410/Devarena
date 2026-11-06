@@ -1,44 +1,59 @@
-# DevArena Studio - Persona Onboarding & Animated Spotlight Tour Plan
+# Implementation Plan: Living Interactive Textbook (CBSE Class 11 & 12 Python)
 
-## Architecture & Overview
-Provide an immediate, frictionless welcome for first-time users by letting them identify their role (Beginner, Intermediate, Pro, Teacher). Personalize workspace defaults (presets, terminology, active tab, splitters) without hiding any tools, and guide them with a smooth, 5-step animated spotlight tour highlighting core interactive buttons.
+## Overview
+Transform DevArena Studio into a complete, self-contained educational platform where neither students nor teachers need to open a physical textbook (NCERT / Sumita Arora). Provides a dedicated top-level **`📖 Textbook & Theory`** tab featuring structured chapters, formal definitions, syntax blueprints, and CBSE exam traps, with seamless 1-click **`[▶ Open & Trace in Studio]`** bridges that load examples directly into the live dry-run visualizer.
 
-## Modules
+## Architecture Decisions
+1. **Top-Level Navigation Tab (`#nav-pill-textbook`)**: Positioned alongside `Visualize`, `Practice`, and `Exam tools` in the main navbar so reading is full-width, clean, and distraction-free without compromising the existing 100vh dry-run workspace.
+2. **Dual-Pane Chapter Reader Layout (`#view-textbook`)**:
+   - **Left Sidebar (260px)**: CBSE Class 11 & Class 12 Chapter Navigator, Topic Search, and Reading Progress checkmarks.
+   - **Main Reading Canvas (Flex 1, Scrollable)**: Rich topic content: NCERT formal definitions, syntax grammar cards, CBSE pitfalls/traps callouts, and canonical worked examples.
+3. **The Interactive Live Studio Bridge (`DevArenaTextbook.openInStudio`)**:
+   - Every code block in the textbook contains an active button: `[▶ Open & Trace in Studio]`.
+   - Clicking immediately transitions to `#view-visualize`, injects the code into the editor, executes the trace, and provides a persistent `[📖 Return to Chapter Theory: <Topic>]` link.
+4. **Teacher Role Adaptations**:
+   - When active role is `Teacher`, the textbook view displays smartboard presentation controls, classroom discussion prompts (*"Ask the class before clicking play..."*), and CBSE marking criteria.
+5. **Data Architecture (`js/textbook-data.js`)**:
+   - A structured registry of chapters, topics, definitions, syntax templates, exam traps, and canonical code snippets.
+   - Self-contained, zero external dependencies, compatible with the obfuscated bundler in `build.js`.
 
-### 1. Persona Onboarding Gateway
-- **Modal Component (`#modal-persona`)**:
-  - Modal card with 4 clickable role options:
-    1. 🟢 `beginner`: Friendly analogies, starter variables preset, Story tab, 45/55 split.
-    2. 🟡 `intermediate`: Exam terms, nested loops preset, Live Flowchart tab, 44/58 split.
-    3. 🟣 `pro`: High-performance algorithms/recursion, PVM tab, 42/55 split.
-    4. 🎓 `teacher`: CBSE standard exam terms, Blackboard trace table priority (50% height), Lab Record ready.
-  - Interactive checkbox: `[x] Take a quick 60-second animated tour`.
-  - Button: `Confirm & Enter Studio ➔`.
-- **Navbar Role Pill (`#btn-role-switcher`)**:
-  - Displays current role (e.g. `Role: Beginner ▾`).
-  - Clicking re-opens the persona modal to switch roles anytime.
-- **Persistence**: `localStorage.getItem('devarena_user_role')`.
+---
 
-### 2. Animated Spotlight Tour Engine
-- **Spotlight Element (`#tour-spotlight`)**:
-  - Dynamic `fixed` rectangle with expanding box-shadow mask (`0 0 0 9999px rgba(9, 13, 22, 0.78)`).
-  - Smooth coordinate transitions (`top, left, width, height` in `0.25s ease`).
-  - Glowing pulsing beacon ring around the targeted button.
-- **Floating Tour Card (`#tour-card`)**:
-  - Intelligent positioning: calculates bounding rect of target and clamps within `100vh` viewport.
-  - Header with step badge (`Step 1 of 5`) and dismiss button (`×`).
-  - Contextual title and friendly description customized to the user's role.
-  - Controls: `Skip Tour`, `⬅ Back`, `Next ➔` (or `Finish & Start Coding`).
-- **5 Guided Steps**:
-  1. `#preset-select` & Code Editor
-  2. `#btn-run` (Run & Trace)
-  3. `.player-bar` (Step Controls & Timeline)
-  4. `#right-pane` (Memory Cubbyholes & Story)
-  5. `#trace-card-section` (CBSE Blackboard Trace Table)
+## Task List
 
-### 3. Verification & Safety
-- Vanilla JS & CSS only (no external libraries).
-- Safe fallbacks for missing elements or small viewports.
-- Keyboard navigation (<kbd>→</kbd>, <kbd>←</kbd>, <kbd>Enter</kbd>, <kbd>Esc</kbd>).
-- Full compatibility with dark and light themes.
-- 100% test pass on `node build.js`.
+### Phase 1: Foundation & Data Architecture
+- [ ] Task 1: Complete Core Python Curriculum Registry (`js/textbook-data.js`)
+- [ ] Task 2: Top-Level Tab & Textbook Reader Markup & Styling (`index.html`, `css/main.css`)
+
+### Checkpoint 1: Foundation
+- [ ] Data model validated across all 6 Core Python topics.
+- [ ] CSS brace balance verified ({=767, }=767).
+- [ ] Top navbar switches cleanly between `Textbook` and `Visualize` views.
+
+### Phase 2: Reader Engine & Interactive Studio Bridge
+- [ ] Task 3: Interactive Chapter Navigator & Reader Engine (`js/textbook.js`)
+- [ ] Task 4: Interactive Live Studio Bridge & Return Navigation (`js/textbook.js`, `js/app.js`)
+
+### Checkpoint 2: Interactive Bridge
+- [ ] Clicking any topic in the sidebar renders the full chapter dossier.
+- [ ] Clicking `[▶ Open & Trace in Studio]` switches to Visualize tab and runs the code.
+- [ ] Clicking `[📖 Return to Chapter Theory]` returns to the exact chapter topic.
+
+### Phase 3: Teacher Role Enhancements & Verification
+- [ ] Task 5: Teacher Presentation Prompts & CBSE Marking Callouts
+- [ ] Task 6: Build Integration, 19 Golden Tests & Headless Browser Verification
+
+### Checkpoint 3: Complete
+- [ ] `node build.js` runs with 100% pass on all 19 Golden Tests.
+- [ ] Dark & Light theme visual verification in Headless Chromium.
+- [ ] Zero page scrolling outside the textbook reader pane.
+
+---
+
+## Risks and Mitigations
+| Risk | Impact | Mitigation |
+| :--- | :--- | :--- |
+| Overcrowding the main 100vh layout | High | Keep textbook in a dedicated top-level view (`#view-textbook`) rather than cramming into the visualizer pane. |
+| Incomplete curriculum leaving gaps | Medium | Map topics 1:1 with NCERT Class 11 CS (Ch 5-10) and Class 12 Unit 3 (Stacks). |
+| Disconnection between theory and code | High | Every single theory example has a 1-click `[▶ Open & Trace in Studio]` button. |
+| Bundle size bloat | Low | Keep content in structured JSON/JS data objects without heavy external markdown libraries. |
